@@ -34,6 +34,7 @@ pub enum Dataset {
     Spincrystals,
     Characters,
     Gear,
+    Teams,
 }
 
 impl Dataset {
@@ -42,6 +43,7 @@ impl Dataset {
             Self::Spincrystals => "maps/spincrystals",
             Self::Characters => "guides/characters",
             Self::Gear => "gear/presets",
+            Self::Teams => "gear/teams",
         }
     }
 
@@ -50,6 +52,7 @@ impl Dataset {
             Self::Spincrystals => "spincrystals",
             Self::Characters => "characters",
             Self::Gear => "gear presets",
+            Self::Teams => "gear teams",
         }
     }
 
@@ -58,6 +61,7 @@ impl Dataset {
             Self::Spincrystals => "spincrystals.json",
             Self::Characters => "characters.json",
             Self::Gear => "gear-presets.json",
+            Self::Teams => "gear-teams.json",
         }
     }
 }
@@ -88,6 +92,12 @@ pub enum Index {
         /// As received: the version covers fields this app does not know too. The page reads them.
         presets: serde_json::Map<String, serde_json::Value>,
     },
+    Teams {
+        version: String,
+        updated_at: String,
+        /// As received, like the presets, and in the server's order.
+        teams: Vec<serde_json::Value>,
+    },
 }
 
 fn valid_id(value: &str) -> bool {
@@ -108,14 +118,16 @@ impl Index {
     fn version(&self) -> &str {
         let (Self::Map { version, .. }
         | Self::Characters { version, .. }
-        | Self::Gear { version, .. }) = self;
+        | Self::Gear { version, .. }
+        | Self::Teams { version, .. }) = self;
         version
     }
 
     fn updated_at(&self) -> Option<chrono::DateTime<chrono::FixedOffset>> {
         let (Self::Map { updated_at, .. }
         | Self::Characters { updated_at, .. }
-        | Self::Gear { updated_at, .. }) = self;
+        | Self::Gear { updated_at, .. }
+        | Self::Teams { updated_at, .. }) = self;
         chrono::DateTime::parse_from_rfc3339(updated_at).ok()
     }
 
@@ -147,6 +159,9 @@ impl Index {
             }
             (Dataset::Gear, Self::Gear { presets, .. }) => {
                 !presets.is_empty() && matches_version(self.version(), presets)
+            }
+            (Dataset::Teams, Self::Teams { teams, .. }) => {
+                !teams.is_empty() && matches_version(self.version(), teams)
             }
             _ => false,
         }
@@ -380,7 +395,7 @@ async fn load_index(
     slot.save(path, kind);
     let expected = service.target(kind, slot.cached.as_ref(), notify).await;
     // These come with the app, so a server that does not list them is not asked on the chance.
-    if expected.is_none() && matches!(kind, Dataset::Gear) && service.lacks(kind) {
+    if expected.is_none() && matches!(kind, Dataset::Gear | Dataset::Teams) && service.lacks(kind) {
         return Ok(None);
     }
     let url = service

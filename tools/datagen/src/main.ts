@@ -38,6 +38,7 @@ import { latestCommit } from "./download.ts"
 import { buildDrops } from "./drops.ts"
 import { buildFishing } from "./fishing.ts"
 import { buildFurnishings } from "./furnishing.ts"
+import { checkGearTeams, type GearTeam } from "./gearTeams.ts"
 import {
   cities,
   offerings,
@@ -68,11 +69,14 @@ type Sources = {
    * its server names it by, and the time of the commit there.
    */
   gearPresets: { version: string; updatedAt: string }
+  /** The same of gearTeams.json, the recommended parties. */
+  gearTeams: { version: string; updatedAt: string }
 }
 
 const ROOT = join(import.meta.dirname, "..", "..", "..")
 const SOURCES = join(import.meta.dirname, "..", "sources.json")
 const GEAR_PRESETS = join(import.meta.dirname, "..", "gearPresets.json")
+const GEAR_TEAMS = join(import.meta.dirname, "..", "gearTeams.json")
 const PRESET_TAGS = new Set(["damage", "support", "on-field", "off-field"])
 const OUTPUT = join(ROOT, "apps", "desktop", "src", "generated")
 // A much smaller table means an upstream format change, not a smaller game.
@@ -83,7 +87,10 @@ const MINIMUM: Record<keyof Tables, number> = {
   materials: 1000,
   materialTypes: 20,
 }
-const BUILDS_MINIMUM: Record<keyof Builds | "elements" | "markRules" | "gearPresets", number> = {
+const BUILDS_MINIMUM: Record<
+  keyof Builds | "elements" | "markRules" | "gearPresets" | "gearTeams",
+  number
+> = {
   talentBoosts: 100,
   mainStats: 5,
   artifactExp: 5,
@@ -98,6 +105,7 @@ const BUILDS_MINIMUM: Record<keyof Builds | "elements" | "markRules" | "gearPres
   elements: 100,
   markRules: 100,
   gearPresets: 100,
+  gearTeams: 1,
 }
 const COLLECTION_MINIMUM: Record<string, number> = {
   achievementGoals: 70,
@@ -201,10 +209,14 @@ const builds = {
   markRules,
   gearPresets: JSON.parse(await readFile(GEAR_PRESETS, "utf8")) as Record<string, GearPreset[]>,
   gearPresetsSource: sources.gearPresets,
+  gearTeams: JSON.parse(await readFile(GEAR_TEAMS, "utf8")) as GearTeam[],
+  gearTeamsSource: sources.gearTeams,
 }
-const presetsHash = createHash("sha256").update(sortedJson(builds.gearPresets)).digest("hex")
-if (presetsHash !== builds.gearPresetsSource.version) {
-  throw new Error(`gearPresets.json is ${presetsHash}: update its version and time in sources.json`)
+for (const name of ["gearPresets", "gearTeams"] as const) {
+  const hash = createHash("sha256").update(sortedJson(builds[name])).digest("hex")
+  if (hash !== sources[name].version) {
+    throw new Error(`${name}.json is ${hash}: update its version and time in sources.json`)
+  }
 }
 const nameByKey = (table: Record<string, { name: string }>) =>
   new Map(Object.entries(table).map(([key, entry]) => [key, entry.name]))
@@ -237,6 +249,15 @@ for (const [key, list] of Object.entries(builds.gearPresets)) {
     }
   }
 }
+checkGearTeams(
+  builds.gearTeams,
+  new Map(
+    Object.keys(gameBuilds.characterStats).map(key => [
+      key,
+      new Set((builds.gearPresets[key] ?? []).map(({ id }) => id)),
+    ]),
+  ),
+)
 const planner = await buildPlanner(zh, zhItems.ids, materialKeys)
 /** What raising characters, custom ones too, and weapons spends, whose drops the planner names. */
 const spent = new Set([

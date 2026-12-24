@@ -32,6 +32,8 @@ struct Versions {
     guides: Option<Entry>,
     #[serde(rename = "gear.presets")]
     presets: Option<Entry>,
+    #[serde(rename = "gear.teams")]
+    teams: Option<Entry>,
     /// Kept in the file for a later version that knows them: its ETag covers them too, so the
     /// server would not send them again.
     #[serde(flatten)]
@@ -44,6 +46,7 @@ impl Versions {
             Dataset::Spincrystals => self.markers.as_ref(),
             Dataset::Characters => self.guides.as_ref(),
             Dataset::Gear => self.presets.as_ref(),
+            Dataset::Teams => self.teams.as_ref(),
         }
         .map(|entry| entry.version.as_str())
         .filter(|v| valid_version(v))
@@ -61,9 +64,14 @@ struct Manifest {
 impl Manifest {
     fn valid(&self, root: &Url) -> bool {
         self.root == root.as_str()
-            && [Dataset::Spincrystals, Dataset::Characters, Dataset::Gear]
-                .into_iter()
-                .any(|kind| self.data.get(kind).is_some())
+            && [
+                Dataset::Spincrystals,
+                Dataset::Characters,
+                Dataset::Gear,
+                Dataset::Teams,
+            ]
+            .into_iter()
+            .any(|kind| self.data.get(kind).is_some())
     }
 
     fn read(path: &Path, root: &Url) -> Option<Self> {
@@ -124,6 +132,7 @@ pub(super) struct Service {
     markers: Mutex<Slot>,
     guides: Mutex<Slot>,
     presets: Mutex<Slot>,
+    teams: Mutex<Slot>,
 }
 
 impl Service {
@@ -142,6 +151,7 @@ impl Service {
             markers: Mutex::default(),
             guides: Mutex::default(),
             presets: Mutex::default(),
+            teams: Mutex::default(),
         }
     }
 
@@ -150,6 +160,7 @@ impl Service {
             Dataset::Spincrystals => &self.markers,
             Dataset::Characters => &self.guides,
             Dataset::Gear => &self.presets,
+            Dataset::Teams => &self.teams,
         }
     }
 
