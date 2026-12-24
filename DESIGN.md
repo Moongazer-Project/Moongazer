@@ -262,6 +262,10 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
   the right, nothing on a line of its own under the title. A block made of many small tiles
   (regions, collections, achievement categories) is one card whose tiles are inset boxes
   (`glass-inset rounded-[12px] bg-surface-secondary`), not glass cards of their own.
+- Inside an inset box, a card to click (a recommended party in its lead's box) has a `--separator`
+  border, 8 px corners and no fill, and takes `--surface-secondary` under the pointer in place of
+  `CARD_CLICK`'s fill; a frame that sets a part apart (the build in a recommended party's slot) has
+  8 px corners and `--surface`.
 - The gray line under an account page's `h1` is `components/SnapshotLine.tsx`. It ends in the
   snapshot's time, left out while auto sync reads the account and the newest is shown, and in
   `--warn` for an older one. It keeps its height when empty.
@@ -340,6 +344,12 @@ errors and toasts with buttons stay until closed.
   loads, and when it can't, the element's first character shows instead.
 - An icon inside a round badge differs from the badge's size by an even number of pixels, so it
   sits on whole pixels.
+- A character's element goes on a corner of the character's icon, as a round badge that reaches
+  4 px past the edge. On the square icons of the character pages it is at the bottom right, on
+  the page background (`CharacterAvatar`). On the round faces of the recommended parties it is at
+  the top left, on the popover's solid color (`Face` with `element`); the bottom right is where a
+  stand-in is marked. The element's badge there is 16 px with a 14 px icon on faces of 36 and 40,
+  and 20 px with an 18 px icon on a face of 48. Faces smaller than that carry no element.
 
 ## Motion
 

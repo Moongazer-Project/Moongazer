@@ -112,10 +112,11 @@ function useFound(props: GearProps, keys: readonly string[], counted: readonly s
   )
   useSeeds(props, keys)
   useEffect(() => {
-    const teams = partiesOf(account, gear).saved.map(({ members, main, builds }) => ({
+    const teams = partiesOf(account, gear).saved.map(({ members, main, builds, floors }) => ({
       members,
       main,
       builds,
+      floors,
     }))
     const options = { fromOthers, expected }
     useGearUsedStore.getState().work(owner, { account: source, gear, options, teams })

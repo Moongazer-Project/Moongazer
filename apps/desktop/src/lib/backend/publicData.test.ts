@@ -36,4 +36,16 @@ describe("public indexes", () => {
       expect(() => parseIndex("gear", { ...sent, ...bad })).toThrow()
     }
   })
+
+  it("passes the recommended parties on as they are, in their order", () => {
+    const teams = [{ id: "b", future: 1 }, "x", { id: "a" }]
+    const sent = { version: "v", updated_at: "2026-12-24T00:00:00Z", teams }
+    expect(parseIndex("teams", sent)).toEqual({
+      teams: { version: "v", updatedAt: sent.updated_at, teams },
+    })
+    expect(parseIndex("teams", null)).toBeNull()
+    for (const bad of [{ teams: {} }, { teams: null }, { version: 1 }, { updated_at: null }]) {
+      expect(() => parseIndex("teams", { ...sent, ...bad })).toThrow()
+    }
+  })
 })

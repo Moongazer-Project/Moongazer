@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The Party tab of the Optimizer (beta) recommends parties you can form from your characters, with stand-ins for those you lack; use one to gear it.
+
 ### Changed
 
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".

@@ -63,6 +63,12 @@ export type MemberGear = Waiting & {
   limits?: Limits
   erFloor?: number
   /**
+   * The least Energy Recharge the pieces were picked by, where it is what a recommended party asks
+   * of the character's slot; 0 where that asks for none. None where a range of the player's own
+   * took its place.
+   */
+  partyFloor?: number
+  /**
    * Whether the character would do worse with the pieces suggested for the sake of a default, not of
    * anything the player chose or a range they set: they are shown, but not put on along with
    * everyone's.

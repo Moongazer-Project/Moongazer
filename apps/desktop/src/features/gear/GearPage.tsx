@@ -45,6 +45,7 @@ export function GearPage() {
   const { snapshot, entry, account: current } = useCurrentAccount()
   const account = useSteadyAccount(current)
   usePublicIndex("gear", account !== undefined)
+  usePublicIndex("teams", account !== undefined)
   const gear = useGear()
   const error = useGearStore(s => s.error)
   const saveError = useGearStore(s => s.saveError)

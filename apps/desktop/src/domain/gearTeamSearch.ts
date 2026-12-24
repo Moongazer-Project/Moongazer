@@ -18,6 +18,7 @@ import {
   type GearNeed,
   goalOf,
   LIMIT_STATS,
+  partyFloorOf,
   wornWay,
 } from "./gear"
 import { giveBack } from "./gearGiveBack"
@@ -131,7 +132,9 @@ export function gearOne(
   if (!found) return undefined
   // A member is sent to the page, where pieces other than by their place would be copies.
   const { nearest: _, ...geared } = found
-  const goal = goalOf(character, goalBuild(builds, by, geared.by))
+  const used = goalBuild(builds, by, geared.by)
+  const goal = goalOf(character, used)
+  const partyFloor = used && partyFloorOf(used)
   const judge = geared.now.kind === BY_WEIGHTS ? undefined : judgeOf(bearer, goal)
   const scored = (pieces: readonly Artifact[]) =>
     scoredPieces(character, weapon, pieces, weights, expected)
@@ -143,6 +146,7 @@ export function gearOne(
     worn: scored(worn),
     picks: geared.picks && scored(geared.picks),
     useful: judge ? usefulStats(judge, geared.picks ?? worn, goal) : [...LIMIT_STATS],
+    ...(partyFloor !== undefined && { partyFloor }),
   }
 }
 

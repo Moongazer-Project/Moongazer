@@ -57,7 +57,7 @@ export type GearJobs = {
       account: Source
       gear: GearData
       options: TeamOptions
-      teams: Pick<ShownParty, "members" | "main" | "builds">[]
+      teams: Pick<ShownParty, "members" | "main" | "builds" | "floors">[]
     }
     answer: [number, string[]][]
   }

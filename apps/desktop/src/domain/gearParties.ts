@@ -6,6 +6,7 @@
 import type { Account } from "./account"
 import { wielderKey } from "./builds"
 import { ANY, buildsOf, CURRENT, type GearData, PARTY_SIZE, type Party } from "./gear"
+import { partyPresetOf, pickFloor } from "./gearPartyPresets"
 import { gearable, type Source } from "./gearTeam"
 import { pickOrder } from "./gearTiers"
 
@@ -18,6 +19,11 @@ export type ShownParty = Party & {
   slot?: number
   /** Whether it is the one in use in the game. */
   current: boolean
+  /**
+   * The least Energy Recharge the recommended party it was made from asks of the members still in
+   * their slots, by character key; 0 for none.
+   */
+  floors?: Record<string, number>
 }
 
 /** Fewer than these are no party of the game's to list. */
@@ -29,18 +35,19 @@ const isThere = (gear: GearData, key: string, by: string) =>
 
 /**
  * The saved parties and those of the game's with other members. Any Traveler is the one that
- * stands for them all in gearing. A party keeps only the members the account has.
+ * stands for them all in gearing. A party keeps only the members the account has. One made from a
+ * recommended party goes by what that asks of each member still in its slot, as the data has it now.
  */
 export function partiesOf(
   account: Source & Pick<Account, "parties" | "currentParty">,
   gear: GearData,
 ): { saved: ShownParty[]; game: ShownParty[] } {
-  const keyOf = new Map(gearable(account, gear).map(each => [each.wielder, each.character.key]))
+  const shownOf = new Map(gearable(account, gear).map(each => [each.wielder, each.character]))
   const order = pickOrder(gear.tiers)
   const show = (party: Party): Omit<ShownParty, "current">[] => {
     const found = party.members.flatMap(key => {
-      const shown = keyOf.get(wielderKey(key))
-      return shown === undefined ? [] : [{ key, shown }]
+      const character = shownOf.get(wielderKey(key))
+      return character === undefined ? [] : [{ key, shown: character.key, character }]
     })
     const members = found.map(({ shown }) => shown)
     const [first] = members
@@ -55,7 +62,23 @@ export function partiesOf(
         return by !== undefined && isThere(gear, shown, by) ? [[shown, by]] : []
       }),
     )
-    return [{ ...party, members, main, builds }]
+    const { from } = party
+    if (!from) return [{ ...party, members, main, builds }]
+    const preset = partyPresetOf(from.team)
+    const slots: Record<string, string> = {}
+    const floors: Record<string, number> = {}
+    for (const { key, shown, character } of found) {
+      const id = Object.hasOwn(from.slots, key) ? from.slots[key] : undefined
+      if (id === undefined) continue
+      slots[shown] = id
+      const slot = preset?.slots.find(each => each.id === id)
+      const own = slot?.picks.find(each => each.character === shown)
+      const pick = own ?? slot?.picks.find(each => wielderKey(each.character) === wielderKey(shown))
+      // Constellations are an element's own: a Traveler of another than the pick's has none of it.
+      const erFloor = pick && pickFloor(pick, own ? character.constellation : 0)
+      if (erFloor !== undefined) floors[shown] = erFloor
+    }
+    return [{ ...party, members, main, builds, from: { ...from, slots }, floors }]
   }
 
   const game = (account.parties ?? []).flatMap(({ slot, name, characters }) =>
@@ -79,13 +102,16 @@ const unique = (keys: readonly string[]) => [...new Set(keys)].slice(0, PARTY_SI
 const isSameParty = (a: Pick<Party, "members">, b: Pick<Party, "members">) =>
   a.members.length === b.members.length && a.members.every(key => b.members.includes(key))
 
-/** The builds with each member of the party geared the way it is there. */
-export function gearInParty(gear: GearData, { builds }: Pick<ShownParty, "builds">): GearData {
+/** The builds with each member of the party geared the way it is there, by what it asks of them. */
+export function gearInParty(
+  gear: GearData,
+  { builds, floors }: Pick<ShownParty, "builds" | "floors">,
+): GearData {
   const picked = { ...gear.picked }
   for (const [key, by] of Object.entries(builds)) {
     // The first build is what a character with none picked is geared by.
     if (by === buildsOf(gear, key)[0]?.id) delete picked[key]
     else picked[key] = by
   }
-  return { ...gear, picked }
+  return { ...gear, picked, ...(floors && { floors }) }
 }

@@ -4,13 +4,19 @@
 import { listen } from "@tauri-apps/api/event"
 import { call, isRecord, protocolError } from "@/lib/backend/shared"
 
-export type Dataset = "spincrystals" | "characters" | "gear"
+export type Dataset = "spincrystals" | "characters" | "gear" | "teams"
 export type Locations = Record<string, readonly number[]>
 export type CharacterGuide = { miyoushe_id: string | null; hoyolab_id: string | null }
 export type Guides = Record<string, CharacterGuide>
 /** The default gear builds by character key, for domain/gearPresets.ts to read. */
 export type GearIndex = { version: string; updatedAt: string; presets: Record<string, unknown> }
-type Index = { markers: Locations } | { guides: Guides } | { gear: GearIndex }
+/** The recommended parties in the server's order, for domain/gearPartyPresets.ts to read. */
+export type TeamsIndex = { version: string; updatedAt: string; teams: readonly unknown[] }
+type Index =
+  | { markers: Locations }
+  | { guides: Guides }
+  | { gear: GearIndex }
+  | { teams: TeamsIndex }
 
 function validId(key: string) {
   return /^[1-9][0-9]*$/.test(key) && Number(key) <= 0xffffffff
@@ -55,6 +61,13 @@ export function parseIndex(kind: Dataset, input: unknown): Index | null {
       throw protocolError("gear index")
     }
     return { gear: { version, updatedAt, presets } }
+  }
+  if (kind === "teams") {
+    const { version, updated_at: updatedAt, teams } = input
+    if (typeof version !== "string" || typeof updatedAt !== "string" || !Array.isArray(teams)) {
+      throw protocolError("gear teams index")
+    }
+    return { teams: { version, updatedAt, teams } }
   }
   if (!isRecord(input.guides)) throw protocolError("guide index")
   const guides: Guides = {}

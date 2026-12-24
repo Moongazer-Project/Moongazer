@@ -3,6 +3,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { BUNDLED_PRESETS, presetBuilds, setPresets } from "@/domain/gear"
+import { BUNDLED_PARTY_PRESETS, partyPresets, setPartySource } from "@/domain/gearPartyPresets"
 import { onManifestCheck, publicIndex } from "@/lib/backend/publicData"
 import { usePublicDataStore, watchPublicData } from "./publicDataStore"
 
@@ -12,6 +13,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   setPresets(BUNDLED_PRESETS)
+  setPartySource(BUNDLED_PARTY_PRESETS)
   usePublicDataStore.setState(s => ({
     ...usePublicDataStore.getInitialState(),
     check: s.check + 1,
@@ -142,6 +144,42 @@ describe("public index store", () => {
     await store.getState().load("gear")
     expect(first()).toBe("new")
     expect(read).toHaveBeenLastCalledWith("gear", true)
+  })
+
+  it("goes by the newer of the server's recommended parties and its own", async () => {
+    const slot = (id: string, character: string) => ({ id, picks: [{ character }] })
+    const index = (version: string, days: number) => ({
+      teams: {
+        version,
+        updatedAt: new Date(
+          Date.parse(BUNDLED_PARTY_PRESETS.updatedAt) + days * 864e5,
+        ).toISOString(),
+        teams: [{ id: version, name: {}, slots: [slot("main", "HuTao"), slot("hydro", "Yelan")] }],
+      },
+    })
+    const ids = () => partyPresets().map(({ id }) => id)
+    const own = ids()
+    const store = usePublicDataStore
+    const read = vi.mocked(publicIndex)
+    // The copy on disk is from before this version, and the server cannot be reached.
+    read.mockResolvedValueOnce(index("old", -1)).mockRejectedValueOnce(new Error("offline"))
+    await store.getState().load("teams")
+    expect(ids()).toEqual(own)
+    expect(store.getState()).toMatchObject({
+      teams: BUNDLED_PARTY_PRESETS.version,
+      failed: { teams: true },
+    })
+    store.setState(s => ({ check: s.check + 1 }))
+    read.mockResolvedValueOnce(index("old", -1)).mockResolvedValueOnce(index("new", 1))
+    await store.getState().load("teams")
+    expect(ids()).toEqual(["new"])
+    expect(store.getState()).toMatchObject({ teams: "new", failed: { teams: false } })
+    // The manifest has no such entry: those held stay.
+    store.setState(s => ({ check: s.check + 1 }))
+    read.mockResolvedValueOnce(null)
+    await store.getState().load("teams")
+    expect(ids()).toEqual(["new"])
+    expect(read).toHaveBeenLastCalledWith("teams", true)
   })
 
   it.each(["spincrystals", "characters"] as const)(

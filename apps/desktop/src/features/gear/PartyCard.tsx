@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Button } from "@heroui/react"
-import { ChevronDown, Crown, Plus, TriangleAlert, X } from "lucide-react"
+import { ChevronDown, Crown, Plus, TriangleAlert, X, Zap } from "lucide-react"
 import type { ReactNode } from "react"
 import { Bar } from "@/components/Bar"
 import { LabeledSelect } from "@/components/LabeledSelect"
@@ -18,6 +18,7 @@ import { cn } from "@/lib/cn"
 import { changeText, toneOf } from "./changes"
 import { Face } from "./Face"
 import { MemberPicker } from "./MemberPicker"
+import { amountText } from "./names"
 import { TOLD } from "./parties"
 import { buildOptions } from "./picking"
 import { noteOf } from "./TeamCard"
@@ -33,6 +34,8 @@ type Props = {
   gear: GearData
   /** What it is geared by in the party. */
   by: string
+  /** The least Energy Recharge the party holds it to, 0 for none; undefined where it asks nothing. */
+  floor?: number
   isMain: boolean
   /** What picking comes to; none before it is worked out. */
   result?: { group: Group; listed: Listed; loss: Loss }
@@ -53,7 +56,7 @@ type Props = {
 
 /** A member of the party: how it is geared there, what that comes to, and what the others cost it. */
 export function PartyCard(props: Props) {
-  const { character, gear, by, isMain, result, stale, others, open, panel } = props
+  const { character, gear, by, floor, isMain, result, stale, others, open, panel } = props
   const { key, constellation, level } = character
   const { name, rarity } = characterData(key)
   return (
@@ -113,22 +116,40 @@ export function PartyCard(props: Props) {
         >
           <Result {...result} gear={gear} />
           <Alone loss={result.loss} />
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={panel}
-            onClick={props.onToggle}
-            className="-mr-1 mt-auto flex cursor-pointer items-center gap-0.5 self-end rounded-[6px] px-1 text-(--accent-text) text-[12px] focus-visible:outline-2 focus-visible:outline-(--focus)"
-          >
-            {open ? text.gear.pieces.close : text.gear.builds.seeSwaps}
-            <ChevronDown
-              aria-hidden
-              className={cn("mg-fold-arrow size-3.5 flex-none", open && "rotate-180")}
-            />
-          </button>
+          <div className="mt-auto flex items-center gap-2">
+            {floor !== undefined && <Floor floor={floor} />}
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={panel}
+              onClick={props.onToggle}
+              className="-mr-1 ml-auto flex cursor-pointer items-center gap-0.5 rounded-[6px] px-1 text-(--accent-text) text-[12px] focus-visible:outline-2 focus-visible:outline-(--focus)"
+            >
+              {open ? text.gear.pieces.close : text.gear.builds.seeSwaps}
+              <ChevronDown
+                aria-hidden
+                className={cn("mg-fold-arrow size-3.5 flex-none", open && "rotate-180")}
+              />
+            </button>
+          </div>
         </div>
       )}
     </div>
+  )
+}
+
+/** The least Energy Recharge the party holds the member to, in place of its build's. */
+export function Floor({ floor }: { floor: number }) {
+  const amount = amountText("enerRech_", floor)
+  const { recommended } = t
+  return (
+    <Tip
+      content={floor > 0 ? recommended.floor(amount) : recommended.noFloor}
+      className="tabular flex flex-none items-center gap-0.5 text-[12px] text-muted"
+    >
+      <Zap aria-hidden className="size-3 flex-none" />
+      {floor > 0 ? amount : recommended.unlimited}
+    </Tip>
   )
 }
 
