@@ -940,7 +940,7 @@ export const zh = {
       exp: "所需经验",
       otherBuild: (by: string) => `无法满足所选方案，以按“${by}”推荐的五件为基准。`,
       incomplete: "该角色尚未配齐五件圣遗物，请先在“单人”中配装。",
-      current: "当前",
+      current: "推荐",
       currentTip: (set: string) => `当前推荐：${set}`,
       count: (n: number) => `${n} 件候选`,
       none: "暂无候选",

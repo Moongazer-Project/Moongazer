@@ -1003,7 +1003,7 @@ export const en: Text = {
         `The chosen build cannot be met, so these are compared with the five suggested by "${by}".`,
       incomplete:
         "This character does not have five artifacts to compare with. Gear it on the One character tab first.",
-      current: "Current",
+      current: "Suggested",
       currentTip: (set: string) => `Suggested now: ${set}`,
       count: (n: number) => `${n} ${n === 1 ? "candidate" : "candidates"}`,
       none: "No candidates",

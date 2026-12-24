@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
+
 ## [0.8.4] - 2026-12-24
 
 ### Added
