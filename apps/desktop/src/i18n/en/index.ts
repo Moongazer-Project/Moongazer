@@ -1081,6 +1081,50 @@ export const en: Text = {
       locked: "Locked",
       unlocked: "Not locked",
     },
+    enhance: {
+      button: "Enhance in the game",
+      flow: {
+        add: "Add materials",
+        enhance: "Enhance",
+        read: "Read the result",
+        stop: (chance: string) => `Stop once the chance is below ${chance}`,
+      },
+      checking: (done: string, total: string) =>
+        `Checking the artifacts to keep: ${done} / ${total}`,
+      checkFailed: "The artifacts to keep could not be checked",
+      locked: "Every 5-star artifact to keep is locked",
+      toLock: (n: string) =>
+        `Consider locking the 5-star artifacts to keep first, so that none is used as material: ${n}`,
+      lock: "Lock in the game",
+      lowToLock: (n: string) =>
+        `Artifacts of 4 stars and below picked for a build and not locked: ${n}. They may be used up as material. Lock them in the game yourself and sync before you start.`,
+      lowWorn: (n: string) =>
+        `Consider locking the equipped artifacts of 4 stars and below in the game yourself, so that none is used as material: ${n}`,
+      notNewest:
+        "You are viewing an older snapshot. Enhancing can start only from the latest snapshot",
+      enough: (exp: string) => `Enhancement materials at hand: about ${exp} EXP`,
+      short: (exp: string) =>
+        `Enhancement materials at hand: about ${exp} EXP. That may not be enough; it stops when they run out.`,
+      moraShort: "Mora may not be enough; it stops when it runs out",
+      pick: (piece: string) => `Enhance "${piece}"`,
+      noStop: "No automatic stop",
+      noStopTip:
+        "An artifact made with a Sanctifying Elixir is sure of two upgrades to the substats chosen, which the chance leaves out, so it is enhanced all the way to max level.",
+      need: (exp: string) => `At most ${exp} EXP, and as much Mora`,
+      have: (exp: string) => `About ${exp} at hand`,
+      collapse: "Collapse",
+      start: (n: number) => `Enhance ${n} ${n === 1 ? "artifact" : "artifacts"}`,
+      held: {
+        label: "Cannot start yet",
+        notNewest: "An older snapshot is shown",
+        checking: "The artifacts to keep are still being checked",
+        lowToLock: (n: string) => `Artifacts of 4 stars and below to lock first: ${n}`,
+        noneTicked: "No artifacts selected",
+      },
+      caption:
+        "Press Esc, right-click or move the mouse to stop. Enhancement materials and Mora spent cannot be brought back.",
+      none: "No artifacts to enhance",
+    },
     marks: {
       tools: "Marks",
       keep: "Keep",

@@ -13,6 +13,7 @@ import { CollectionPage } from "@/features/collection/CollectionPage"
 import { GearPage } from "@/features/gear/GearPage"
 import { HomePage } from "@/features/home/HomePage"
 import { ElevationResume } from "@/features/ingame/ElevationResume"
+import { EnhanceDialog } from "@/features/ingame/EnhanceDialog"
 import { EquipDialog } from "@/features/ingame/EquipDialog"
 import { IngameDialog } from "@/features/ingame/IngameDialog"
 import { LauncherEvents } from "@/features/launcher/LauncherEvents"
@@ -66,6 +67,7 @@ export function App() {
       {WINDOWS && <ElevationResume />}
       {WINDOWS && <IngameDialog />}
       {WINDOWS && <EquipDialog />}
+      {WINDOWS && <EnhanceDialog />}
       <ReminderTimer />
       <BackgroundEvents />
       <SyncEvents />

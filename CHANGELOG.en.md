@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Party tab of the Optimizer (beta) recommends parties you can form from your characters, with stand-ins for those you lack; use one to gear it.
 - The pinned items on the Inventory page can be reordered by dragging, or with the arrow keys.
 - The One character tab of the Optimizer (beta) charts how much of the damage each stat makes up, and which stats a change of artifacts gains or loses it by.
+- The Potential tab of the Optimizer (beta) can enhance the artifacts you tick in the game, stopping each one when its chance falls below the threshold.
 
 ### Changed
 

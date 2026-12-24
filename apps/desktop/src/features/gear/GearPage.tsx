@@ -120,7 +120,12 @@ export function GearPage() {
                   currentParty={current?.currentParty}
                 />
               ) : of === "seeds" ? (
-                <SeedsView account={account} gear={gear} owner={owner} />
+                <SeedsView
+                  account={account}
+                  gear={gear}
+                  owner={owner}
+                  uid={snapshot?.uid ?? null}
+                />
               ) : of === "tidy" ? (
                 <TidyView
                   key={owner}

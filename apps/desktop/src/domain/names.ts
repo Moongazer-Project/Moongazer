@@ -18,6 +18,10 @@ type Entry = { name: string; icon?: string }
 
 const tables: Record<NameKind, Record<string, Entry>> = names
 
+/** An artifact's set and slot, to name it to the user. */
+export const pieceName = ({ setKey, slotKey }: { setKey: string; slotKey: SlotKey }) =>
+  `${lookup("artifactSets", setKey).name} · ${text.game.slots[slotKey]}`
+
 /** The keys the bundled data has no name for: it predates those items. */
 export function unnamed(kind: NameKind, keys: readonly string[]) {
   return keys.filter(key => !Object.hasOwn(tables[kind], key))

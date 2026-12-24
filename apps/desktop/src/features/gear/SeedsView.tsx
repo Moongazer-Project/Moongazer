@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Info, Sprout } from "lucide-react"
+import { Button } from "@heroui/react"
+import { Info, Sprout, Zap } from "lucide-react"
 import { useMemo } from "react"
 import { EmptyState } from "@/components/EmptyState"
 import { LabeledSelect } from "@/components/LabeledSelect"
@@ -13,9 +14,12 @@ import { type Character, SLOTS } from "@/domain/good"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
+import { WINDOWS } from "@/lib/platform"
+import { useEnhanceStore } from "@/stores/enhanceStore"
 import { useGearSeedStore } from "@/stores/gearSeedStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
 import { CharacterTab, shownOf, useGearKeys } from "./CharacterTab"
+import { EnhancePanel } from "./EnhancePanel"
 import { byName, entryName } from "./names"
 import { buildOptions, changeBuild, pickBuild, pickedBy } from "./picking"
 import type { RailMark } from "./Rail"
@@ -31,9 +35,10 @@ const STATUSES = [{ id: "seeds", label: text.gear.rail.statuses.seeds, icon: <Sp
 
 /**
  * The unlevelled artifacts worth levelling for one character: by slot, how likely each is to end
- * up doing more than the piece suggested, and by how much.
+ * up doing more than the piece suggested, and by how much. With a UID, on Windows, they can be
+ * levelled in the game from here.
  */
-export function SeedsView(props: GearProps) {
+export function SeedsView({ uid, ...props }: GearProps & { uid: number | null }) {
   const { account, gear } = props
   const keys = useGearKeys(account, gear)
   const picked = useGearViewStore(s => s.character)
@@ -72,6 +77,7 @@ export function SeedsView(props: GearProps) {
         <Seeds
           key={character.key}
           {...props}
+          uid={uid}
           character={character}
           seeds={found.get(character.key)}
         />
@@ -81,14 +87,18 @@ export function SeedsView(props: GearProps) {
 }
 
 type SeedsProps = GearProps & {
+  uid: number | null
   character: Character
   /** What was found for the character; none until it is worked out. */
   seeds: CharacterSeeds | undefined
 }
 
-function Seeds({ account, gear, character, seeds }: SeedsProps) {
+function Seeds({ uid, character, seeds, ...props }: SeedsProps) {
+  const { account, gear } = props
   const { key } = character
   const least = useGearViewStore(s => s.seedChance)
+  const panel = useEnhanceStore(s => s.panel)
+  const complete = seeds !== undefined && seeds.five.length === SLOTS.length
   const stale = useGearSeedStore(s => !s.ready.has(key))
   const working = useGearSeedStore(s => s.working)
   const error = useGearSeedStore(s => s.error)
@@ -127,9 +137,24 @@ function Seeds({ account, gear, character, seeds }: SeedsProps) {
         <Tip content={t.hint} className="flex rounded-full text-muted">
           <Info role="img" aria-label={t.hint} size={16} />
         </Tip>
+        {WINDOWS && uid !== null && (
+          <Button
+            className="ml-auto"
+            variant={panel ? "secondary" : "outline"}
+            aria-expanded={panel}
+            isDisabled={!complete}
+            onPress={() => useEnhanceStore.getState().setPanel(!panel)}
+          >
+            <Zap aria-hidden className="size-4" />
+            {text.gear.enhance.button}
+          </Button>
+        )}
       </div>
       {seeds && seeds.by !== by && !stale && (
         <p className="text-[12px] text-muted">{t.otherBuild(byName(seeds.by, builds))}</p>
+      )}
+      {WINDOWS && uid !== null && panel && complete && (
+        <EnhancePanel {...props} uid={uid} character={character} seeds={seeds} least={least} />
       )}
       {seeds && seeds.five.length < SLOTS.length ? (
         <EmptyState>{t.incomplete}</EmptyState>
