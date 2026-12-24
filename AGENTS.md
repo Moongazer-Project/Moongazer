@@ -82,11 +82,17 @@ pnpm --filter @moongazer/desktop tauri dev      # run the app
      browser starts elevated. It starts the game itself, only after holding its exe and checking
      its signature, which keeps out a wrong file, not a program that can change the game's DLLs
      or this user's trusted certificates.
-   - Simulated input is only for the in-game actions (applying gear, locking and starring
-     artifacts): mouse clicks, the wheel and a few keys, only while the game's window is in front
-     and only inside it. It stops as soon as the user moves the mouse, right-clicks or presses
-     Esc, and every click waits for the server's reply that auto sync reads and stops when that
-     does not match.
+   - Simulated input is only for the in-game actions (applying gear; locking, starring, locating
+     and enhancing artifacts): mouse clicks, the wheel, dragging the scrollbar and a few keys,
+     only while the game's window is in front and only inside it. It stops as soon as the user
+     moves the mouse, right-clicks or presses Esc. Every input is checked, and the action stops
+     when a check fails: one the server answers (putting a piece on, locking or unlocking,
+     starring, enhancing) waits for the reply that auto sync reads; one it does not answer
+     (turning a page, changing the input settings, putting materials in) is made only once the
+     screen is recognised.
+     The exception: while the screen an action starts on is not recognised, only Esc is pressed
+     (and C when applying gear) to get back to a screen that is, and nothing else is done before
+     one is.
      One key may go elsewhere: when an action ends, Moongazer comes back to the front, and where
      Windows refuses that, the window library presses Alt once, whatever window is in front.
      Never change the game's traffic; never read or write its memory.

@@ -171,6 +171,8 @@ fn main() {
             #[cfg(windows)]
             app.manage(ingame::Running::default());
             #[cfg(windows)]
+            app.manage(ingame::Verdicts::default());
+            #[cfg(windows)]
             app.manage(launcher::Launcher::new(&app.state::<snapshots::Storage>()));
             let window = app
                 .get_webview_window("main")
@@ -241,6 +243,10 @@ fn main() {
             ingame::ingame_lock,
             #[cfg(windows)]
             ingame::ingame_equip,
+            #[cfg(windows)]
+            ingame::ingame_enhance,
+            #[cfg(windows)]
+            ingame::ingame_enhance_verdict,
             #[cfg(windows)]
             ingame::ingame_cancel,
             background::set_language,

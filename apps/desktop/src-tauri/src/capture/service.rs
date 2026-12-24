@@ -28,6 +28,8 @@ use teyvatme_protocol::KeyState;
 
 use super::carry::{self, Carry};
 use super::causes::Cause;
+#[cfg(windows)]
+pub use super::decoder::Ask;
 pub use super::decoder::GameEvent;
 use super::decoder::{Account, Decoder, Exported};
 use super::ipc::{Command, Report};
@@ -223,6 +225,9 @@ enum Event {
     /// Where the gear changes the game confirms go from now on.
     #[cfg(windows)]
     WatchGame(Sender<GameEvent>),
+    /// A question about the account as it is read now.
+    #[cfg(windows)]
+    Ask(Ask),
     /// Reading the wish history was turned on or off.
     WishAutoRead(bool),
     /// The user asked for an account's wish history to be read, every page
@@ -354,6 +359,13 @@ impl AutoSync {
         let (tap, rx) = mpsc::channel();
         let _ = self.events.send(Event::WatchGame(tap));
         rx
+    }
+
+    /// Asks about the account as it is read now. No answer comes while no
+    /// login is read.
+    #[cfg(windows)]
+    pub fn ask_game(&self, ask: Ask) {
+        let _ = self.events.send(Event::Ask(ask));
     }
 
     /// Stores what the game changed since the last snapshot, waiting up to
@@ -760,6 +772,12 @@ impl Supervisor {
             }
             #[cfg(windows)]
             Event::WatchGame(tap) => self.game_tap = Some(tap),
+            #[cfg(windows)]
+            Event::Ask(ask) => {
+                if let Some(input) = self.run.as_ref().and_then(|run| run.decoder.as_ref()) {
+                    let _ = input.send(Input::Ask(ask));
+                }
+            }
             Event::UpdateFailed => {
                 if self.run.is_none() {
                     self.status.problem = Some(Problem::UpdateFailed);

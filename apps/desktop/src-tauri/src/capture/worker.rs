@@ -16,6 +16,8 @@ use teyvatme_core::decode::KeyReport;
 use teyvatme_core::delta::{self, Keyed};
 use teyvatme_core::wish::hub::WishEvent;
 
+#[cfg(windows)]
+use super::decoder::Ask;
 use super::decoder::{Decoder, Exported, GameEvent};
 use super::now_ms;
 use super::settle::Settle;
@@ -45,6 +47,9 @@ pub enum Input {
         only_if_changed: bool,
         reply: Sender<Option<Exported>>,
     },
+    /// A question about the account as it is read now.
+    #[cfg(windows)]
+    Ask(Ask),
 }
 
 pub enum Output {
@@ -215,6 +220,8 @@ pub fn run(
                 }
             }
             Ok(Input::GameStarted(started_ms)) => decoder.set_game_started(started_ms),
+            #[cfg(windows)]
+            Ok(Input::Ask(ask)) => decoder.answer(ask),
             Ok(Input::Export {
                 only_if_changed,
                 reply,

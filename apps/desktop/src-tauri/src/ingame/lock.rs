@@ -17,6 +17,7 @@
 //! stars in a dialog that such a click brings up, and which takes the clicks
 //! after it: it is closed first.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -85,6 +86,26 @@ pub enum Stop {
     Cancelled,
 }
 
+/// The stop a job has seen, which stays one to its end. A stop key is down
+/// only for a moment: where a stop is not acted on at once, what comes after
+/// it must not find the key let go again and click on.
+#[derive(Default)]
+pub struct Stopped(Cell<Option<Stop>>);
+
+impl Stopped {
+    /// What `now` finds, or the stop seen before it.
+    pub fn keep(&self, now: impl FnOnce() -> Result<(), Stop>) -> Result<(), Stop> {
+        if let Some(stop) = self.0.get() {
+            return Err(stop);
+        }
+        let found = now();
+        if let Err(stop) = found {
+            self.0.set(Some(stop));
+        }
+        found
+    }
+}
+
 /// A lock the game confirmed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Reply {
@@ -130,7 +151,9 @@ pub enum Key {
     Back,
     /// Opens the character screen from the world.
     Characters,
-    /// Opens the artifact list from the character screen's artifact page.
+    /// The key the game shows beside a button: it opens the artifact list
+    /// from the character screen's artifact page and the enhance screen of
+    /// the piece picked in the bag, and on that screen it is "Enhance".
     Open,
     /// Puts on the piece picked in the artifact list.
     Replace,
@@ -219,6 +242,24 @@ pub fn run(
     order: &[u64],
     total: usize,
     targets: &[Target],
+    done: impl FnMut(u64),
+) -> Result<(), Failed> {
+    set(game, bag, order, total, targets, done)?;
+    // All is done: a stop now only leaves the hint open, as does one still
+    // seen after its one click, which ends nothing here; the last piece is
+    // still the one picked.
+    let _ = settle(game, |game| close_hints(game, 1));
+    Ok(())
+}
+
+/// [`run`] up to the reply to its last click: the hint that click may bring
+/// up is left to the caller.
+pub(super) fn set(
+    game: &mut impl Game,
+    bag: &Bag,
+    order: &[u64],
+    total: usize,
+    targets: &[Target],
     mut done: impl FnMut(u64),
 ) -> Result<(), Failed> {
     let place: HashMap<u64, i64> = order
@@ -255,10 +296,6 @@ pub fn run(
         set_one(game, &mut grid, &place, index, target)?;
         done(target.guid);
     }
-    // All is done: a stop now only leaves the hint open, as does one still
-    // seen after its one click, which ends nothing here; the last piece is
-    // still the one picked.
-    let _ = settle(game, |game| close_hints(game, 1));
     Ok(())
 }
 
@@ -325,8 +362,8 @@ fn close_hints(game: &mut impl Game, tries: usize) -> Result<bool, Stop> {
 }
 
 /// Closes the hint a click on a lock or a star may have brought up, which can
-/// show a moment after the reply.
-pub(super) fn settle_hint(game: &mut impl Game) -> Result<(), Stop> {
+/// show a moment after the reply, and says whether there was one.
+pub(super) fn settle_hint(game: &mut impl Game) -> Result<bool, Stop> {
     settle(game, close_hint)
 }
 
@@ -334,13 +371,16 @@ pub(super) fn settle_hint(game: &mut impl Game) -> Result<(), Stop> {
 fn settle<G: Game, E: From<Stop>>(
     game: &mut G,
     close: fn(&mut G) -> Result<bool, E>,
-) -> Result<(), E> {
+) -> Result<bool, E> {
     let mut waited = Duration::ZERO;
-    while !close(game)? && waited < HINT_WAIT {
+    while !close(game)? {
+        if waited >= HINT_WAIT {
+            return Ok(false);
+        }
         game.pause(HINT_LOOK)?;
         waited += HINT_LOOK;
     }
-    Ok(())
+    Ok(true)
 }
 
 /// Brings up the bag's artifacts: Esc closes a dialog, the bag's key opens
@@ -393,7 +433,7 @@ fn prepare(game: &mut impl Game, bag: &Bag) -> Result<Screen, Failed> {
 }
 
 /// What the game shows, looked at again while it is not known.
-fn recognise(game: &mut impl Game) -> Result<Screen, Stop> {
+pub(super) fn recognise(game: &mut impl Game) -> Result<Screen, Stop> {
     let mut screen = game.look()?;
     for _ in 1..LOOKS {
         if screen.shown != Shown::Unknown {
@@ -750,22 +790,22 @@ fn set_one(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use std::collections::HashSet;
 
     use super::*;
     use crate::ingame::fake_locks::{Faults, Locks};
 
     /// A bag of `shown` guids, newest first, and the game's lock on each.
-    struct FakeBag {
-        bag: Bag,
-        shown: Vec<u64>,
-        locks: Locks,
+    pub(in crate::ingame) struct FakeBag {
+        pub(in crate::ingame) bag: Bag,
+        pub(in crate::ingame) shown: Vec<u64>,
+        pub(in crate::ingame) locks: Locks,
         /// How far the list is scrolled down.
         scroll: f64,
-        selected: Option<u64>,
-        clicks: usize,
-        shown_screen: Shown,
+        pub(in crate::ingame) selected: Option<u64>,
+        pub(in crate::ingame) clicks: usize,
+        pub(in crate::ingame) shown_screen: Shown,
         in_order: bool,
         /// What a dialog covers.
         under: Shown,
@@ -804,7 +844,7 @@ mod tests {
     const THUMB: f64 = 0.03;
 
     impl FakeBag {
-        fn new(shown: Vec<u64>) -> Self {
+        pub(in crate::ingame) fn new(shown: Vec<u64>) -> Self {
             Self {
                 bag: Bag::TEST,
                 locks: Locks::unlocked(&shown),

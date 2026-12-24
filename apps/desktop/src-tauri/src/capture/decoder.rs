@@ -18,7 +18,7 @@ use teyvatme_core::decode::{
 };
 use teyvatme_core::delta::Keyed;
 use teyvatme_core::good::Good;
-use teyvatme_core::player_data::{ExportSettings, LoginParts, LoneList, PlayerData};
+use teyvatme_core::player_data::{ExportReport, ExportSettings, LoginParts, LoneList, PlayerData};
 use teyvatme_core::wish::hub::{WishEvent, take_wish_events};
 use teyvatme_protocol::r#gen::protos::{AvatarInfo, Item};
 use teyvatme_protocol::{
@@ -147,8 +147,8 @@ pub struct Fed {
     pub wish: Vec<WishEvent>,
     /// Wishes made, as the game's replies to them told.
     pub live: Vec<LiveWish>,
-    /// Locks and gear moves of the account's items, as the game just said:
-    /// what the in-game actions check their clicks by.
+    /// Locks, gear moves, levels and removals of the account's items, as the
+    /// game just said: what the in-game actions check their clicks by.
     pub game: Vec<GameEvent>,
 }
 
@@ -170,25 +170,80 @@ pub enum GameEvent {
     /// Gear moved onto a character: the guids in the game's notify, the
     /// item's and the character's among them.
     Equipped { guids: Vec<u64> },
+    /// An artifact's level or its EXP into that level changed. `level` counts
+    /// from 0 as the export does.
+    Levelled { guid: u64, level: u32 },
+    /// Weapons and artifacts left the bag: what levelling used up, for one.
+    Removed { guids: Vec<u64> },
+}
+
+/// What the in-game actions ask about the account as it is read now, each
+/// with where the answer goes.
+#[cfg(windows)]
+pub enum Ask {
+    /// How many of these weapons and artifacts are not known to be locked:
+    /// none while no gear has been read.
+    Unlocked(Vec<u64>, std::sync::mpsc::Sender<Option<usize>>),
+    /// How many of these were not read, or left the bag since: none while no
+    /// gear has been read.
+    Unread(Vec<u64>, std::sync::mpsc::Sender<Option<usize>>),
+    /// An artifact as the export has it, as JSON: empty where the account or
+    /// the game data does not know it.
+    Artifact(u64, std::sync::mpsc::Sender<String>),
 }
 
 /// Guids are minted as `(uid << 32) + counter`.
 const MIN_GUID: u64 = 1 << 32;
 
-/// Each weapon's and artifact's lock and star as last read, by guid.
+/// A weapon or an artifact as last read.
+#[derive(Clone, Copy)]
+struct Seen {
+    locked: bool,
+    starred: bool,
+    /// An artifact's level, counted from 1 as the game does, and its EXP into it.
+    level: Option<(u32, u32)>,
+}
+
+/// Each weapon and artifact as last read, by guid.
 #[derive(Default)]
-struct Locks(HashMap<u64, (bool, bool)>);
+struct Locks(HashMap<u64, Seen>);
 
 impl Locks {
+    /// How many of `guids` are not known to be locked: those read as not
+    /// locked, and those not read, which the game may hold all the same. None
+    /// while no gear has been read, which says nothing of them.
+    #[cfg(any(windows, test))]
+    fn unlocked(&self, guids: &[u64]) -> Option<usize> {
+        if self.0.is_empty() {
+            return None;
+        }
+        let unlocked = |guid: &&u64| self.0.get(guid).is_none_or(|seen| !seen.locked);
+        Some(guids.iter().filter(unlocked).count())
+    }
+
+    /// How many of `guids` are not held as read. None while no gear has been
+    /// read.
+    #[cfg(any(windows, test))]
+    fn unread(&self, guids: &[u64]) -> Option<usize> {
+        let unread = |guid: &&u64| !self.0.contains_key(guid);
+        (!self.0.is_empty()).then(|| guids.iter().filter(unread).count())
+    }
+
     /// What `found` says about the gear of the account `uid` names.
     fn read(&mut self, found: &CommandMatch, uid: impl FnOnce() -> Option<u32>) -> Vec<GameEvent> {
-        let gear = |items: &[Item]| -> Vec<(u64, (bool, bool))> {
+        let gear = |items: &[Item]| -> Vec<(u64, Seen)> {
             items
                 .iter()
                 .filter(|item| item.has_equip())
                 .map(|item| {
                     let equip = item.equip();
-                    (item.guid, (equip.is_locked, equip.reliquary().starred))
+                    let piece = equip.reliquary();
+                    let seen = Seen {
+                        locked: equip.is_locked,
+                        starred: piece.starred,
+                        level: equip.has_reliquary().then_some((piece.level, piece.exp)),
+                    };
+                    (item.guid, seen)
                 })
                 .collect()
         };
@@ -202,17 +257,44 @@ impl Locks {
                 gear(items)
                     .into_iter()
                     .filter(|(guid, _)| uid == Some(guid >> 32))
-                    .map(|(guid, (locked, starred))| {
-                        let last = self.0.insert(guid, (locked, starred));
-                        GameEvent::Locked {
+                    .flat_map(|(guid, seen)| {
+                        let Seen {
+                            locked, starred, ..
+                        } = seen;
+                        let last = self.0.insert(guid, seen);
+                        let lock = GameEvent::Locked {
                             guid,
                             locked,
-                            repeat: last.is_some_and(|(last, _)| last == locked),
+                            repeat: last.is_some_and(|last| last.locked == locked),
                             starred,
-                            star_lost: !starred && last.is_some_and(|(_, last)| last),
-                        }
+                            star_lost: !starred && last.is_some_and(|last| last.starred),
+                        };
+                        // A piece not read before has no level to compare with.
+                        let levelled = match (last.and_then(|last| last.level), seen.level) {
+                            (Some(before), Some(now)) if before != now => {
+                                Some(GameEvent::Levelled {
+                                    guid,
+                                    level: now.0.saturating_sub(1),
+                                })
+                            }
+                            _ => None,
+                        };
+                        [Some(lock), levelled].into_iter().flatten()
                     })
                     .collect()
+            }
+            // Other messages have this one's shape: only guids held as gear count.
+            CommandMatch::DeletedItems(guids) => {
+                let guids: Vec<u64> = guids
+                    .iter()
+                    .copied()
+                    .filter(|guid| self.0.remove(guid).is_some())
+                    .collect();
+                if guids.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![GameEvent::Removed { guids }]
+                }
             }
             CommandMatch::Flat(flat) => vec![GameEvent::Equipped {
                 guids: flat
@@ -610,6 +692,39 @@ impl Decoder {
         }
     }
 
+    /// An artifact as the export has it now, as JSON: empty where the account
+    /// or the game data does not know it. Every artifact is exported for the
+    /// one, so this is for a piece being levelled, not for every change.
+    #[cfg(any(windows, test))]
+    pub fn artifact(&self, guid: u64) -> String {
+        let id = guid.to_string();
+        self.player_data
+            .export_genshin_optimizer_artifacts(
+                &ExportSettings::for_tracker(),
+                &mut ExportReport::default(),
+            )
+            .iter()
+            .find(|artifact| artifact.gi_guid.as_deref() == Some(id.as_str()))
+            .and_then(|artifact| serde_json::to_string(artifact).ok())
+            .unwrap_or_default()
+    }
+
+    #[cfg(windows)]
+    pub fn answer(&self, ask: Ask) {
+        // An answer no one waits for any more is dropped.
+        match ask {
+            Ask::Unlocked(guids, reply) => {
+                let _ = reply.send(self.locks.unlocked(&guids));
+            }
+            Ask::Unread(guids, reply) => {
+                let _ = reply.send(self.locks.unread(&guids));
+            }
+            Ask::Artifact(guid, reply) => {
+                let _ = reply.send(self.artifact(guid));
+            }
+        }
+    }
+
     /// The login's UID, once its player data is in.
     pub fn uid(&self) -> Option<u32> {
         self.player_data.gi_player().and_then(|player| player.uid)
@@ -880,6 +995,57 @@ mod tests {
         assert_eq!(stars(false, false), Some((false, true)));
         assert_eq!(stars(true, false), Some((false, false)));
         assert_eq!(stars(true, true), Some((true, false)));
+    }
+
+    #[test]
+    fn a_level_gained_and_pieces_used_up_are_told() {
+        const UID: u32 = 7;
+        let guid = |counter: u64| (u64::from(UID) << 32) + counter;
+        let artifact = |counter: u64, level: u32, exp: u32| {
+            let mut reliquary = Reliquary::new();
+            reliquary.level = level;
+            reliquary.exp = exp;
+            let mut equip = Equip::new();
+            equip.set_reliquary(reliquary);
+            let mut item = Item::new();
+            item.guid = guid(counter);
+            item.set_equip(equip);
+            item
+        };
+        let mut locks = Locks::default();
+        let login = CommandMatch::Items(vec![artifact(1, 1, 0), artifact(2, 1, 0)]);
+        locks.read(&login, || Some(UID));
+        let mut levels = |counter, level, exp| {
+            let found = CommandMatch::ChangedItems(vec![artifact(counter, level, exp)]);
+            let events = locks.read(&found, || Some(UID));
+            events.iter().find_map(|event| match event {
+                GameEvent::Levelled { guid, level } => Some((*guid, *level)),
+                _ => None,
+            })
+        };
+        // As the login had it: a lock or a star changed, not the level.
+        assert_eq!(levels(1, 1, 0), None);
+        // The game counts levels from 1.
+        assert_eq!(levels(1, 5, 80), Some((guid(1), 4)));
+        // More EXP into the same level is told too.
+        assert_eq!(levels(1, 5, 2600), Some((guid(1), 4)));
+        // Not read before: nothing to compare with.
+        assert_eq!(levels(3, 5, 0), None);
+        // Neither is locked, and the third was never read.
+        assert_eq!(locks.unlocked(&[guid(1), guid(2), guid(9)]), Some(3));
+        assert_eq!(locks.unread(&[guid(1), guid(2), guid(9)]), Some(1));
+        // Only what was held is gone, and only once.
+        let gone = CommandMatch::DeletedItems(vec![guid(2), guid(9), 12]);
+        match locks.read(&gone, || Some(UID)).as_slice() {
+            [GameEvent::Removed { guids }] => assert_eq!(guids, &[guid(2)]),
+            _ => panic!("no removal told"),
+        }
+        assert!(locks.read(&gone, || Some(UID)).is_empty());
+        // One gone is not known to be locked either.
+        assert_eq!(locks.unlocked(&[guid(1), guid(2)]), Some(2));
+        assert_eq!(locks.unread(&[guid(1), guid(2)]), Some(1));
+        assert_eq!(Locks::default().unlocked(&[guid(1)]), None);
+        assert_eq!(Locks::default().unread(&[guid(1)]), None);
     }
 
     #[test]

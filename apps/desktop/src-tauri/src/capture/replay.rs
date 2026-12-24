@@ -32,7 +32,7 @@ use teyvatme_core::recording::{self, Recording};
 use teyvatme_protocol::KeyState;
 use tracing_subscriber::fmt::MakeWriter;
 
-use super::decoder::{Decoder, FURNISHINGS_KEY, TRAVELER_KEY};
+use super::decoder::{Decoder, FURNISHINGS_KEY, GameEvent, TRAVELER_KEY};
 use super::pack::Pack;
 use super::service::LOGIN_BURST_FRAMES;
 use super::worker::Burst;
@@ -588,5 +588,43 @@ fn differences(
         }
         (a, b) if a != b => *found.entry(path).or_default() += 1,
         _ => {}
+    }
+}
+
+/// At each level an artifact gains while playing, the export has the artifact
+/// at that level.
+#[test]
+#[ignore = "needs a recorded login in $MOONGAZER_REGRESSION"]
+fn a_levelled_artifact_comes_as_the_export_has_it() {
+    for dir in recordings() {
+        let mut decoder = Decoder::new(Pack::built_in().unwrap());
+        let mut recording = Recording::open(&dir.join("login.pcapng")).unwrap();
+        let name = name_of(&dir);
+        let (mut levelled, mut removed) = (0, 0);
+        let mut slowest = std::time::Duration::ZERO;
+        while let Some(frame) = recording.next_frame().unwrap() {
+            let at_ms = frame.timestamp_ns.expect("the recording has timestamps") / 1_000_000;
+            let Some(data) = recording::as_ethernet(frame.link_type, frame.data) else {
+                continue;
+            };
+            for event in decoder.feed(data, at_ms).game {
+                match event {
+                    GameEvent::Levelled { guid, level, .. } => {
+                        levelled += 1;
+                        let asked = std::time::Instant::now();
+                        let piece = decoder.artifact(guid);
+                        slowest = slowest.max(asked.elapsed());
+                        let piece: Value = serde_json::from_str(&piece).unwrap_or_default();
+                        assert_eq!(piece["level"], level, "{name}");
+                    }
+                    GameEvent::Removed { guids } => removed += guids.len(),
+                    GameEvent::Locked { .. } | GameEvent::Equipped { .. } => {}
+                }
+            }
+        }
+        println!(
+            "{name}: {levelled} levels gained, {removed} pieces gone, {} ms for a piece at most",
+            slowest.as_millis()
+        );
     }
 }
