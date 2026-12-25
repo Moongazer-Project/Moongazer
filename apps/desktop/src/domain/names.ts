@@ -3,7 +3,7 @@
 
 /**
  * Names of game items by GOOD key, from the table `cargo xtask gen-data`
- * builds before every frontend build.
+ * fetches before every frontend build.
  */
 
 import { names } from "@/domain/gameData"

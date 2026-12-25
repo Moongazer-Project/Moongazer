@@ -4,8 +4,8 @@
 /**
  * What raising characters and weapons to their goals costs, which of it the
  * bag covers card by card, and what can be raised next. Costs come from
- * generated/planner.json; EXP and Mora for levels are counted from the start
- * of a level, as exports do not say how far into it a character is.
+ * generated/game/planner.json; EXP and Mora for levels are counted from the
+ * start of a level, as exports do not say how far into it a character is.
  */
 
 import { planner as data, wishes } from "@/domain/gameData"

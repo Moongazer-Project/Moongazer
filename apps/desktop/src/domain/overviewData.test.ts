@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { CHINA } from "@/domain/gameTime"
-import data from "@/generated/overview.json"
+import data from "@/generated/zh/overview.json"
 import { ELEMENTS } from "./elements"
 import {
   abyssBlessing,

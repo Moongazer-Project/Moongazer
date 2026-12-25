@@ -6,6 +6,8 @@
  * not break this version: what it does not know is left out, and the rest used.
  */
 
+import bundledTeams from "@/generated/gear/teams.json"
+import versions from "@/generated/gearVersions.json"
 import { wielderKey } from "./builds"
 import { builds as data } from "./gameBuilds"
 import { currentPresets, type Presets } from "./gear"
@@ -43,8 +45,8 @@ export type PartySource = {
 
 /** Those this version came with. */
 export const BUNDLED_PARTY_PRESETS: PartySource = {
-  ...data.gearTeamsSource,
-  teams: data.gearTeams,
+  ...versions.teams,
+  teams: bundledTeams,
 }
 let source = BUNDLED_PARTY_PRESETS
 let read: { source: PartySource; presets: string; teams: PartyPreset[] } | undefined

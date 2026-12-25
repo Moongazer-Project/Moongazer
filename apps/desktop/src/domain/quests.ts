@@ -3,7 +3,7 @@
 
 /**
  * The quests page's data: the Archon Quests' and story quests' acts, the world quests and the
- * hangouts from the table `cargo xtask gen-data` builds, and which of them an account has done.
+ * hangouts from the table `cargo xtask gen-data` fetches, and which of them an account has done.
  */
 
 import { collection as data } from "@/domain/gameData"

@@ -3,8 +3,16 @@
 
 import { describe, expect, it } from "vitest"
 import { battleOf } from "./damage"
-import { builds as data } from "./gameBuilds"
-import { ANY, BY_WEIGHTS, buildsOf, CURRENT, EMPTY_GEAR, type GearData, type Limits } from "./gear"
+import {
+  ANY,
+  BUNDLED_PRESETS,
+  BY_WEIGHTS,
+  buildsOf,
+  CURRENT,
+  EMPTY_GEAR,
+  type GearData,
+  type Limits,
+} from "./gear"
 import {
   changeBy,
   groupOf,
@@ -407,7 +415,7 @@ describe("teamGear", () => {
         .map(([key, value]) => ({ key, value: value * (1 + below(most)) }))
       return { ...piece, mainStatKey: from(mains[piece.slotKey] ?? []), substats }
     }
-    const keys = Object.keys(data.gearPresets)
+    const keys = Object.keys(BUNDLED_PRESETS.byCharacter)
     const chosen = [OWN, ALL].map(options => {
       let count = 0
       for (let start = options.fromOthers ? 0 : 6; start < keys.length; start += 12) {

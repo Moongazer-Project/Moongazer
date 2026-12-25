@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { afterEach, describe, expect, it } from "vitest"
-import names from "@/generated/names.json"
+import names from "@/generated/zh/names.json"
 import { text } from "@/i18n"
 import {
   characterData,

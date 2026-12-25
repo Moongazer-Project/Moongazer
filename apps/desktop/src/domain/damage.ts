@@ -13,7 +13,7 @@
  * code generated into damageRules.ts; only the gear worker loads them.
  */
 
-import * as rules from "@/generated/damageRules"
+import * as rules from "@/generated/code/damageRules"
 import { talentLevels } from "./builds"
 import {
   BY_TITLE,

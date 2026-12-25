@@ -3,7 +3,7 @@
 
 /**
  * Build data the character and artifact pages need, from the table `cargo
- * xtask gen-data` builds: which talents constellations raise, and artifact
+ * xtask gen-data` fetches: which talents constellations raise, and artifact
  * main stat values. Also the level caps derived from GOOD data.
  */
 

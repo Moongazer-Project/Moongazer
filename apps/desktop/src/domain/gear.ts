@@ -9,10 +9,11 @@
  * player's parties.
  */
 
+import bundledPresets from "@/generated/gear/presets.json"
+import versions from "@/generated/gearVersions.json"
 import { WEIGHTED } from "./artifactMark"
 import type { Weights } from "./artifactMarkCharacters"
 import { elementOf, wielderKey } from "./builds"
-import { builds as data } from "./gameBuilds"
 import { type Marks, parseMarks } from "./gearMarks"
 import { type Pins, parsePins } from "./gearPins"
 import type { Artifact, Character, SlotKey } from "./good"
@@ -110,8 +111,8 @@ export type Presets = {
 }
 /** Those this version came with. */
 export const BUNDLED_PRESETS: Presets = {
-  ...data.gearPresetsSource,
-  byCharacter: data.gearPresets,
+  ...versions.presets,
+  byCharacter: bundledPresets,
 }
 let presets = BUNDLED_PRESETS
 let byId = presetsById(presets)

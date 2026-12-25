@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest"
 import { parseAccount } from "@/domain/account"
 import { CHINA } from "@/domain/gameTime"
-import data from "@/generated/overview.json"
+import data from "@/generated/zh/overview.json"
 import { text } from "@/i18n"
 import {
   currentBosses,

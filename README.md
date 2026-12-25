@@ -207,7 +207,7 @@ Get-FileHash .\Moongazer*
 
 ```sh
 pnpm install --frozen-lockfile   # 同时装好 Git 钩子
-cargo xtask gen-data             # 生成前端要用的游戏数据和界面字体（不在 git 里）
+cargo xtask gen-data             # 下载前端要用的游戏数据和界面字体（不在 git 里）
 cargo xtask pack                 # 生成编译时嵌入的自动同步数据包，更新游戏数据或同步依赖后需重新生成
 cargo xtask check                # CI 运行的全部检查
 pnpm --filter @moongazer/desktop tauri dev

@@ -3,7 +3,7 @@
 
 /**
  * Game data the overview needs beyond names, from the table `cargo xtask
- * gen-data` builds: profile pictures and frames, name cards, season times and
+ * gen-data` fetches: profile pictures and frames, name cards, season times and
  * line-ups, Abyss blessings, exploration totals, Realm Currency rates and the
  * hand-written city and offering names. Times are unix seconds there, on
  * China's clock, and milliseconds here, moved to the server's clock where a

@@ -1,31 +1,13 @@
 {
-  "snapMetadata": {
-    "repo": "wangdage12/Snap.Metadata",
+  "metadata": {
+    "repo": "Moongazer-Project/Moongazer-Metadata",
     "branch": "main",
-    "commit": "7062fb2ea82b035645d1d5342ec34ccd76ce300d"
-  },
-  "genshinOptimizer": {
-    "repo": "frzyc/genshin-optimizer",
-    "branch": "master",
-    "commit": "39eccbe92791c5ca4f43d52dbfc91c93378f6bd0"
+    "commit": "df8ebaec926389e23ea65f90401dea163414aec9",
+    "committedAt": "2026-12-26T09:59:55Z",
+    "manifest": "5c98daa3459b3db9b6a7b572acad745c5f9324e7f72945bf2a7bf2af24782802"
   },
   "animeGameData": {
     "repo": "DimbreathBot/AnimeGameData",
-    "branch": "main",
-    "commit": "6e217d1791464f5ed4b1d821aa4ab61018dbb3ce",
-    "version": "7.3"
-  },
-  "miaoPlugin": {
-    "repo": "yoimiya-kokomi/miao-plugin",
-    "branch": "master",
-    "commit": "e7fa3fef6d102775e63d7824dfdaf0fef70ebe91"
-  },
-  "gearPresets": {
-    "version": "bf5da421171db0dbc08da70a44e1fedf5ea36a01e7f19a533db8e07b4b5391a7",
-    "updatedAt": "2026-12-24T14:39:37Z"
-  },
-  "gearTeams": {
-    "version": "4295d000a7a235c54b3d6494a2f9ecf20245f87fb34f1c3f4097cc333be42638",
-    "updatedAt": "2026-12-25T04:22:15Z"
+    "commit": "6e217d1791464f5ed4b1d821aa4ab61018dbb3ce"
   }
 }

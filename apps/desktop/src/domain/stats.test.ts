@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { describe, expect, it } from "vitest"
-import names from "@/generated/names.json"
+import names from "@/generated/zh/names.json"
 import { formatStat } from "./builds"
 import type { Artifact, Character, SlotKey, Substat, Weapon } from "./good"
 import { characterStats, weaponStats } from "./stats"

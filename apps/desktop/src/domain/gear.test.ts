@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { afterEach, describe, expect, it } from "vitest"
-import { builds as data } from "./gameBuilds"
 import {
   BUNDLED_PRESETS,
   buildNeed,
@@ -171,8 +170,7 @@ describe("goalOf", () => {
       return [goal.erFloor, goal.floorFrom]
     }
     const first = (key: string) => {
-      const presets: Record<string, Preset[]> = data.gearPresets
-      const preset = presets[key]?.[0]
+      const preset = BUNDLED_PRESETS.byCharacter[key]?.[0]
       const [step] = preset?.erFloorAt ?? []
       if (!preset || !step) throw new Error(`nothing for ${key}`)
       return { usual: preset.erFloor, step }

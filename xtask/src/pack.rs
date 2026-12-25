@@ -42,8 +42,8 @@ use teyvatme_game_data::{AnimeGameData, Pinned};
 use crate::util;
 
 const OUT: &str = "apps/desktop/src-tauri/capture-pack";
-/// Where the tables are laid out for upstream's crate, next to the data
-/// generator's downloads.
+/// Where the tables are laid out for upstream's crate, next to the
+/// downloads.
 const TABLES: &str = "tools/datagen/.cache/capture-tables";
 /// Tables the database builder leaves empty without an error: any of them
 /// when AnimeGameData has obfuscated the name of a field it is read by, and

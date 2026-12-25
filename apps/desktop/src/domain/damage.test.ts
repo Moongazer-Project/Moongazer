@@ -3,8 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { type Battle, battleOf, entryNamed, type Panel, resistance } from "./damage"
-import { builds as data } from "./gameBuilds"
-import { BY_WEIGHTS, goalOf, presetBuilds } from "./gear"
+import { BUNDLED_PRESETS, BY_WEIGHTS, goalOf, presetBuilds } from "./gear"
 import type { Character } from "./good"
 
 const hero = (key: string, constellation = 0): Character => ({
@@ -174,7 +173,7 @@ describe("battleOf", () => {
   })
 
   it("has every default build's entry at every constellation", () => {
-    const missing = Object.keys(data.gearPresets).flatMap(key =>
+    const missing = Object.keys(BUNDLED_PRESETS.byCharacter).flatMap(key =>
       [0, 1, 2, 4, 6].flatMap(constellation => {
         const entries = battleOf(hero(key, constellation), undefined, [])?.entries ?? []
         return presetBuilds(key).flatMap(build => {

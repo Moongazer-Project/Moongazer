@@ -17,7 +17,7 @@ Teyvat.me. Call it Moongazer in any text (its Chinese name is in `README.md`); d
 | `crates/account/`                     | Account model and import                                     |
 | `crates/storage/`                     | SQLite storage                                               |
 | `xtask/`                              | Development, check and release commands (`cargo xtask help`) |
-| `tools/datagen/`                      | TypeScript script that generates the game data tables        |
+| `tools/datagen/`                      | TypeScript scripts that fetch the game data and the UI font  |
 | `assets/`                             | Logo source, README screenshots                              |
 
 Frontend layers in `apps/desktop/src/`: `app`, `components`, `domain`, `stores`, `features`,
@@ -51,8 +51,8 @@ pnpm --filter @moongazer/desktop tauri dev      # run the app
   `deny`, `metadata`) take `--locked`; `cargo fmt` does not.
 - Never assume the target directory is at the repository root; read `target_directory` from
   `cargo metadata`.
-- After changing the shared datagen code (`download.ts`, `tables.ts`), run `cargo xtask pack`
-  as well: `captureTables.ts` only runs there.
+- After changing the datagen code `captureTables.ts` uses (`animeGameData.ts`, `download.ts`,
+  `tables.ts`), run `cargo xtask pack` as well: the script only runs there.
 
 ## Hard rules
 
@@ -113,11 +113,8 @@ pnpm --filter @moongazer/desktop tauri dev      # run the app
   developers. `cargo xtask guard` rejects CJK text outside its allowlist (`CJK_ALLOWLIST` in
   `xtask/src/guard.rs`). Rust source writes any Chinese as `\u{...}` escapes.
 - Exceptions: `README.md` (Chinese; `README.en.md` is the English one, same content),
-  `CHANGELOG.md` (Chinese; `CHANGELOG.en.md` is English), UI text, the hand-written game
-  names in `tools/datagen/src/manual.ts` and `damageEntries.ts`, the entry titles in
-  `tools/datagen/gearPresets.json`, the recommended parties' names in
-  `tools/datagen/gearTeams.json`, and the issue forms in `.github/ISSUE_TEMPLATE/` (Chinese and
-  English side by side).
+  `CHANGELOG.md` (Chinese; `CHANGELOG.en.md` is English), UI text, and the issue
+  forms in `.github/ISSUE_TEMPLATE/` (Chinese and English side by side).
 - UI text lives in two sets with the same shape: `apps/desktop/src/i18n/zh/` and `en/` for the
   web UI (import from `@/i18n`; change both sets together, a missing English key fails `tsc`),
   and `apps/desktop/src-tauri/src/text.rs` (`ZH`, `EN`) for text Rust shows itself.
