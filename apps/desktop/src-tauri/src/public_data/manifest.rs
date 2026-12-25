@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Result, ensure};
+use reqwest::header::{CONTENT_TYPE, HeaderMap, HeaderValue};
 use reqwest::{Client, Url};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
@@ -125,7 +126,10 @@ impl State {
 }
 
 pub(super) struct Service {
+    /// Sends no device ID.
     pub(super) client: Client,
+    /// Sends the device ID with every request; `None` on a PC that has none.
+    pub(super) identified: Option<Client>,
     pub(super) root: Url,
     file: PathBuf,
     state: Mutex<State>,
@@ -142,6 +146,7 @@ impl Service {
         let attempted_at = current.as_ref().map(|m| m.checked_at);
         Self {
             client,
+            identified: None,
             root,
             file,
             state: Mutex::new(State {
@@ -153,6 +158,14 @@ impl Service {
             presets: Mutex::default(),
             teams: Mutex::default(),
         }
+    }
+
+    /// reqwest fixes a client's headers when it is built, so there are two to pick from.
+    pub(super) fn client(&self, identified: bool) -> &Client {
+        self.identified
+            .as_ref()
+            .filter(|_| identified)
+            .unwrap_or(&self.client)
     }
 
     pub(super) fn installed(&self, kind: Dataset) -> &Mutex<Slot> {
@@ -176,7 +189,8 @@ impl Service {
     async fn fetch(&self, state: &mut State, clock: impl FnOnce() -> u64) -> Result<()> {
         let etag = state.current.as_ref().and_then(|m| m.etag.as_deref());
         let url = self.root.join("manifest")?;
-        let response = request::<Versions>(&self.client, url, etag).await;
+        let client = self.client(crate::report::on());
+        let response = request::<Versions>(client, url, etag).await;
         let stamp = clock();
         state.attempted_at = Some(stamp);
         if let Some((data, etag)) = response? {
@@ -237,20 +251,51 @@ pub(super) fn notify(app: &AppHandle) {
     let _ = app.emit("public-manifest-checked", ());
 }
 
+/// The status the server answered an error report with; `None` when no answer came.
+pub(crate) async fn post_errors(app: &AppHandle, body: Vec<u8>) -> Option<u16> {
+    let service = app.try_state::<Service>()?;
+    let url = service.root.join("errors").ok()?;
+    post(service.identified.as_ref()?, url, body).await
+}
+
+pub(super) async fn post(client: &Client, url: Url, body: Vec<u8>) -> Option<u16> {
+    let request = client
+        .post(url)
+        .header(CONTENT_TYPE, "application/json")
+        .body(body);
+    Some(request.send().await.ok()?.status().as_u16())
+}
+
+pub(super) const DEVICE_HEADER: &str = "x-moongazer-id";
+
+/// A client for the app's own server, which tells the device by `device` on every request.
+pub(super) fn client(device: Option<&'static str>) -> reqwest::ClientBuilder {
+    let mut headers = HeaderMap::new();
+    if let Some(id) = device {
+        headers.insert(DEVICE_HEADER, HeaderValue::from_static(id));
+    }
+    Client::builder()
+        .user_agent(crate::user_agent::moongazer())
+        .default_headers(headers)
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(12))
+}
+
 pub fn start(app: &AppHandle, dir: PathBuf) {
     let root = Url::parse(API_ROOT).expect("the built-in public API root is a valid URL");
     // reqwest is built without a crypto provider, and the first install wins.
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let Ok(client) = Client::builder()
-        .user_agent(crate::user_agent::moongazer())
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(12))
-        .build()
-    else {
-        tracing::warn!("public data client unavailable");
-        return;
+    let plain = match client(None).build() {
+        Ok(plain) => plain,
+        Err(err) => {
+            let error = format!("{:#}", anyhow::Error::from(err));
+            tracing::warn!(error, "public data client unavailable");
+            return;
+        }
     };
-    app.manage(Service::new(client, root, dir));
+    let mut service = Service::new(plain, root, dir);
+    service.identified = crate::device::id().and_then(|id| client(Some(id)).build().ok());
+    app.manage(service);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let service = app.state::<Service>();

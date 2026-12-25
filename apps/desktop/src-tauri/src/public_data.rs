@@ -5,6 +5,7 @@
 //! data before it requests a missing or changed index. No player selections are sent.
 
 mod manifest;
+pub(crate) use manifest::post_errors;
 pub use manifest::start;
 
 use std::collections::{BTreeMap, HashSet};
@@ -208,7 +209,7 @@ struct Cached {
 }
 
 /// None for a missing file. Anything else is an error, so a broken cache leaves a log line.
-fn read_json<T: DeserializeOwned>(path: &Path, limit: usize) -> Result<Option<T>> {
+pub(crate) fn read_json<T: DeserializeOwned>(path: &Path, limit: usize) -> Result<Option<T>> {
     let len = match fs::metadata(path) {
         Ok(meta) => meta.len(),
         Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -232,7 +233,7 @@ fn read(path: &Path, kind: Dataset) -> Option<Cached> {
     })
 }
 
-fn store(path: &Path, cached: &impl Serialize) -> Result<()> {
+pub(crate) fn store(path: &Path, cached: &impl Serialize) -> Result<()> {
     let dir = path.parent().context("missing cache directory")?;
     fs::create_dir_all(dir)?;
     let mut file = tempfile::NamedTempFile::new_in(dir)?;
@@ -403,7 +404,7 @@ async fn load_index(
         .join(kind.suffix())
         .map_err(|_| PublicDataError::Unavailable)?;
     let latest = download(
-        &service.client,
+        service.client(crate::report::on()),
         url,
         kind,
         slot.cached.clone(),

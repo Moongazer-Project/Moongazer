@@ -18,6 +18,7 @@ Teyvat.me. Call it Moongazer in any text (its Chinese name is in `README.md`); d
 | `crates/storage/`                     | SQLite storage                                               |
 | `xtask/`                              | Development, check and release commands (`cargo xtask help`) |
 | `tools/datagen/`                      | TypeScript scripts that fetch the game data and the UI font  |
+| `tools/locate.mjs`                    | Finds the source of a page error in an error report          |
 | `assets/`                             | Logo source, README screenshots                              |
 
 Frontend layers in `apps/desktop/src/`: `app`, `components`, `domain`, `stores`, `features`,
@@ -63,9 +64,9 @@ pnpm --filter @moongazer/desktop tauri dev      # run the app
    The one exception: the small black and white text grids the in-game actions tell the game's
    screens by, in `apps/desktop/src-tauri/src/ingame/templates/`. The screenshots they are cut
    from stay out.
-2. **No account data anywhere** in logs, test output, commits, CI output or release notes: no
-   UIDs, nicknames, birthdays, export contents, keys or wish history links. Look at structure,
-   counts and sizes only.
+2. **No account data anywhere** in logs, error reports, test output, commits, CI output or
+   release notes: no UIDs, nicknames, birthdays, export contents, keys or wish history links.
+   Look at structure, counts and sizes only.
 3. Ask before adding a dependency (Cargo or npm), installing a global tool, updating the Rust
    toolchain or installing the Tauri CLI.
 4. The capture code is always compiled in; there is no Cargo feature for it.
@@ -156,7 +157,11 @@ editing a table.
 - Logging: full-path `tracing::` macros, structured fields, lowercase messages; log counts,
   sizes and durations only. The level is fixed at INFO (no `RUST_LOG`); the `teyvatme_*` crates
   are filtered to errors because they log UIDs. Never `{:?}` upstream account types (`Good`,
-  `GiPlayer`, `CommandMatch`, `WishEvent`).
+  `GiPlayer`, `CommandMatch`, `WishEvent`). Warnings and errors of the workspace's crates also
+  go into the error report the app sends its server (`report.rs`); it scrubs paths, links and
+  long numbers, which is a last resort and no leave to log them. It also drops numeric fields;
+  log a number that tells what went wrong (an exit code) as text, with `%`. Log an error with
+  its causes (`{err:#}`).
 - Tests: inline `#[cfg(test)] mod tests` (split into `tests.rs` when long); synthetic data only,
   with fixtures under `fixtures/` whose values are obviously fake. Never `assert_eq!` or
   snapshot account structures; compare counts, hashes and key paths. Replay tests against real
@@ -179,8 +184,10 @@ editing a table.
 - A `type Props` when a component takes more than two props; split files past about 300 lines.
 - Effects always have a block body and return nothing.
 - The backend is reached only through the named functions in `lib/backend.ts` and
-  `lib/backend/`; stores don't know the transport. Empty `catch` blocks need a comment saying
-  why. Network and IPC errors go into a store's error or onto the page.
+  `lib/backend/`; stores don't know the transport. A command that fails is reported from there;
+  an error kind that is the player's choice goes into `EXPECTED` in `uiErrors.ts`. Empty
+  `catch` blocks need a comment saying why. Network and IPC errors go into a store's error or
+  onto the page.
 - Zustand: one field per selector in components, `useShallow` for several; call actions through
   `getState()`; stores never import features. List filters live in stores, so they survive tab
   and page switches. localStorage keys are `moongazer:<module>:<key>` and go through

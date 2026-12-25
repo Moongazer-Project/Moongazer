@@ -88,6 +88,9 @@ const NO_KEY_GRACE: Duration = Duration::from_secs(15);
 pub(super) const LOGIN_BURST_FRAMES: u64 = 300;
 /// How long the capture mode gets to exit after a goodbye.
 const EXIT_WAIT: Duration = Duration::from_secs(5);
+/// How long after its pipe closed the capture mode's exit code is waited for: the pipe goes a
+/// few milliseconds before the process.
+const EXIT_CODE_WAIT: Duration = Duration::from_secs(1);
 /// How long an export for a snapshot may take (a key search can hold the
 /// decoding thread for seconds).
 const EXPORT_WAIT: Duration = Duration::from_secs(20);
@@ -993,7 +996,7 @@ impl Supervisor {
                     // hears about on its own.
                     let _ = frames.send(Input::Frame(frame, at_ms));
                 }
-                Some(Report::Log(line)) => tracing::info!(line = %line, "capture mode"),
+                Some(Report::Log(line)) => log_helper(&line),
                 Some(report) => {
                     let _ = events.send(Event::Report(id, report));
                 }
@@ -1031,9 +1034,9 @@ impl Supervisor {
             frames: frame_count,
             raw: RawSockets::default(),
         });
-        if started.is_err() {
+        if let Err(err) = started {
             // The pipe broke already: the reader reports the closed link.
-            tracing::warn!("the start command did not get through");
+            tracing::warn!(error = %err, "the start command did not get through");
         }
         self.key = None;
         self.unreadable = false;
@@ -1060,7 +1063,8 @@ impl Supervisor {
                     panicked: result.is_err(),
                 });
             });
-        if spawned.is_err() {
+        if let Err(err) = spawned {
+            tracing::error!(error = %err, "the decoding thread did not start");
             let _ = self.events.send(Event::DecoderGone {
                 run,
                 panicked: true,
@@ -1128,14 +1132,17 @@ impl Supervisor {
         let Some(run) = &self.run else {
             return;
         };
-        let code = run.link.exit_code();
-        tracing::warn!(exit_code = ?code, "the capture mode went away");
+        let code = wait_for_code(|| run.link.exit_code());
+        // In hexadecimal, as Windows' own codes are written.
+        let code = code.map(|code| format!("{code:#x}"));
+        tracing::warn!(exit_code = code, "the capture mode went away");
         self.save(true);
         self.status.problem = Some(Problem::HelperExited);
         self.end_run(true);
     }
 
     fn on_report(&mut self, report: Report) {
+        let start = self.start_command();
         let Some(run) = &mut self.run else {
             return;
         };
@@ -1158,7 +1165,9 @@ impl Supervisor {
                     .saturating_mul(1 << run.failures.min(4))
                     .min(RETRY_MAX);
                 run.failures += 1;
-                tracing::warn!(reason = %reason, retry_in = ?wait, "capture failed");
+                let raw = matches!(run.capture, Capture::Running) && run.raw.without_pktmon;
+                let way = way_name(&start, raw);
+                tracing::warn!(way, reason = %reason, retry_in_s = wait.as_secs(), "capture failed");
                 run.capture = Capture::Failed {
                     retry_at: Instant::now() + wait,
                 };
@@ -1336,6 +1345,16 @@ impl Supervisor {
             narrow: self.narrow,
             etw: self.etw,
             npcap: self.method == Method::Npcap,
+        }
+    }
+
+    /// How the game is read now, for the error report.
+    fn capturing(&self) -> &'static str {
+        match &self.run {
+            Some(run) if matches!(run.capture, Capture::Running) => {
+                way_name(&self.start_command(), run.raw.without_pktmon)
+            }
+            _ => crate::report::NOT_CAPTURING,
         }
     }
 
@@ -1776,6 +1795,7 @@ impl Supervisor {
 
     /// Works the status out and sends it on when it changed.
     fn publish(&mut self) {
+        crate::report::set_capture(self.capturing());
         let status = self.derive();
         let before = self.status_shared();
         if status == before {
@@ -1963,6 +1983,49 @@ pub fn needs_elevation(method: Method, npcap_admin_only: impl FnOnce() -> bool) 
     method != Method::Npcap || npcap_admin_only()
 }
 
+/// What the error report calls the way `start` has the capture mode capture; "compatible" is
+/// raw sockets. Those that could not be opened leave the capture to pktmon's ETW path, which
+/// only the log says.
+fn way_name(start: &Command, without_pktmon: bool) -> &'static str {
+    match start {
+        _ if cfg!(target_os = "linux") => "af-packet",
+        Command::Start { npcap: true, .. } => "npcap",
+        _ if without_pktmon => "compatible",
+        Command::Start {
+            compatible: true,
+            etw: false,
+            ..
+        } => "compatible",
+        Command::Start {
+            compatible: true, ..
+        } => "etw",
+        Command::Start { narrow: true, .. } => "pktmon-narrow",
+        _ => "pktmon",
+    }
+}
+
+/// The exit code that `read` gives once the process is gone; none when that takes too long.
+fn wait_for_code(read: impl Fn() -> Option<u32>) -> Option<u32> {
+    let since = Instant::now();
+    loop {
+        let code = read();
+        if code.is_some() || since.elapsed() >= EXIT_CODE_WAIT {
+            return code;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+/// Logs a line of the capture mode's log. An error of its own is one here too, which the error
+/// report counts: it says why the capture mode went away.
+fn log_helper(line: &str) {
+    if line.starts_with("ERROR moongazer") {
+        tracing::error!(line = %line, "capture mode");
+    } else {
+        tracing::info!(line = %line, "capture mode");
+    }
+}
+
 /// Whether a login with its key at `login_at` was lost to pktmon's missed
 /// writes, the last at `missed_at` (unix ms): still unread `NARROW_AFTER`
 /// after the key, with writes missed from `MISSED_BEFORE_LOGIN` before it on.
@@ -1997,6 +2060,86 @@ fn taken_at(export: &Export) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn each_way_of_capturing_has_a_name_for_the_error_report() {
+        let way = |compatible, narrow, etw, npcap, without_pktmon| {
+            let start = Command::Start {
+                compatible,
+                narrow,
+                etw,
+                npcap,
+            };
+            way_name(&start, without_pktmon)
+        };
+        let names = [
+            way(false, false, false, false, false),
+            way(false, true, true, false, false),
+            way(false, false, false, false, true),
+            way(true, true, false, false, false),
+            way(true, false, true, false, false),
+            way(true, false, true, false, true),
+            way(true, true, true, true, false),
+        ];
+        assert_eq!(
+            names,
+            [
+                "pktmon",
+                "pktmon-narrow",
+                "compatible",
+                "compatible",
+                "etw",
+                "compatible",
+                "npcap"
+            ]
+        );
+    }
+
+    #[test]
+    fn an_exit_code_that_comes_a_little_late_is_still_read() {
+        let asked = std::cell::Cell::new(0);
+        let code = wait_for_code(|| {
+            asked.set(asked.get() + 1);
+            (asked.get() > 3).then_some(4)
+        });
+        assert_eq!((code, asked.get()), (Some(4), 4));
+        // One that never comes holds nothing up for long.
+        let since = Instant::now();
+        assert_eq!(wait_for_code(|| None), None);
+        assert!(since.elapsed() < EXIT_CODE_WAIT * 2);
+    }
+
+    #[test]
+    fn only_the_capture_modes_own_errors_are_errors_here() {
+        use tracing_subscriber::fmt::MakeWriter;
+        static LINES: Mutex<Vec<u8>> = Mutex::new(Vec::new());
+        // As the capture mode writes its log (`log_to` in helper.rs).
+        let helper = tracing_subscriber::fmt()
+            .with_writer(|| LINES.make_writer())
+            .with_ansi(false)
+            .without_time()
+            .finish();
+        tracing::subscriber::with_default(helper, || {
+            tracing::error!(target: "moongazer::capture::helper", "its own");
+            tracing::warn!(target: "moongazer::capture::helper", "a warning");
+            tracing::error!(target: "pktmon::realtime", "a library's");
+        });
+        let log = crate::logging::logged(|| {
+            let lines = LINES.lock().unwrap().clone();
+            String::from_utf8(lines)
+                .unwrap()
+                .lines()
+                .for_each(log_helper);
+        });
+        let errors: Vec<&str> = log
+            .lines()
+            .filter(|line| line.contains("ERROR moongazer::capture::service"))
+            .collect();
+        assert_eq!(log.lines().count(), 3);
+        assert_eq!(errors.len(), 1, "{log}");
+        assert!(errors[0].contains("its own"));
+    }
 
     #[cfg(windows)]
     #[test]

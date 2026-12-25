@@ -11,6 +11,7 @@ compile_error!("Moongazer's Unix support is Linux-only; macOS is not supported y
 mod background;
 mod capture;
 mod data_location;
+mod device;
 #[cfg(windows)]
 mod elevation;
 mod friendship;
@@ -27,6 +28,7 @@ mod planner;
 mod portable;
 mod public_data;
 mod reminders;
+mod report;
 mod shell;
 mod snapshots;
 #[cfg(windows)]
@@ -83,6 +85,7 @@ fn main() {
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         default_hook(info);
+        report::panicked(info);
         if std::thread::current().name() == Some(capture::DECODER_THREAD) {
             tracing::error!(
                 message = info.payload_as_str().unwrap_or(""),
@@ -91,7 +94,7 @@ fn main() {
             return;
         }
         tracing::error!(%info, "panicked");
-        // The location is a path on the build machine; it goes to the log only.
+        // The location is a path on the build machine; the dialog leaves it out.
         fatal(info.payload_as_str().unwrap_or("unknown error"));
     }));
 
@@ -163,11 +166,12 @@ fn main() {
             let guard = logging::init(&app.path().app_log_dir()?)?;
             app.manage(guard);
             let data = app.path().app_local_data_dir()?;
+            let storage = snapshots::Storage::open(data.clone());
+            report::start(&storage, data.join("cache/errors.json"), is_portable);
             public_data::start(app.handle(), data.join("cache/public"));
-            app.manage(
-                location.unwrap_or_else(|| data_location::DataLocation::fixed(data.clone())),
-            );
-            app.manage(snapshots::Storage::open(data));
+            report::send_hourly(app.handle());
+            app.manage(location.unwrap_or_else(|| data_location::DataLocation::fixed(data)));
+            app.manage(storage);
             #[cfg(windows)]
             app.manage(ingame::Running::default());
             #[cfg(windows)]
@@ -273,6 +277,10 @@ fn main() {
             snapshots::open_spincrystal_map,
             public_data::public_index,
             public_data::open_character_guide,
+            report::report_enabled,
+            report::set_report_enabled,
+            report::report_ui_error,
+            report::report_failed_command,
             snapshots::open_travelers_tales,
             snapshots::open_arcana_exchange,
             planner::planner_data,
@@ -346,6 +354,8 @@ fn on_exit(app: &tauri::AppHandle) {
     if let Some(sync) = app.try_state::<capture::service::AutoSync>() {
         sync.shutdown();
     }
+    // Last, for what went wrong while sync stopped.
+    report::save();
 }
 
 /// Versions 0.6.3 to 0.8.3 could keep a cloud sign-in in Credential Manager,

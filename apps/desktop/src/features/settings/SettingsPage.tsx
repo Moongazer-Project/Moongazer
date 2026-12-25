@@ -28,6 +28,7 @@ import { ElevationSettings } from "./ElevationSettings"
 import { GuideSettings } from "./GuideSettings"
 import { LauncherSettings } from "./LauncherSettings"
 import { Section } from "./parts"
+import { ReportRow } from "./ReportRow"
 import {
   AutoStartRow,
   CloseWindowRow,
@@ -194,6 +195,7 @@ function DataPanel() {
     <Section title={text.settings.data}>
       <Row title={text.settings.snapshots} hint={text.settings.snapshotsHint} />
       <IconPrefetchRow />
+      <ReportRow />
       <Row
         title={text.settings.dataDir}
         path={data?.dir}

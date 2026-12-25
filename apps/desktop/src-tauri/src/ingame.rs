@@ -627,11 +627,12 @@ fn run_enhance(
         cancel,
         stopped: Stopped::default(),
         removed: Vec::new(),
+        seen: String::new(),
         app,
     };
     game.pause(SETTLE)?;
     while events.try_recv().is_ok() {}
-    enhance::run(
+    let result = enhance::run(
         &mut game,
         &Bag::SIXTEEN_NINE,
         &Enhance::SIXTEEN_NINE,
@@ -671,7 +672,10 @@ fn run_enhance(
             }
             Ok(None)
         },
-    )
+    );
+    ended("enhance", &game.window, &game.seen, result, |failed| {
+        enhance_failure_kind(&failed.failure)
+    })
 }
 
 fn equip_failure_kind(failure: &equip::Failure) -> &'static str {
@@ -709,12 +713,16 @@ fn run_equip(
         cancel,
         stopped: Stopped::default(),
         removed: Vec::new(),
+        seen: String::new(),
         app,
     };
     game.pause(SETTLE)?;
     while events.try_recv().is_ok() {}
-    equip::run_all(&mut game, &Wardrobe::SIXTEEN_NINE, outfits, |guid| {
+    let result = equip::run_all(&mut game, &Wardrobe::SIXTEEN_NINE, outfits, |guid| {
         let _ = app.emit(EQUIP_DONE_EVENT, guid.to_string());
+    });
+    ended("equip", &game.window, &game.seen, result, |failed| {
+        equip_failure_kind(&failed.failure)
     })
 }
 
@@ -763,12 +771,13 @@ fn run_lock(
         cancel,
         stopped: Stopped::default(),
         removed: Vec::new(),
+        seen: String::new(),
         app,
     };
     game.pause(SETTLE)?;
     // Replies from before the first click are someone else's.
     while events.try_recv().is_ok() {}
-    lock::run(
+    let result = lock::run(
         &mut game,
         &Bag::SIXTEEN_NINE,
         order,
@@ -777,7 +786,10 @@ fn run_lock(
         |guid| {
             let _ = app.emit(DONE_EVENT, guid.to_string());
         },
-    )
+    );
+    ended("lock", &game.window, &game.seen, result, |failed| {
+        failure_kind(&failed.failure)
+    })
 }
 
 /// Brings the game to the front and waits for it there; should Windows
@@ -791,13 +803,46 @@ fn wait_for_game(cancel: &AtomicBool) -> Result<GameWindow, Failed> {
         }
         if let Some(window) = GameWindow::in_front(&GAME_PROCESSES) {
             if !sixteen_nine(&window) {
+                let window = size(&window);
+                tracing::warn!(window, "the game's window is not 16:9");
                 return Err(Stop::Window.into());
             }
             return Ok(window);
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+    tracing::warn!("the game did not come to the front");
     Err(Stop::Window.into())
+}
+
+/// "2560x1440", as text: the error report leaves numbers out.
+fn size(window: &GameWindow) -> String {
+    format!("{}x{}", window.width, window.height)
+}
+
+/// Hands on how `job` ended. What stops one other than the user is a warning, which the error
+/// report counts: whether the game's screens are made out depends on the PC and the game's
+/// settings. So nothing here differs from one time to the next, as the scores do: those are in
+/// the log's lines before.
+fn ended<E>(
+    job: &str,
+    window: &GameWindow,
+    seen: &str,
+    result: Result<(), E>,
+    kind: impl Fn(&E) -> &'static str,
+) -> Result<(), E> {
+    if let Err(err) = &result
+        && !matches!(kind(err), "user" | "cancelled" | "window")
+    {
+        tracing::warn!(
+            job,
+            failure = kind(err),
+            window = size(window),
+            seen,
+            "an in-game action stopped"
+        );
+    }
+    result
 }
 
 struct RealGame<'a> {
@@ -814,6 +859,8 @@ struct RealGame<'a> {
     /// The weapons and artifacts the game said left the bag, whatever reply
     /// was waited for then.
     removed: Vec<u64>,
+    /// What the last look at the game's screen made out, for [`ended`].
+    seen: String,
     app: &'a AppHandle,
 }
 
@@ -995,6 +1042,7 @@ impl Game for RealGame<'_> {
             crate::win::screen::capture(window.left, window.top, window.width, window.height)
                 .ok_or(Stop::Input)?;
         let (screen, scores) = screen::read(&frame, &Bag::SIXTEEN_NINE.bar, &Shapes::GAME);
+        self.seen = format!("{:?}, in order: {}", screen.shown, screen.in_order);
         if screen.shown != Shown::Artifacts || !screen.in_order {
             tracing::info!(
                 width = window.width,
@@ -1019,6 +1067,9 @@ impl Game for RealGame<'_> {
             crate::win::screen::capture(window.left, window.top, window.width, window.height)
                 .ok_or(Stop::Input)?;
         let hint = screen::read_hint(&frame);
+        if hint.is_some() {
+            self.seen = "a hint".to_owned();
+        }
         // Its box and button are clicked next.
         if hint.is_some() {
             self.watch_mouse();
@@ -1034,6 +1085,7 @@ impl Game for RealGame<'_> {
                 .ok_or(Stop::Input)?;
         let crafted = screen::read_crafted(&frame);
         if crafted.is_none() {
+            self.seen = "the bag without a piece".to_owned();
             tracing::info!(
                 seen = screen::seen_details(&frame),
                 "the bag's details show no piece"
@@ -1096,6 +1148,7 @@ impl RealGame<'_> {
             crate::win::screen::capture(window.left, window.top, window.width, window.height)
                 .ok_or(Stop::Input)?;
         let (view, scores) = screen::read_enhance(&frame, screen, &Shapes::GAME);
+        self.seen = format!("{view:?}");
         if view != View::Staged {
             tracing::info!(
                 width = window.width,
@@ -1160,6 +1213,7 @@ impl Enhancing for RealGame<'_> {
         let (view, scores) = self.look_at(screen)?;
         let ready = view == View::Staged && scores.confirm_shown();
         if view == View::Staged && !ready {
+            self.seen = "Staged, no words on the button".to_owned();
             tracing::info!(
                 scores = ?scores,
                 "the enhance screen does not show \"Enhance\" on its button"
@@ -1175,6 +1229,7 @@ impl Enhancing for RealGame<'_> {
             crate::win::screen::capture(window.left, window.top, window.width, window.height)
                 .ok_or(Stop::Input)?;
         let (settings, scores) = screen::read_settings(&frame, screen, &Shapes::GAME);
+        self.seen = settings.map_or("no settings".to_owned(), |settings| format!("{settings:?}"));
         tracing::info!(
             width = window.width,
             height = window.height,
@@ -1207,6 +1262,12 @@ impl Fitting for RealGame<'_> {
             crate::win::screen::capture(window.left, window.top, window.width, window.height)
                 .ok_or(Stop::Input)?;
         let panels = screen::read_panels(&frame);
+        // Which slot is shown says nothing of the screen.
+        let shown = Panels {
+            slot: None,
+            ..panels
+        };
+        self.seen = format!("{shown:?}");
         if panels.characters || panels.inner() {
             self.watch_mouse();
         } else {
@@ -1216,5 +1277,44 @@ impl Fitting for RealGame<'_> {
             );
         }
         Ok(panels)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_job_stopped_by_the_game_is_a_warning_and_one_by_the_user_is_not() {
+        let mut window = GameWindow::default();
+        (window.width, window.height) = (2560, 1440);
+        let end = |job, failure: Failure| {
+            let failed = Failed {
+                failure,
+                changed: Changed::Nothing,
+            };
+            let kind = |failed: &Failed| failure_kind(&failed.failure);
+            let result = ended(job, &window, "Unknown, in order: false", Err(failed), kind);
+            assert!(result.is_err());
+        };
+        let log = crate::logging::logged(|| {
+            end("lock", Failure::NotBag);
+            for stop in [Stop::User, Stop::Cancelled, Stop::Window] {
+                end("equip", stop.into());
+            }
+            end("enhance", Stop::Input.into());
+        });
+        let warned: Vec<&str> = log
+            .lines()
+            .filter_map(|line| line.split_once("an in-game action stopped "))
+            .map(|(_, fields)| fields)
+            .collect();
+        assert_eq!(
+            warned,
+            [
+                r#"job="lock" failure="notBag" window="2560x1440" seen="Unknown, in order: false""#,
+                r#"job="enhance" failure="input" window="2560x1440" seen="Unknown, in order: false""#,
+            ]
+        );
     }
 }

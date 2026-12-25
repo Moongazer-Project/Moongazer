@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The pinned items on the Inventory page can be reordered by dragging, or with the arrow keys.
 - The One character tab of the Optimizer (beta) charts how much of the damage each stat makes up, and which stats a change of artifacts gains or loses it by.
 - The Potential tab of the Optimizer (beta) can enhance the artifacts you tick in the game, stopping each one when its chance falls below the threshold.
+- Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
 
 ### Changed
 

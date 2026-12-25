@@ -47,7 +47,7 @@ pub enum WishFileError {
 
 impl From<SnapshotError> for WishFileError {
     fn from(err: SnapshotError) -> Self {
-        Self::Storage(format!("{err:?}"))
+        Self::Storage(err.to_string())
     }
 }
 
@@ -320,7 +320,11 @@ pub async fn read_wish_file(app: AppHandle) -> Result<Option<PickedFile>, WishFi
         });
     match &result {
         Ok(file) => tracing::info!(accounts = file.accounts.len(), "wish file read"),
-        Err(err) => tracing::warn!(?err, "wish file not read"),
+        // What the file calls its version is the file's own text.
+        Err(WishFileError::OldVersion(_)) => {
+            tracing::info!("wish file not read: not a version this reads");
+        }
+        Err(err) => tracing::info!(?err, "wish file not read"),
     }
     result.map(Some)
 }
@@ -1102,5 +1106,15 @@ mod tests {
             write_file(&dir.path().join("missing").join("share.png"), b""),
             Err(WishFileError::Save(_))
         ));
+    }
+
+    #[test]
+    fn a_database_error_keeps_its_words_unquoted() {
+        let locked = SnapshotError::Storage("database is locked".to_owned());
+        let WishFileError::Storage(why) = locked.into() else {
+            panic!("another kind");
+        };
+        assert_eq!(why, "database is locked");
+        assert_eq!(SnapshotError::NotKept.to_string(), "NotKept");
     }
 }

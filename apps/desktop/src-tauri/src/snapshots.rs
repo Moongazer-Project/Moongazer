@@ -81,6 +81,23 @@ pub enum SnapshotError {
     OpenLink(String),
 }
 
+/// Its own words where it has some, without the quotes of `Debug`: the error report leaves out
+/// what is quoted.
+impl std::fmt::Display for SnapshotError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Invalid(why)
+            | Self::Storage(why)
+            | Self::Save(why)
+            | Self::OpenFolder(why)
+            | Self::OpenLink(why) => f.write_str(why),
+            Self::NotGood | Self::UnsupportedVersion(_) | Self::NotLeyline | Self::NotKept => {
+                write!(f, "{self:?}")
+            }
+        }
+    }
+}
+
 impl From<ParseError> for SnapshotError {
     fn from(err: ParseError) -> Self {
         match err {
@@ -485,7 +502,7 @@ fn head_export(storage: &Storage, id: i64) -> Result<Option<String>, SnapshotErr
         &parts.content_hash,
     )
     .map_err(|err| {
-        tracing::error!(error = %err, batches, "rebuilding an export failed");
+        tracing::info!(error = %err, batches, "rebuilding an export failed");
         SnapshotError::Storage(err.to_string())
     })?;
     tracing::info!(batches, "export rebuilt");

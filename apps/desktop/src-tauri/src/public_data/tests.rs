@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use super::*;
 
+mod device;
 mod gear;
 mod gear_teams;
 mod manifest_checks;

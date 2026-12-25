@@ -1733,6 +1733,9 @@ export const en: Text = {
     snapshots: "Snapshots",
     snapshotsHint:
       "Saved after each login, and again when you leave the game if anything changed. The latest 100 of each account keep full data; older ones keep a summary.",
+    report: "Send device statistics and error reports",
+    reportHint:
+      "Sends Moongazer's server a device ID (a hash of this PC's hardware ID) and error reports (Moongazer's and the system's versions, whether Moongazer is portable and runs as administrator, how auto sync reads the game, where an error is, its message with file paths, links and the like removed, and how often), to count the devices online and to find problems.",
     icons: "Download icons ahead",
     iconsHint: "Downloads every icon ahead (about 145 MB), so pages do not wait for them.",
     iconsProgress: (done: string, total: string) => `Downloading: ${done} / ${total}`,
