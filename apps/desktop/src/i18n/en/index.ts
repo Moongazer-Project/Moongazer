@@ -673,6 +673,7 @@ export const en: Text = {
     pinned: "Pinned",
     pin: "Pin",
     unpin: "Unpin",
+    orderHint: "Drag to reorder, or use the arrow keys",
     pinsFailed: "Could not read the pinned items",
     pinsSaveFailed: "Could not save the pinned items",
     trendCount: "Count",

@@ -635,6 +635,7 @@ export const zh = {
     pinned: "关注",
     pin: "关注",
     unpin: "取消关注",
+    orderHint: "拖动排序，也可用方向键移动",
     pinsFailed: "关注的物品读取失败",
     pinsSaveFailed: "关注的物品保存失败",
     trendCount: "数量",

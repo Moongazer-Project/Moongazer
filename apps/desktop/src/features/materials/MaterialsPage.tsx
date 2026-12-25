@@ -18,6 +18,7 @@ import { useEmptyBody } from "@/features/overview/emptyBody"
 import { text } from "@/i18n"
 import { formatNumber } from "@/lib/format"
 import { useBatches } from "@/lib/useBatches"
+import { useDragOrder } from "@/lib/useDragOrder"
 import { useListGlide } from "@/lib/useListGlide"
 import { useNow } from "@/lib/useNow"
 import { useAccountStore, useCurrentAccount, usePreviousAccount } from "@/stores/accountStore"
@@ -148,6 +149,9 @@ export function MaterialsPage() {
               account={account}
               compared={compared ?? null}
               actions={actions}
+              onMove={(from, to) => {
+                if (uid !== null) usePinnedMaterialsStore.getState().move(uid, from, to)
+              }}
             />
           )}
         </PinnedFrame>
@@ -178,19 +182,25 @@ function PinnedFrame({ shown, children }: { shown: string; children: ReactNode }
 }
 
 type PinnedProps = {
-  /** Oldest pinned first, as they show. */
+  /** In the order they show. */
   keys: readonly string[]
   account: Account
   compared: Account | null
   actions: CardActions
+  /** Puts the card at `from` at `to`. */
+  onMove: (from: number, to: number) => void
 }
 
 /**
  * The pinned items, whatever the tab and the filters, each with a small line
- * of its recent days once the kept exports are read.
+ * of its recent days once the kept exports are read. Dragging a card, or the
+ * arrow keys on it, moves it among the others.
  */
-function Pinned({ keys, account, compared, actions }: PinnedProps) {
-  const history = useMaterialHistory(keys)
+function Pinned({ keys, account, compared, actions, onMove }: PinnedProps) {
+  // Sorted: the same items in another order are not read again.
+  const asked = useMemo(() => keys.toSorted(), [keys])
+  const history = useMaterialHistory(asked)
+  const drag = useDragOrder(onMove)
   const now = useNow()
   const trends = useMemo(() => {
     if (history.status !== "ready") return undefined
@@ -226,13 +236,15 @@ function Pinned({ keys, account, compared, actions }: PinnedProps) {
       */}
       <div className="-m-1 max-h-[290px] overflow-y-auto overscroll-contain transition-[max-height] duration-450 ease-(--mg-ease-resize) motion-reduce:transition-none [@media(max-height:899px)]:max-h-[144px]">
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 overflow-clip p-1">
-          {rows.map(row => (
+          {rows.map((row, index) => (
             <Card
               key={row.key}
               row={row}
               onOpen={actions.onOpen}
               onPin={actions.onPin}
               trend={trends?.get(row.key)}
+              index={index}
+              drag={rows.length > 1 ? drag : undefined}
             />
           ))}
         </ul>
