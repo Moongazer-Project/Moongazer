@@ -25,6 +25,10 @@ pub struct Faults {
     pub hints: Vec<(usize, Duration)>,
     /// The box of a hint does not answer.
     pub no_tick: bool,
+    /// Hints come up with the box ticked, or with none.
+    pub ticked: bool,
+    /// A hint's box and button answer only this long after it shows.
+    pub deaf: Duration,
     /// A hint is still seen this long after it closed.
     pub lingers: Duration,
     /// So many clicks on a hint's button are lost first.
@@ -96,7 +100,7 @@ impl Locks {
         }
         let hints = self.faults.hints.iter().filter(|(by, _)| *by == click);
         self.hints
-            .extend(hints.map(|(_, after)| (self.now + *after, false)));
+            .extend(hints.map(|(_, after)| (self.now + *after, self.faults.ticked)));
         let was = (
             self.locked.get(&guid).copied().unwrap_or_default(),
             self.starred.contains(&guid),
@@ -144,7 +148,9 @@ impl Locks {
         let on = |[left, right, top, bottom]: [f64; 4]| {
             (left..=right).contains(&(at.0 * 1920.0)) && (top..=bottom).contains(&(at.1 * 1080.0))
         };
-        if on(BOX) {
+        if (on(BOX) || on(BUTTON)) && self.now < self.hints[open].0 + self.faults.deaf {
+            // Lost on it.
+        } else if on(BOX) {
             self.hints[open].1 ^= !self.faults.no_tick;
         } else if on(BUTTON) && self.faults.confirms_missed > 0 {
             self.faults.confirms_missed -= 1;
