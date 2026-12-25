@@ -220,18 +220,23 @@ function Pinned({ keys, account, compared, actions }: PinnedProps) {
         Two rows of cards (136 px each, with the gap and the room kept around
         them for the focus ring), one in a window under 900 px high, where two
         would cover half the list, sliding between the two; more scroll inside.
+        The list clips its cards: one fading or sliding in from past its edge
+        would otherwise be more to scroll to, and the scrollbar that shows
+        meanwhile narrows the columns or takes one away.
       */}
-      <ul className="-m-1 grid max-h-[290px] grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 overflow-y-auto overscroll-contain p-1 transition-[max-height] duration-450 ease-(--mg-ease-resize) motion-reduce:transition-none [@media(max-height:899px)]:max-h-[144px]">
-        {rows.map(row => (
-          <Card
-            key={row.key}
-            row={row}
-            onOpen={actions.onOpen}
-            onPin={actions.onPin}
-            trend={trends?.get(row.key)}
-          />
-        ))}
-      </ul>
+      <div className="-m-1 max-h-[290px] overflow-y-auto overscroll-contain transition-[max-height] duration-450 ease-(--mg-ease-resize) motion-reduce:transition-none [@media(max-height:899px)]:max-h-[144px]">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 overflow-clip p-1">
+          {rows.map(row => (
+            <Card
+              key={row.key}
+              row={row}
+              onOpen={actions.onOpen}
+              onPin={actions.onPin}
+              trend={trends?.get(row.key)}
+            />
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }

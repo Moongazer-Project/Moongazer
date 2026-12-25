@@ -472,7 +472,9 @@ In JS, read these through `timingOf` in `lib/motion.ts` and call `el.animate` di
   rules in `index.css`), listed in that file's header for checking on each HeroUI upgrade.
 - Height animations on flex children go through `lib/useHeightGlide.ts`; a panel whose list grows and
   shrinks uses `lib/useListGlide.ts` on top: it glides to its height, new items (`data-glide`) fade
-  up, ones gone fade out in place and the rest slide.
+  up, ones gone fade out in place and the rest slide. Items in a box that scrolls sit in a list of
+  their own that clips (`overflow: clip`): one drawn past the edge on its way would bring up a
+  scrollbar that moves the others.
 - Content that arrives as a whole (a tab panel, an opened fold, a swapped block) marks itself
   `data-arriving` (TabFrame uses `data-entering`) so its `data-rise` rows don't rise again.
 - New glass inside a tab panel must carry the `glass` class, so TabFrame animates it on its own.

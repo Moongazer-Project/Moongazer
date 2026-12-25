@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 
+### Fixed
+
+- Fixed the pinned cards on the Inventory page jumping and overlapping when an item is pinned or unpinned.
+
 ## [0.8.4] - 2026-12-24
 
 ### Added
