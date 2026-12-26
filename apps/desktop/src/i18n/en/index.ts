@@ -287,6 +287,11 @@ export const en: Text = {
     sortDesc: "Highest first",
     sortAsc: "Lowest first",
   },
+  failed: {
+    title: "Interface error",
+    detail: "This cannot be displayed. Saved data and auto sync are not affected.",
+    reload: "Reload",
+  },
   setEffects: {
     title: "Set bonus",
     equipped: (n: number) => `${n} equipped`,

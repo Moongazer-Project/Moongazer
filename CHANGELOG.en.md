@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the window going blank when the interface fails: it now shows a message and a Reload button.
 - Fixed the window buttons in the title bar disappearing when the language is changed after closing to the tray.
 - Fixed the pinned cards on the Inventory page jumping and overlapping when an item is pinned or unpinned.
 - Fixed locking, starring or finding an artifact in the game possibly changing the lock or star of another artifact when the game's hint is slow to close.

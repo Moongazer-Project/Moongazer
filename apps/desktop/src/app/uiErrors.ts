@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** Reports the errors nothing handles. React passes on to the window what a render throws. */
+/** Reports the errors nothing handles; ErrorBoundary.tsx reports those of drawing the page. */
 
 import { reportUiError } from "@/lib/backend/uiErrors"
 

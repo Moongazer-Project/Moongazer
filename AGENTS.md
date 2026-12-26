@@ -180,7 +180,8 @@ editing a table.
   Errors on non-null assertions, default exports, enums, namespaces, `button` without `type`,
   and `../` imports.
 - Named exports and `function` declarations; no default exports, `React.FC` or class
-  components. `as` only at boundaries, with a runtime check.
+  components (except `components/ErrorBoundary.tsx`: React has no other way to catch a render
+  error). `as` only at boundaries, with a runtime check.
 - A `type Props` when a component takes more than two props; split files past about 300 lines.
 - Effects always have a block body and return nothing.
 - The backend is reached only through the named functions in `lib/backend.ts` and

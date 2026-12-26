@@ -272,6 +272,11 @@ export const zh = {
     sortDesc: "从高到低",
     sortAsc: "从低到高",
   },
+  failed: {
+    title: "界面出错",
+    detail: "此处无法显示。已保存的数据和自动同步不受影响。",
+    reload: "重新加载",
+  },
   setEffects: {
     title: "套装效果",
     equipped: (n: number) => `已装备 ${n} 件`,

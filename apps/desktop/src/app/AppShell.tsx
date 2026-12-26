@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react"
 import { Activity, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { RollReset } from "@/components/RollingNumber"
 import { Tag } from "@/components/Tag"
 import { GameLaunchButton } from "@/features/launcher/GameLaunchButton"
@@ -28,7 +29,7 @@ import { setWindowTitle } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { motionAllowed } from "@/lib/motion"
 import { WINDOWS } from "@/lib/platform"
-import { navigate, type PageKey, usePage } from "@/lib/route"
+import { navigate, type PageKey, useRoute } from "@/lib/route"
 import { useAccountStore } from "@/stores/accountStore"
 import { useUpdateStore } from "@/stores/updateStore"
 import { PAGES } from "./route"
@@ -69,7 +70,8 @@ function pageIndex(page: PageKey) {
  * nor its clocks redraw it, and it catches up when shown again.
  */
 export function AppShell({ pages }: Props) {
-  const page = usePage()
+  const route = useRoute()
+  const { page } = route
   const index = pageIndex(page)
   // Mounted during render, not in an effect, so a first visit shows in the
   // same frame as the switch.
@@ -136,9 +138,11 @@ export function AppShell({ pages }: Props) {
                     p.key === front ? "z-2" : "z-1",
                   )}
                 >
-                  <Activity mode={p.key === page || p.key === leaving ? "visible" : "hidden"}>
-                    {pages[p.key]}
-                  </Activity>
+                  <ErrorBoundary at={p.key === page ? route : undefined}>
+                    <Activity mode={p.key === page || p.key === leaving ? "visible" : "hidden"}>
+                      {pages[p.key]}
+                    </Activity>
+                  </ErrorBoundary>
                 </section>
               ) : null,
             )}
