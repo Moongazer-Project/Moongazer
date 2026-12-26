@@ -337,6 +337,8 @@ export const en: Text = {
     follows: "Switch accounts automatically when you log in to the game",
     none: "No account",
     noneHint: (syncOn: boolean) => (syncOn ? "Awaiting first sync" : "Import or sync first"),
+    copyUid: (name: string) => `Copy the UID of "${name}"`,
+    uidCopied: "UID copied",
     deleteLabel: (name: string) => `Delete account "${name}"`,
     deleteSyncing: "This account is syncing. Stop sync to delete it.",
     deleteTitle: "Delete this account?",

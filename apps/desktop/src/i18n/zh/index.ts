@@ -324,6 +324,8 @@ export const zh = {
     follows: "游戏登录时自动切换账号",
     none: "无账号",
     noneHint: (syncOn: boolean) => (syncOn ? "等待首次同步" : "请先导入或同步"),
+    copyUid: (name: string) => `复制「${name}」的 UID`,
+    uidCopied: "已复制 UID",
     deleteLabel: (name: string) => `删除账号「${name}」`,
     deleteSyncing: "此账号正在同步，请先停止同步",
     deleteTitle: "删除此账号？",
