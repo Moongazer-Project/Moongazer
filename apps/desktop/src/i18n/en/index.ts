@@ -565,8 +565,11 @@ export const en: Text = {
     rarity: (stars: number) => `${stars}★`,
     all: "All",
     search: "Search characters",
-    set: "Set",
-    allSets: "All",
+    groups: { element: "Element", constellation: "Cons." },
+    friendshipMax: { label: "Lv. 10", token: "Friendship Lv. 10" },
+    friendshipBelow: { label: "Below Lv. 10", token: "Friendship below Lv. 10" },
+    maxConstellation: "C6",
+    belowMaxConstellation: "Below C6",
     sort: "Sort",
     sorts: {
       level: "Level",

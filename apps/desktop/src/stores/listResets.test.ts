@@ -20,12 +20,20 @@ import { useWishViewsStore } from "./wishViewsStore"
 describe("clearing a list's filters", () => {
   it("leaves the characters' and weapons' sort and view", () => {
     const characters = useCharacterListStore
-    characters.setState({ element: "pyro", set: "x", query: "x", sort: "rarity", view: "list" })
+    characters.setState({ sort: "rarity", view: "list" })
+    characters.getState().setFilters({ element: "pyro", weapon: "bow", rarity: 5, query: "x" })
+    characters.getState().setFilters({ level: "max", friendship: "below", constellation: "max" })
     characters.getState().reset()
     expect(characters.getState()).toMatchObject({
-      element: null,
-      set: null,
-      query: "",
+      filters: {
+        element: null,
+        weapon: null,
+        rarity: null,
+        level: null,
+        friendship: null,
+        constellation: null,
+        query: "",
+      },
       sort: "rarity",
       view: "list",
     })

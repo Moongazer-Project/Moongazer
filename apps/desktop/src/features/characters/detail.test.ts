@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import type { Account } from "@/domain/account"
 import type { Character } from "@/domain/good"
 import type { CharacterStats } from "@/domain/stats"
+import { NO_FILTERS } from "@/stores/characterListStore"
 import { ascended, comparedAccount, detailOrder, neighbors, statRows } from "./detail"
 
 function character(key: string, level: number): Character {
@@ -21,20 +22,16 @@ const roster = [character("FakeHeroA", 10), character("FakeHeroB", 30), characte
 const keys = (list: Character[]) => list.map(c => c.key)
 
 describe("detailOrder", () => {
-  const options: Parameters<typeof detailOrder>[1] = {
-    element: null,
-    rarity: null,
-    set: null,
-    query: "FakeHeroB",
-    sort: "level",
-  }
+  const filters = { ...NO_FILTERS, query: "FakeHeroB" }
 
   it("follows the list's filter and sort while they keep the character", () => {
-    expect(keys(detailOrder(roster, options, new Map(), "FakeHeroB"))).toEqual(["FakeHeroB"])
+    expect(keys(detailOrder(roster, filters, "level", new Map(), "FakeHeroB"))).toEqual([
+      "FakeHeroB",
+    ])
   })
 
   it("falls back to every character in the same sort when the filter hides it", () => {
-    expect(keys(detailOrder(roster, options, new Map(), "FakeHeroA"))).toEqual([
+    expect(keys(detailOrder(roster, filters, "level", new Map(), "FakeHeroA"))).toEqual([
       "FakeHeroB",
       "FakeHeroC",
       "FakeHeroA",
@@ -46,7 +43,7 @@ describe("detailOrder", () => {
       ["FakeHeroA", { mark: { total: 30, grade: "B" } }],
       ["FakeHeroC", { mark: { total: 10, grade: "C" } }],
     ])
-    const order = detailOrder(roster, { ...options, sort: "mark" }, infos, "FakeHeroA")
+    const order = detailOrder(roster, filters, "mark", infos, "FakeHeroA")
     expect(keys(order)).toEqual(["FakeHeroA", "FakeHeroC", "FakeHeroB"])
   })
 })

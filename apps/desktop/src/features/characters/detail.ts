@@ -6,9 +6,8 @@ import { formatStat, levelCap } from "@/domain/builds"
 import type { Element } from "@/domain/elements"
 import type { Character } from "@/domain/good"
 import { BASE_STATS, type CharacterStats, OTHER_STATS, type OtherStatKey } from "@/domain/stats"
+import { type CharacterFilters, type CharacterSort, NO_FILTERS } from "@/stores/characterListStore"
 import { type ListInfos, visibleCharacters } from "./order"
-
-type ListOptions = Parameters<typeof visibleCharacters>[1]
 
 /**
  * The characters the detail page steps through: the list's filter and sort,
@@ -17,18 +16,15 @@ type ListOptions = Parameters<typeof visibleCharacters>[1]
  */
 export function detailOrder(
   characters: readonly Character[],
-  options: ListOptions,
+  filters: CharacterFilters,
+  sort: CharacterSort,
   infos: ListInfos,
   key: string,
 ) {
-  const visible = visibleCharacters(characters, options, infos)
+  const visible = visibleCharacters(characters, filters, sort, infos)
   return visible.some(c => c.key === key)
     ? visible
-    : visibleCharacters(
-        characters,
-        { element: null, rarity: null, set: null, query: "", sort: options.sort },
-        infos,
-      )
+    : visibleCharacters(characters, NO_FILTERS, sort, infos)
 }
 
 export type Neighbors = { at: number; total: number; previous: string; next: string }

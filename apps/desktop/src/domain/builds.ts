@@ -46,6 +46,9 @@ export function talentBoosts(key: string): TalentKey[] {
 
 export type TalentLevel = { base: number; total: number; boosted: boolean }
 
+/** The highest a talent is raised to; what constellations add comes on top. */
+export const MAX_TALENT = 10
+
 /** Each talent's level with the +3 of the constellations reached; exports give the base. */
 export function talentLevels(character: Character): Record<TalentKey, TalentLevel> {
   const [third, fifth] = talentBoosts(character.key)

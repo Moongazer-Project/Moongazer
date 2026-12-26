@@ -31,7 +31,6 @@ import { DetailHeader } from "./DetailHeader"
 import { comparedAccount, detailOrder, neighbors } from "./detail"
 import { useFriendships } from "./friendship"
 import { InfoCard } from "./InfoCard"
-import { shownSet } from "./order"
 import { PlanButton } from "./PlanButton"
 import { StatsCard } from "./StatsCard"
 import { ConstellationCard, TalentsCard } from "./TalentCards"
@@ -98,17 +97,13 @@ const ID_BASE = "character-detail"
 
 function Detail({ account, uid, character, previous }: Props) {
   const view = useCharacterListStore(s => s.detailView)
-  const element = useCharacterListStore(s => s.element)
-  const rarity = useCharacterListStore(s => s.rarity)
-  const picked = useCharacterListStore(s => s.set)
-  const query = useCharacterListStore(s => s.query)
+  const filters = useCharacterListStore(s => s.filters)
   const sort = useCharacterListStore(s => s.sort)
   const { key } = character
   const gear = useGear()
   const infos = useMemo(() => cardInfos(account, gear), [account, gear])
   const friendships = useFriendships(account)
-  const set = shownSet(infos, picked)
-  const order = detailOrder(account.characters, { element, rarity, set, query, sort }, infos, key)
+  const order = detailOrder(account.characters, filters, sort, infos, key)
   const wielder = wielderKey(key)
   const weapon = account.weapons.find(w => w.location === wielder)
   const artifacts = account.artifacts.filter(a => a.location === wielder)
