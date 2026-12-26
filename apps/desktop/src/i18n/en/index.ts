@@ -1003,7 +1003,7 @@ export const en: Text = {
       },
     },
     priority: {
-      line: "Characters pick their artifacts tier by tier from the top, and from left to right within a tier. Drag a character into a tier to rank it, or select it and use the arrow keys. Unranked characters pick last.",
+      line: "Characters pick their artifacts tier by tier from the top. Within a tier the elements take turns from left to right: the first of each, then the second of each. Drag a character into a tier to rank it, or select it and use the arrow keys. Unranked characters pick last.",
       tier: (tier: number) => `T${tier}`,
       pool: "Unranked",
       other: "Other",

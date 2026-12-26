@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "Progression" group in the sidebar is now called "Tools".
 - In the planner, hovering over a world or weekly boss material names the boss that drops it.
 - In the Optimizer (beta), a stat range added to a build can be removed.
+- In the priority of the Optimizer (beta), the elements in a tier now take turns instead of one element going first as a whole; suggestions may change if you ranked characters.
 - The Optimizer (beta) marks an artifact picked with a main stat the build does not ask for, and says why.
 - The Optimizer (beta) option to count artifacts as at max level now counts weapons at max level too.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".

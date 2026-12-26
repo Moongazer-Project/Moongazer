@@ -43,7 +43,6 @@ export function partiesOf(
   gear: GearData,
 ): { saved: ShownParty[]; game: ShownParty[] } {
   const shownOf = new Map(gearable(account, gear).map(each => [each.wielder, each.character]))
-  const order = pickOrder(gear.tiers)
   const show = (party: Party): Omit<ShownParty, "current">[] => {
     const found = party.members.flatMap(key => {
       const character = shownOf.get(wielderKey(key))
@@ -52,10 +51,9 @@ export function partiesOf(
     const members = found.map(({ shown }) => shown)
     const [first] = members
     if (first === undefined) return []
-    const main =
-      found.find(({ key }) => key === party.main)?.shown ??
-      order.find(key => members.includes(key)) ??
-      first
+    // Ranked among themselves: who else is in a tier does not change a party's main.
+    const [ranked] = pickOrder(gear.tiers, new Set(members))
+    const main = found.find(({ key }) => key === party.main)?.shown ?? ranked ?? first
     const builds = Object.fromEntries(
       found.flatMap(({ key, shown }) => {
         const by = Object.hasOwn(party.builds, key) ? party.builds[key] : undefined

@@ -183,11 +183,12 @@ export function lineUp(
   gear: GearData,
   { expected }: Pick<TeamOptions, "expected">,
 ) {
-  const order = pickOrder(gear.tiers)
+  const all = gearable(account, gear, expected)
+  const order = pickOrder(gear.tiers, new Set(all.map(({ character }) => character.key)))
   const held = heldPins(gear, account)
   const pinnedTo = new Map<Artifact, string>()
   const bench: Character[] = []
-  const members = gearable(account, gear, expected).flatMap(each => {
+  const members = all.flatMap(each => {
     const { character, weapon, weights } = each
     const found = order.indexOf(character.key)
     const kept = gear.kept.includes(character.key)

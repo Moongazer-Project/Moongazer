@@ -73,6 +73,8 @@ describe("partiesOf", () => {
     expect(mainOf({})).toBe("HuTao")
     expect(mainOf({}, [["Bennett"], ["Furina"], ["HuTao"]])).toBe("Furina")
     expect(mainOf({ main: "HuTao" }, [["Furina"]])).toBe("HuTao")
+    // One outside the party does not take a turn of its element's.
+    expect(mainOf({}, [["Bennett", "HuTao", "Furina"]])).toBe("HuTao")
   })
 
   it("keeps a member's choices when the Traveler is saved with another element", () => {

@@ -166,8 +166,16 @@ describe("teamGear", () => {
       ...five("GladiatorsFinale", LOW, "Arlecchino"),
       ...five("BloodstainedChivalry", CRIT),
     ])
-    const team = teamGear(pieces, gear({ tiers: [["Durin", "HuTao"], ["Arlecchino"]] }), OWN)
-    expect(team).toEqual(teamGear(pieces, gear({ tiers: [["HuTao"], ["Arlecchino"]] }), OWN))
+    // Durin takes no turn of Pyro's, which would let Furina pick before Hu Tao.
+    const tiers = [["Durin", "HuTao", "Furina"], ["Arlecchino"]]
+    const team = teamGear(pieces, gear({ tiers }), OWN)
+    expect(team.members.map(({ character }) => character.key)).toEqual([
+      "HuTao",
+      "Furina",
+      "Arlecchino",
+    ])
+    const others = gear({ tiers: [["HuTao", "Furina"], ["Arlecchino"]] })
+    expect(team).toEqual(teamGear(pieces, others, OWN))
   })
 
   it("ranks the characters without a place by what they score now", () => {
@@ -316,7 +324,8 @@ describe("teamGear", () => {
     const mains = { sands: [], goblet: [], circlet: [] }
     const data = (order: string[]) =>
       gear({
-        tiers: [order],
+        // A tier each, so that they pick in this order.
+        tiers: order.map(key => [key]),
         picked: { HuTao: ANY, Furina: "b" },
         builds: { Furina: [preset, { id: "b", name: "", sets: [set], mains }] },
       })
