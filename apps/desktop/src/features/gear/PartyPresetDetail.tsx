@@ -12,9 +12,9 @@ import type { ShownParty } from "@/domain/gearParties"
 import { type ListedPreset, type Owned, seatsOf } from "@/domain/gearPartySeats"
 import { text } from "@/i18n"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import type { GearProps } from "@/stores/useSolo"
 import { PresetSlot } from "./PresetSlot"
 import { isMadeOf, LEAST_MEMBERS, presetName, savePreset } from "./parties"
-import type { GearProps } from "./useSolo"
 
 const t = text.gear.party.recommended
 

@@ -18,6 +18,8 @@ import { WINDOWS } from "@/lib/platform"
 import { useEnhanceStore } from "@/stores/enhanceStore"
 import { useGearSeedStore } from "@/stores/gearSeedStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import { useSeeds } from "@/stores/useSeeds"
+import type { GearProps } from "@/stores/useSolo"
 import { CharacterTab, shownOf, useGearKeys } from "./CharacterTab"
 import { EnhancePanel } from "./EnhancePanel"
 import { byName, entryName } from "./names"
@@ -25,8 +27,6 @@ import { buildOptions, changeBuild, pickBuild, pickedBy } from "./picking"
 import type { RailMark } from "./Rail"
 import { SeedSlots } from "./SeedSlots"
 import { useBuildGoals } from "./useBuildGoals"
-import { useSeeds } from "./useSeeds"
-import type { GearProps } from "./useSolo"
 import { useWorking } from "./useWorking"
 import { chanceText } from "./values"
 
@@ -48,7 +48,8 @@ export function SeedsView({ uid, ...props }: GearProps & { uid: number | null })
     () => new Map([...all].map(([key, seeds]) => [key, withoutDropped(seeds, gear.marks)])),
     [all, gear.marks],
   )
-  useSeeds(props, keys, shownOf(keys, picked))
+  const isShown = useGearViewStore(s => s.view === "seeds" || s.view === "tidy")
+  useSeeds(props, keys, shownOf(keys, picked), isShown)
   const marks = useMemo(
     () =>
       new Map(

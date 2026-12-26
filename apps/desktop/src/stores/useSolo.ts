@@ -8,7 +8,6 @@ import type { Artifact } from "@/domain/good"
 import { travelerGains } from "@/domain/travelerGains"
 import { useGearSoloStore } from "@/stores/gearSoloStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
-import { useWorking } from "./useWorking"
 
 export type GearProps = {
   account: Account
@@ -40,9 +39,9 @@ export function useSolo(
     const options = { lend, expected }
     useGearSoloStore.getState().work(owner, source, gear, characterKey, options, tries)
   }, [account, gear, owner, characterKey, lend, expected, tries])
-  useWorking(working, error)
   const own = solo?.member.character.key === characterKey ? solo : null
-  return { solo: own, stale: working || error !== null, isFirst: working && !own }
+  const isFirst = working && !own
+  return { solo: own, stale: working || error !== null, isFirst, working, error }
 }
 
 /**

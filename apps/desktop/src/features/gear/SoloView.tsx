@@ -16,6 +16,7 @@ import { type Artifact, type Character, SLOTS } from "@/domain/good"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import { type GearProps, NO_TRIES, useMarks, useSolo } from "@/stores/useSolo"
 import { CharacterTab, useGearKeys } from "./CharacterTab"
 import { ChoiceBox } from "./ChoiceBox"
 import { changeText } from "./changes"
@@ -28,7 +29,7 @@ import { SoloShares } from "./SoloShares"
 import { SoloSlots } from "./SoloSlots"
 import { SoloVerdict } from "./SoloVerdict"
 import { StatsCompare } from "./StatsCompare"
-import { type GearProps, NO_TRIES, useMarks, useSolo } from "./useSolo"
+import { useWorking } from "./useWorking"
 
 const t = text.gear.solo
 const STATUSES = [
@@ -110,7 +111,8 @@ function Solo(props: GearProps & { character: Character }) {
     const left = isTried ? tried?.pieces.filter(piece => !held.includes(piece)) : undefined
     return left && left.length > 0 ? left : NO_TRIES
   }, [isTried, tried, held])
-  const { solo, stale, isFirst } = useSolo(props, key, tries)
+  const { solo, stale, isFirst, working, error } = useSolo(props, key, tries)
+  useWorking(working, error)
   const worn = useMemo(
     () => account.artifacts.filter(({ location }) => location === wielderKey(key)),
     [account, key],

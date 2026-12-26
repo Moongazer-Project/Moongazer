@@ -16,6 +16,7 @@ import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useSubpageScroll } from "@/lib/useSubpageScroll"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import type { GearProps } from "@/stores/useSolo"
 import { useGearKeys } from "./CharacterTab"
 import { Face } from "./Face"
 import { MemberPicker } from "./MemberPicker"
@@ -23,7 +24,6 @@ import { PartyPresetDetail } from "./PartyPresetDetail"
 import { isMadeOf, presetName } from "./parties"
 import { byLead } from "./presetView"
 import { SeatFace, seatName } from "./SeatFace"
-import type { GearProps } from "./useSolo"
 
 const t = text.gear.party.recommended
 

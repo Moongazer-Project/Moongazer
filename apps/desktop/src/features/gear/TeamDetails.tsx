@@ -14,6 +14,7 @@ import { characterData } from "@/domain/names"
 import { text } from "@/i18n"
 import { useGearStore } from "@/stores/gearStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import { type GearProps, useAlone } from "@/stores/useSolo"
 import { ChoiceBox, KeepChoice } from "./ChoiceBox"
 import { kindName, sizeText } from "./changes"
 import { EquipButton } from "./EquipButton"
@@ -24,7 +25,6 @@ import { MatchNotes } from "./Readings"
 import { SlotRow, Unrated } from "./SlotRow"
 import { StatsCompare } from "./StatsCompare"
 import type { Listed } from "./teamGroups"
-import { type GearProps, useAlone } from "./useSolo"
 
 const t = text.gear.team
 

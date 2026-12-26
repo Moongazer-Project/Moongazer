@@ -16,6 +16,7 @@ import { travelerGains } from "@/domain/travelerGains"
 import { text } from "@/i18n"
 import { useGearPartyStore } from "@/stores/gearPartyStore"
 import { useGearViewStore } from "@/stores/gearViewStore"
+import type { GearProps } from "@/stores/useSolo"
 import { useGearKeys } from "./CharacterTab"
 import { EquipAllButton } from "./EquipButton"
 import { AddCard, PartyCard } from "./PartyCard"
@@ -27,7 +28,6 @@ import { changeParty, DRAFT, deleteParty, LEAST_MEMBERS, pickInParty, RECOMMENDE
 import { pickedBy } from "./picking"
 import { MemberDetails } from "./TeamDetails"
 import { advisedChanges, listedOf } from "./teamGroups"
-import type { GearProps } from "./useSolo"
 import { useWorking } from "./useWorking"
 
 const t = text.gear.party

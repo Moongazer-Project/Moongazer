@@ -13,12 +13,12 @@ import { changeBy, suggestedFive } from "@/domain/gearTeam"
 import { type Artifact, SLOTS, type SlotKey } from "@/domain/good"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import type { GearProps } from "@/stores/useSolo"
 import { Candidates } from "./Candidates"
 import { changeText, SOME } from "./changes"
 import { GearPieceMenu } from "./PieceTools"
 import { OffMain, PinButton } from "./Pins"
 import { SlotRow, Unrated } from "./SlotRow"
-import type { GearProps } from "./useSolo"
 
 const t = text.gear.pieces
 const ROW = "border-(--separator) border-t first:border-t-0"

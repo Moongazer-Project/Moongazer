@@ -9,8 +9,8 @@ import { useEnhanceStore } from "@/stores/enhanceStore"
 import { useGearSeedStore } from "@/stores/gearSeedStore"
 import { useGearStore } from "@/stores/gearStore"
 import { useGearReachStore, useGearUsedStore } from "@/stores/gearTidyStore"
+import type { GearProps } from "@/stores/useSolo"
 import { useGearKeys } from "./CharacterTab"
-import type { GearProps } from "./useSolo"
 import type { TidyRow } from "./useTidy"
 
 /** Every character's pieces worth levelling as worked out so far, without those marked to let go. */

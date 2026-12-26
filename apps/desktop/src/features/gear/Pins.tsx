@@ -14,7 +14,7 @@ import { characterData } from "@/domain/names"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useGearStore } from "@/stores/gearStore"
-import type { GearProps } from "./useSolo"
+import type { GearProps } from "@/stores/useSolo"
 
 const t = text.gear.pins
 
