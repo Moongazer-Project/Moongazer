@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The One character tab of the Optimizer (beta) charts how much of the damage each stat makes up, and which stats a change of artifacts gains or loses it by.
 - Play time on the home page has a heat map of how long you played each day.
 - The Potential tab of the Optimizer (beta) can enhance the artifacts you tick in the game, stopping each one when its chance falls below the threshold.
+- When adding several characters or weapons to the planner, all those the filters leave can be selected at once, and cleared again.
 - Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
 - The account list can copy an account's UID, and the furnishing set list a set's name.
 
