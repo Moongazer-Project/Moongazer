@@ -191,7 +191,8 @@ editing a table.
 - Icons: Lucide only, no emoji. Game icons (elements, weapon types, items) are downloaded and
   cached at run time, never from an icon library. The one exception is the guide sites' marks in
   `components/GuideLogos.tsx`, which name where a guide search or a character details guide button
-  goes.
+  goes. Snap Hutao's icon host goes first: when it has a new kind of image (its `/meta.json` lists
+  them), add the prefix to `snap_dir` in `icons.rs`.
 
 ### Time
 
