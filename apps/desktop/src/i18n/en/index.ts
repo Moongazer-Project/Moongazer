@@ -122,7 +122,7 @@ export const en: Text = {
     artifacts: "Artifacts",
     materials: "Inventory",
     collection: "Collection",
-    growGroup: "Progression",
+    toolGroup: "Tools",
     planner: "Planner",
     gear: "Optimizer",
     settings: "Settings",

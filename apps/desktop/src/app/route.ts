@@ -23,11 +23,11 @@ export const PAGES: {
   { key: "materials", label: text.nav.materials, group: text.nav.accountGroup },
   { key: "collection", label: text.nav.collection, group: text.nav.accountGroup },
   { key: "wishes", label: text.wishes.nav, group: text.nav.accountGroup },
-  { key: "planner", label: text.nav.planner, group: text.nav.growGroup },
+  { key: "planner", label: text.nav.planner, group: text.nav.toolGroup },
   {
     key: "gear",
     label: text.nav.gear,
-    group: text.nav.growGroup,
+    group: text.nav.toolGroup,
     tag: text.gear.experimental.tag,
   },
   { key: "settings", label: text.nav.settings, divider: true },
