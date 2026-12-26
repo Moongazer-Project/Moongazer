@@ -21,6 +21,7 @@ type Table = {
   profilePictures: Record<string, string>
   profileFrames: Record<string, string>
   nameCards: Record<string, string>
+  friendshipCards: Record<string, number>
   theater: Record<string, number>
   theaterCasts: Record<string, { elements: string[]; guests: string[]; openers: string[] }>
   stygian: Record<string, { begin: number; end: number; name: string; enemies: StygianEnemy[] }>
@@ -49,6 +50,15 @@ export function profileFrameIcon(id: number) {
 /** A name card's wide art. */
 export function nameCardPicture(id: number) {
   return table.nameCards[String(id)]
+}
+
+/**
+ * The wide art of the name card a character gives at Friendship Lv. 10. The Traveler and the
+ * Manekins give none.
+ */
+export function friendshipCardPicture(key: string) {
+  const id = table.friendshipCards[key]
+  return id === undefined ? undefined : nameCardPicture(id)
 }
 
 export function theaterEnd(season: number, zone: Zone) {

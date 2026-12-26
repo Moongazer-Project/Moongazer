@@ -17,6 +17,7 @@ import type { Character } from "@/domain/good"
 import { characterData } from "@/domain/names"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { iconUrl } from "@/lib/iconUrl"
 import { navigate } from "@/lib/route"
 import { CharacterAvatar } from "./CharacterAvatar"
 import { ConstellationTag } from "./ConstellationTag"
@@ -24,17 +25,22 @@ import type { CardInfo, CardSet } from "./cardInfo"
 import { FriendshipHeart } from "./FriendshipHeart"
 import type { Friendship } from "./friendship"
 import { MAX_LEVEL } from "./order"
+import { useArt } from "./useArt"
 
 const t = text.characters
 
 type Props = { character: Character; info: CardInfo; friendship?: Friendship }
 
 /**
- * One character in the list, on its element's color: what is trained with bars, then what is worn.
- * The whole card opens its details.
+ * One character in the list, on its element's color, or on the name card it gave: what is trained
+ * with bars, then what is worn. The whole card opens its details.
+ *
+ * The name card is dark behind the text in both themes, so with it the card takes the dark theme's
+ * colors.
  */
 export function CharacterCard({ character, info, friendship }: Props) {
   const { element, name } = characterData(character.key)
+  const { art, isShown, onLoad, onError } = useArt(info.nameCard)
   return (
     <button
       type="button"
@@ -42,9 +48,14 @@ export function CharacterCard({ character, info, friendship }: Props) {
       style={{ "--el": element && `var(--el-${element})` } as CSSProperties}
       className={cn(
         "glass relative isolate flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[12px] border border-border bg-surface pt-3 pr-3.5 pb-2.5 pl-3",
+        isShown &&
+          "dark border-(--art-line) text-foreground [--accent-text:var(--name-card-accent)] [--muted:var(--name-card-muted)]",
         element &&
+          !isShown &&
           "border-[color-mix(in_srgb,var(--el)_30%,var(--border))] bg-[image:radial-gradient(120%_170%_at_100%_0%,color-mix(in_srgb,var(--el)_30%,transparent),transparent_66%)]",
         CARD_CLICK,
+        // Inside: the dark theme's ring would not show on the light theme's page.
+        isShown && "focus-visible:-outline-offset-2",
       )}
     >
       {element && (
@@ -52,6 +63,27 @@ export function CharacterCard({ character, info, friendship }: Props) {
           icon={ELEMENT_ICONS[element]}
           className="-top-6 -right-5 -z-10 absolute size-[120px] text-(--el) opacity-10"
         />
+      )}
+      {art && (
+        <span
+          aria-hidden
+          className={cn(
+            "-z-10 absolute inset-0 transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none [button:hover>&]:brightness-115",
+            !isShown && "opacity-0",
+          )}
+        >
+          <img
+            src={iconUrl(art)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            onLoad={onLoad}
+            onError={onError}
+            className="size-full object-cover"
+          />
+          <span className="absolute inset-0 bg-(image:--name-card-ground)" />
+        </span>
       )}
       <span className="flex w-full items-center gap-3">
         {/* Hidden: the card's text names the character already. */}
@@ -80,7 +112,13 @@ export function CharacterCard({ character, info, friendship }: Props) {
           </span>
         </span>
       </span>
-      <span className="flex min-h-9 w-full items-center gap-2.5 border-(--separator) border-t pt-[9px] text-[12px]">
+      <span
+        className={cn(
+          "flex min-h-9 items-center gap-2.5 border-(--separator) border-t pt-[9px] text-[12px]",
+          isShown &&
+            "-mr-3.5 -mb-2.5 -ml-3 border-(--art-line) bg-(--name-card-strip) pr-3.5 pb-2.5 pl-3",
+        )}
+      >
         {info.weapon ? (
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
             <Cornered number={info.weapon.refinement} name={t.refinement(info.weapon.refinement)}>

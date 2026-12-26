@@ -1182,6 +1182,8 @@ export const zh = {
     },
     friendshipLevel: (n: number) => `好感 ${n}`,
     friendshipMax: "已满",
+    nameCardOwned: "名片已获得",
+    nameCardAhead: "好感 10 级时获得名片",
     /** What is left to raise. */
     need: {
       title: "养成所需",

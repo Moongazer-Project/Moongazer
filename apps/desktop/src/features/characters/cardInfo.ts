@@ -4,9 +4,11 @@
 import type { Account } from "@/domain/account"
 import { type ArtifactMarks, artifactMarks } from "@/domain/artifactMark"
 import { type TalentKey, type TalentLevel, talentLevels, wielderKey } from "@/domain/builds"
+import { MAX_FRIENDSHIP } from "@/domain/friendship"
 import { EMPTY_GEAR, type GearData, weightsOf } from "@/domain/gear"
 import type { Artifact, Weapon } from "@/domain/good"
 import { type CharacterData, lookup, weaponData } from "@/domain/names"
+import { friendshipCardPicture } from "@/domain/overviewData"
 import { lang, text } from "@/i18n"
 
 const TALENTS: readonly TalentKey[] = ["auto", "skill", "burst"]
@@ -18,6 +20,8 @@ export type CardSet = { key: string; name: string; icon?: string; rarity: number
 export type CardInfo = {
   /** The friendship level; none where the export has none. */
   friendship?: number
+  /** The art of the name card the character gave, at friendship 10. */
+  nameCard?: string
   /** Normal attack, skill and burst, with the +3 of the constellations reached. */
   talents: ({ key: TalentKey } & TalentLevel)[]
   weapon?: { key: string; name: string; icon?: string; rarity?: number; refinement: number }
@@ -62,10 +66,13 @@ export function cardInfos(
       const weapon = weaponOf.get(wielder)
       const pieces = piecesOf.get(wielder)
       const levels = talentLevels(character)
+      const friendship = characterInfo.get(character.key)?.friendship
       return [
         character.key,
         {
-          friendship: characterInfo.get(character.key)?.friendship,
+          friendship,
+          nameCard:
+            (friendship ?? 0) >= MAX_FRIENDSHIP ? friendshipCardPicture(character.key) : undefined,
           talents: TALENTS.map(key => ({ key, ...levels[key] })),
           weapon: weapon && weaponInfo(weapon),
           sets: equippedSets(pieces),

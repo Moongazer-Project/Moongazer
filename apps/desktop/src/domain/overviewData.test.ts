@@ -9,6 +9,7 @@ import {
   abyssBlessing,
   CITIES,
   cityExploration,
+  friendshipCardPicture,
   nameCardPicture,
   profileFrameIcon,
   STYGIAN_SEASONS,
@@ -120,6 +121,14 @@ describe("profile frames and name cards", () => {
     const [id] = Object.keys(data.nameCards)
     expect(nameCardPicture(Number(id))).toMatch(/^UI_NameCardPic_\w+_P$/)
     expect(nameCardPicture(-1)).toBeUndefined()
+  })
+
+  it("give each character's friendship card its wide art", () => {
+    for (const key of Object.keys(data.friendshipCards)) {
+      expect(friendshipCardPicture(key)).toMatch(/^UI_NameCardPic_\w+_P$/)
+    }
+    expect(friendshipCardPicture("Keqing")).toBe("UI_NameCardPic_Keqing_P")
+    expect(friendshipCardPicture("TravelerPyro")).toBeUndefined()
   })
 })
 

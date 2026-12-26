@@ -43,7 +43,7 @@ export function GrowthView({ account, uid, character, weapon, friendship, change
         <div className={COLUMN}>
           <ConstellationCard character={character} />
           <WeaponCard weapon={weapon} />
-          {friendship && <FriendshipCard friendship={friendship} />}
+          {friendship && <FriendshipCard characterKey={key} friendship={friendship} />}
           {uid !== undefined && <WishesCard uid={uid} characterKey={key} />}
         </div>
       </div>

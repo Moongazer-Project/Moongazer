@@ -50,6 +50,18 @@ function infoOf(key: string, weapons: Weapon[], artifacts: Artifact[]) {
 }
 
 describe("cardInfos", () => {
+  it("has the name card of a character at friendship 10 only", () => {
+    const at = (friendship: number) =>
+      cardInfos({
+        characters: [character("HuTao")],
+        weapons: [],
+        artifacts: [],
+        characterInfo: new Map([["HuTao", { friendship }]]),
+      }).get("HuTao")?.nameCard
+    expect(at(10)).toMatch(/^UI_NameCardPic_/)
+    expect(at(9)).toBeUndefined()
+  })
+
   it("takes the friendship level from the export, where it has one", () => {
     const infos = cardInfos({
       characters: [character("FakeHeroA"), character("FakeHeroB")],

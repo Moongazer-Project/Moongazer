@@ -150,6 +150,11 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
 - A character's splash art is dark at its edges in both themes, so its block carries the `dark`
   class and everything on it takes the dark theme's colors; `--art-shade-top` and `--art-shade`
   darken it behind the name and behind the levels, and icons on it sit on `--art-inset`.
+- The same goes for a character's name card: `--name-card-ground` darkens it behind the whole card
+  in the character list and `--name-card-strip` once more behind the last row, with labels in
+  `--name-card-muted` and accented numbers in `--name-card-accent`; `--name-card-foot` is behind
+  the line on the Friendship card's picture. Plain text on a name card keeps 4.5:1 at the
+  lightest spot of every card; tags keep their own colors.
 
 ### Background glows
 

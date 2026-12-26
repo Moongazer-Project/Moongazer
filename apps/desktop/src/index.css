@@ -388,6 +388,17 @@
       rgb(10 15 30 / 0.1) 100%
     );
     --name-card-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+    /* A name card behind a whole card's text, its left edge the darkest, and under its last row. */
+    --name-card-ground: linear-gradient(
+      90deg,
+      rgb(19 27 52 / 0.94) 0%,
+      rgb(19 27 52 / 0.84) 40%,
+      rgb(19 27 52 / 0.7) 100%
+    );
+    --name-card-strip: rgb(13 19 38 / 0.62);
+    --name-card-muted: rgb(255 255 255 / 0.8);
+    --name-card-accent: #c2d2f4;
+    --name-card-foot: linear-gradient(transparent, rgb(10 16 30 / 0.66) 40%, rgb(10 16 30 / 0.86));
     /* A character's splash art behind the name on top and the levels at the bottom. */
     --art-shade-top: linear-gradient(to bottom, rgb(13 19 36 / 0.6), transparent);
     --art-shade: linear-gradient(to top, rgb(13 19 36 / 0.95) 55%, transparent);

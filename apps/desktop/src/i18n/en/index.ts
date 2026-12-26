@@ -1249,6 +1249,8 @@ export const en: Text = {
     },
     friendshipLevel: (n: number) => `Friendship Lv. ${n}`,
     friendshipMax: "Max",
+    nameCardOwned: "Card obtained",
+    nameCardAhead: "Namecard at Friendship Lv. 10",
     /** What is left to raise. */
     need: {
       title: "Still needed",
