@@ -30,21 +30,19 @@ describe("clearing a list's filters", () => {
       view: "list",
     })
     const weapons = useWeaponListStore
-    weapons.setState({
-      type: "bow",
-      equip: "equipped",
-      onlyUnleveled: true,
-      query: "x",
-      sort: "level",
-      desc: false,
-      view: "table",
-    })
+    weapons.setState({ sort: "level", desc: false, view: "table" })
+    weapons.getState().setFilters({ type: "bow", rarity: 5, equip: "equipped" })
+    weapons.getState().setFilters({ level: "max", refinement: "below", query: "x" })
     weapons.getState().reset()
     expect(weapons.getState()).toMatchObject({
-      type: null,
-      equip: "all",
-      onlyUnleveled: false,
-      query: "",
+      filters: {
+        type: null,
+        rarity: null,
+        equip: "all",
+        level: null,
+        refinement: null,
+        query: "",
+      },
       sort: "level",
       desc: false,
       view: "table",

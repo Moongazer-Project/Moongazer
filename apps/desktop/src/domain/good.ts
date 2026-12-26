@@ -52,6 +52,13 @@ export function passesEquipFilter(location: string, filter: EquipFilter) {
   return filter === "all" || (location !== "") === (filter === "equipped")
 }
 
+/** Keeps what is at its top (level, refinement, ...) or what is below it; null keeps both. */
+export type MaxFilter = "max" | "below" | null
+
+export function passesMaxFilter(atMax: boolean, filter: MaxFilter) {
+  return filter === null || atMax === (filter === "max")
+}
+
 export type Substat = { key: string; value: number }
 
 export type Artifact = {

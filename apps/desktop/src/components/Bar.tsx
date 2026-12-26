@@ -15,6 +15,8 @@ type Props = {
   /** 0 to 1; values outside are clamped. */
   value: number
   tone?: keyof typeof TONES
+  /** Its track is fainter in the dark theme: for thin bars, many beside each other. */
+  faint?: boolean
   /** Sets the height, 6 px unless given. */
   className?: string
 }
@@ -23,12 +25,16 @@ type Props = {
  * A rounded progress bar. The track has the field border's color: the
  * secondary surface is near white on light glass panels and hides it.
  */
-export function Bar({ value, tone = "accent", className }: Props) {
+export function Bar({ value, tone = "accent", faint, className }: Props) {
   const width = `${Math.min(Math.max(value, 0), 1) * 100}%`
   return (
     <span
       aria-hidden
-      className={cn("block h-1.5 overflow-hidden rounded-full bg-(--field-border)", className)}
+      className={cn(
+        "block h-1.5 overflow-hidden rounded-full bg-(--field-border)",
+        faint && "[.dark_&]:bg-surface-secondary",
+        className,
+      )}
     >
       <span className={cn("block h-full rounded-full", TONES[tone])} style={{ width }} />
     </span>

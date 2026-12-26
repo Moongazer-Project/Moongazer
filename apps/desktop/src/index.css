@@ -345,6 +345,13 @@
     --el-geo-glow: 239 161 4;
   }
 
+  /* A rarity's color washed over a card's corner; the same in both themes. */
+  :root {
+    --rarity-5-tint: #e2a94f;
+    --rarity-4-tint: #a78be6;
+    --rarity-3-tint: #5aa2d8;
+  }
+
   /*
    * Radiance's marks: the pale pink and blue of Acquaint Fate. Solid on a
    * picture, the same in both themes; washed out with its own text elsewhere.

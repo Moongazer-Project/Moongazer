@@ -225,6 +225,15 @@ export const zh = {
     searched: (name: string) => `筛选：${name}（已搜索）`,
     /** A list's first column header with the rows shown. */
     counted: (name: string, count: string) => `${name} · ${count}`,
+    /** Under a filter bar's choices: how many are picked, or that none is. */
+    pickedCount: (count: number) => `已选 ${count} 项`,
+    unfiltered: "未筛选",
+    /** Those picked that do not fit on the filter bar. */
+    more: (count: number) => `+${count}`,
+    remove: (name: string) => `移除筛选：${name}`,
+    shown: (shown: string, total: string) => `${shown} / ${total}`,
+    maxLevel: "已满级",
+    belowMaxLevel: "未满级",
   },
   pager: {
     label: "分页",
@@ -560,9 +569,6 @@ export const zh = {
   weapons: {
     title: "武器",
     summary: (equipped: string, total: string) => `已装备 ${equipped} / ${total}`,
-    byType: "按类型筛选",
-    all: "全部",
-    onlyUnleveled: "仅显示未满级",
     sort: "排序",
     sorts: { rarity: "星级", level: "等级", refinement: "精炼" },
     search: "搜索武器",
@@ -579,6 +585,9 @@ export const zh = {
       lock: "锁定",
     },
     levelCap: (cap: number) => ` / ${cap}`,
+    maxRefinement: "已满精",
+    belowMaxRefinement: "未满精",
+    baseAtk: "基础攻击力",
     unequipped: "未装备",
     locked: "已锁定",
     none: "无符合条件的武器",
