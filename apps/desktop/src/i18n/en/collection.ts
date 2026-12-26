@@ -388,7 +388,7 @@ export const achievementPage: Text["achievementPage"] = {
   allVersions: "All versions",
   sort: "Sort",
   sorts: { game: "Default", recent: "Completion time" },
-  hiddenShown: "Hidden achievements",
+  hiddenShown: "Show hidden",
   shown: (shown: string, total: string) => `Showing ${shown} / ${total}`,
   goals: "Categories",
   allGoals: "All categories",

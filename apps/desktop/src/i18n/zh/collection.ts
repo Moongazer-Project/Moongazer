@@ -348,7 +348,7 @@ export const achievementPage = {
   allVersions: "全部版本",
   sort: "排序",
   sorts: { game: "默认", recent: "完成时间" },
-  hiddenShown: "隐藏成就",
+  hiddenShown: "显示隐藏成就",
   shown: (shown: string, total: string) => `显示 ${shown} / ${total}`,
   goals: "成就分类",
   allGoals: "全部分类",
