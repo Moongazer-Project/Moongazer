@@ -1270,6 +1270,9 @@ export const zh = {
     rollsWeight: "权重",
     rollsCount: "词条数",
     rollsEffective: "有效词条",
+    rollsShort: "有效",
+    /** What the bars of the table stand for. */
+    rollsKeys: { longer: "越长词条越多", fainter: "越淡权重越低" },
     /** After the effective ones: how many rolls there are in all. */
     rollsOf: (count: string) => `/ ${count} 条`,
     rollsMainOnly: "仅主词条",

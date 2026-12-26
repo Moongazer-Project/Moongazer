@@ -94,7 +94,7 @@ function Row({ artifact, equipped, mark, canSwap, by }: RowProps) {
       </SetEffectTooltip>
       <span className="flex min-w-0 flex-col">
         <Tip
-          content={isOff ? t.markOff : statName(mainStatKey)}
+          content={isOff ? `${statName(mainStatKey)} · ${t.markOff}` : statName(mainStatKey)}
           className={cn("flex gap-1 font-semibold text-[13px]", isOff && "text-(--warn)")}
         >
           <span className="truncate">{statShort(mainStatKey, true)}</span>

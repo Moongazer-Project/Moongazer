@@ -11,7 +11,7 @@ import { countText, type RollRow, rollShares, sumRolls } from "./rolls"
 const t = text.characterDetail
 
 /** The rolls worth nothing. */
-const REST = "bg-(--field-border) [.dark_&]:bg-surface-tertiary"
+export const REST = "bg-(--field-border) [.dark_&]:bg-surface-tertiary"
 
 /** Of all the rolls, how many count, as one bar of the stats they are of. */
 export function EffectiveRolls({ rows }: { rows: readonly RollRow[] }) {

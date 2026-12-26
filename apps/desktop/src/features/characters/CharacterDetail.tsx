@@ -28,7 +28,7 @@ import { comparedAccount, detailOrder, neighbors } from "./detail"
 import { useFriendships } from "./friendship"
 import { GrowthView } from "./GrowthView"
 import { OverviewView } from "./OverviewView"
-import { useSuggested } from "./useSuggested"
+import { swapsOf, useSuggested } from "./useSuggested"
 
 const t = text.characterDetail
 
@@ -156,7 +156,12 @@ function Detail({ account, uid, owner, character, previous }: Props) {
                   suggested={suggested}
                 />
               ) : of === "artifacts" ? (
-                <ArtifactsView characterKey={key} artifacts={artifacts} marks={marks} />
+                <ArtifactsView
+                  characterKey={key}
+                  artifacts={artifacts}
+                  marks={marks}
+                  swaps={swapsOf(suggested)}
+                />
               ) : (
                 <GrowthView
                   account={account}

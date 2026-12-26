@@ -1225,7 +1225,7 @@ export const en: Text = {
   },
   characterDetail: {
     openGuide: (site: string) => `View character guide on ${site}`,
-    openGear: "Open in optimizer",
+    openGear: "Optimizer",
     customWeights: "Custom weights",
     back: "Characters",
     position: (at: number, total: number) => `${at} of ${total}`,
@@ -1338,6 +1338,9 @@ export const en: Text = {
     rollsWeight: "Weight",
     rollsCount: "Rolls",
     rollsEffective: "Effective",
+    rollsShort: "Effective",
+    /** What the bars of the table stand for. */
+    rollsKeys: { longer: "Longer: more rolls", fainter: "Fainter: less weight" },
     /** After the effective ones: how many rolls there are in all. */
     rollsOf: (count: string) => `/ ${count}`,
     rollsMainOnly: "Main stat only",

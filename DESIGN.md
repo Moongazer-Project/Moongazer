@@ -249,7 +249,9 @@ and a header of 24. The column of avatars, the splash art and the last cards of 
 24 above the window's lower edge. The overview opens with four tiles, each a button to where its
 number comes from: 104 high (112 from 1400 px), a 12 px label with its icon, the number in 20 / 600
 (22 from 1400 px) or a word in 16 / 600, a progress bar, and one 12 px line that is cut short and
-told in full by a tip.
+told in full by a tip. On the artifacts tab a piece the optimizer would change has a green border
+(`--ok` at 55%) and, across its top edge, a green pill with how much more the change does. A table's
+bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for what counts less.
 
 ### Shadows and layers
 
