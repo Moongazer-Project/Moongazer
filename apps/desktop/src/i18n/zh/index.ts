@@ -125,16 +125,28 @@ export const zh = {
     importFile: "导入 Leyline 文件",
     latest: "最新快照",
     openOverview: "查看总览",
+    /** In place of today's resin and the to-do, with the reason. */
+    noToday: "无法显示今日体力和待办",
+    summariesOnly:
+      "已保存的快照仅保留摘要（时间、数量、摩拉和原石）。自动同步或导入新的快照后即可显示。",
     date: (month: number, day: number, weekday: number) =>
       `今天 · ${month} 月 ${day} 日 周${planner.weekdays[weekday] ?? ""}`,
     dailyReset: "每日刷新还有",
     weeklyReset: "每周刷新还有",
     versionUpdate: "版本更新还有",
     versionTip: (when: string) => `预计 ${when} 开始维护（按每 42 天一个版本推算）`,
-    tasksLeft: (n: number) => `待办剩余 ${n} 项`,
-    tasksDone: "待办均已完成",
+    /** The sub-page with the notices on a timeline, and the link to it. */
+    timeline: "活动时间轴",
+    wishes: {
+      title: "祈愿",
+      left: (time: string) => `剩 ${time}`,
+      starts: (date: string) => `${date} 开始`,
+      startsIn: (time: string) => `${time}后`,
+      /** After a wish's faces: its other five-stars. */
+      more: (count: number) => `+${count}`,
+      none: "暂无进行中的祈愿",
+    },
     notices: {
-      title: "当前活动",
       source: "来自游戏内公告，每 3 小时读取一次",
       readAt: (when: string) => `${when} 读取`,
       stale: (when: string) => `读取失败，显示 ${when} 的内容`,
@@ -163,6 +175,17 @@ export const zh = {
       none: "开启自动同步后，将按每次登录记录游戏时长。",
       spans: { today: "今日", week: "本周", month: "本月", total: "累计" },
       logins: (n: number, since: string) => `自 ${since} 起共登录 ${n} 次`,
+      /** The heat map of the days. */
+      heat: {
+        /** Beside every other row, from Monday. */
+        weekdays: ["一", "三", "五", "日"],
+        day: (month: number, day: number, weekday: number) =>
+          `${month} 月 ${day} 日 周${planner.weekdays[weekday] ?? ""}`,
+        played: (duration: string, logins: number) => `${duration} · 登录 ${logins} 次`,
+        none: "无记录",
+        less: "少",
+        more: "多",
+      },
     },
   },
   overview: {
@@ -187,10 +210,9 @@ export const zh = {
       syncOn
         ? `自动同步已开启，进入提瓦特后将自动保存第一份快照。也可${importHint}。`
         : `在首页点击“开始同步”，登录游戏时将自动读取账号数据并保存快照；也可${importHint}。`,
+    showLatest: "查看最新快照",
     loadFailed: "读取快照失败",
     recent: "最近快照",
-    latestOnly: "待办和今日体力仅在查看最新快照时显示。",
-    showLatest: "查看最新快照",
     showAll: "全部",
     showLess: "收起",
     unchanged: "总数未变",
@@ -325,43 +347,23 @@ export const zh = {
       "此导出不含任何 4★、3★ 圣遗物，可能是导出时按星级过滤所致，请检查导出工具的设置。",
   },
   daily: {
-    title: "日常",
     asOf: (when: string) => `截至快照 ${when}`,
-    resin: "原粹树脂",
-    resinFullIn: (duration: string) => `约 ${duration}后回满`,
-    resinFull: "已回满",
-    commissions: "每日委托",
     commissionsLeft: (n: number) => `剩余 ${n} 个`,
     commissionsClaimable: "可领奖励",
     commissionsClaimed: "已领奖励",
     commissionsNotRead: "返回标题界面并重新进入即可读取。",
-    realm: "洞天宝钱",
-    realmRoom: (n: string) => `可再存 ${n}`,
     realmFull: "已存满",
     realmFullIn: (duration: string) => `约 ${duration}后存满`,
     realmFullWithinHour: "1 小时内存满",
     realmRateTip: (comfort: string, perHour: number) =>
       `按洞天仙力 ${comfort} 估算，每小时 ${perHour} 个`,
-    bosses: "周本减半",
-    bossesUsed: (n: number) => `本周已用 ${n} 次`,
-    bossesLeft: (left: number, limit: number) => `剩余 ${left} / ${limit}`,
     expeditions: "探索派遣",
-    expeditionDone: "已完成",
-    expeditionsDone: (done: number, total: number) => `${done} / ${total} 完成`,
     noExpeditions: "暂无派遣",
-    transformer: "参量质变仪",
     transformerReady: "可用",
     transformerCooling: "冷却中",
-    transformerReadyAt: (when: string) => `${when} 可用`,
-    transformerReadySince: "冷却已结束",
-    welkin: "空月祝福",
-    welkinDays: (n: number) => `${n} 天`,
     welkinUntil: (date: string) => `${date} 到期（按剩余天数推算）`,
-    welkinNone: "未生效",
-    welkinClaimed: "今日已领",
     welkinUnclaimed: "今日未领",
     welkinGuess: (reset: string) => `按快照时间推算：每日 ${reset} 刷新后首次登录时发放`,
-    reset: "快照之后已过重置时间",
     duration: {
       minutes: (n: number) => `${n} 分钟`,
       hours: (n: number) => `${n} 小时`,

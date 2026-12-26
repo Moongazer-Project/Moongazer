@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Button } from "@heroui/react"
 import { useState } from "react"
 import { Notice } from "@/components/Notice"
 import { PageHeader } from "@/components/PageHeader"
 import type { Account } from "@/domain/account"
-import { isNewest } from "@/domain/accounts"
-import { ResinCard } from "@/features/resin/ResinCard"
-import { TodoCard } from "@/features/tasks/TodoCard"
-import { useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
 import { isHead, type Snapshot } from "@/lib/backend"
-import { useNow } from "@/lib/useNow"
-import { useAccountStore, useCurrentSnapshot } from "@/stores/accountStore"
+import { useCurrentSnapshot } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { AccountCard } from "./AccountCard"
 import { AnecdoteCard } from "./AnecdoteCard"
@@ -21,7 +15,6 @@ import { ChallengeCard } from "./ChallengeCard"
 import { CollectionGrid } from "./CollectionGrid"
 import { ConfirmImport } from "./ConfirmImport"
 import { CountTiles } from "./CountTiles"
-import { DailyCard } from "./DailyCard"
 import { ExportMenu } from "./ExportMenu"
 import { useEmptyBody } from "./emptyBody"
 import { ImportButton } from "./ImportButton"
@@ -29,14 +22,13 @@ import { ImportResults } from "./ImportResults"
 import { MonthTable } from "./MonthTable"
 import { RecentSnapshots, sourceLabel } from "./RecentSnapshots"
 import { RegionGrid } from "./RegionGrid"
-import { ReminderBell } from "./ReminderBell"
 import { ReviewNotices } from "./ReviewNotices"
 import { SnapshotPicker } from "./SnapshotPicker"
 import { TrendChart } from "./TrendChart"
 
 /**
- * The account overview, as in the design: account, totals, today's tasks and
- * challenges, the to-do and the resin cards, the world, then the history.
+ * The account overview, as in the design: account, totals, the current
+ * challenges, the world, then the history.
  * Blocks are direct children of the page's root so they rise in one after another.
  */
 export function OverviewPage() {
@@ -60,10 +52,8 @@ export function OverviewPage() {
   ) {
     setShown(current)
   }
-  const { snapshot, list, older, entry, selected } = shown ?? {}
+  const { snapshot, list, older, entry } = shown ?? {}
   const account = snapshot?.hasRaw && entry?.status === "ready" ? entry.account : undefined
-  const latest =
-    snapshot !== undefined && list !== undefined && isNewest(snapshot, list, selected ?? null)
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
@@ -89,9 +79,7 @@ export function OverviewPage() {
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
           <CountTiles snapshot={snapshot} older={older ?? []} />
-          {account && (
-            <TodayBlocks account={account} snapshot={snapshot} snapshots={list} latest={latest} />
-          )}
+          {account && <ChallengeCard account={account} takenAt={snapshot.takenAt} />}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} />
         </>
@@ -116,70 +104,6 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
           <SnapshotPicker />
           <ImportButton menu={<ExportMenu snapshot={snapshot} />} />
         </>
-      }
-    />
-  )
-}
-
-type PlansProps = {
-  account: Account
-  snapshot: Snapshot
-  /** All of the account's. */
-  snapshots: readonly Snapshot[]
-}
-
-type TodayProps = PlansProps & {
-  /** Whether it is the account's newest snapshot, the only one with the to-do and the resin cards. */
-  latest: boolean
-}
-
-/**
- * Today's tasks next to the current challenges, then the to-do card next to
- * the resin card, those two for the newest snapshot only.
- */
-function TodayBlocks({ latest, ...props }: TodayProps) {
-  const { account, snapshot } = props
-  return (
-    <>
-      <div className="flex flex-wrap items-stretch gap-4">
-        <DailyCard account={account} takenAt={snapshot.takenAt} uid={snapshot.uid} />
-        <ChallengeCard account={account} takenAt={snapshot.takenAt} uid={snapshot.uid} />
-      </div>
-      {latest ? <Plans {...props} /> : <LatestOnly />}
-    </>
-  )
-}
-
-/** The to-do and the resin cards, of the newest snapshot. */
-function Plans({ account, snapshot, snapshots }: PlansProps) {
-  const now = useNow()
-  const board = useTaskBoard(account, snapshot, now)
-  return (
-    <div className="flex flex-wrap items-stretch gap-4">
-      <TodoCard
-        board={board}
-        uid={snapshot.uid}
-        now={now}
-        bell={<ReminderBell card="todo" uid={snapshot.uid} />}
-      />
-      <ResinCard account={account} snapshot={snapshot} snapshots={snapshots} now={now} />
-    </div>
-  )
-}
-
-/** In place of the to-do and the resin cards while an older snapshot is shown. */
-function LatestOnly() {
-  return (
-    <Notice
-      detail={text.overview.latestOnly}
-      actions={
-        <Button
-          variant="outline"
-          className="btn-s"
-          onPress={() => useAccountStore.getState().select(null)}
-        >
-          {text.overview.showLatest}
-        </Button>
       }
     />
   )

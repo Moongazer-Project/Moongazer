@@ -67,12 +67,13 @@ In mainland China, you can also download from the [China mirror (CNB)](https://c
 <details>
 <summary>All features in detail</summary>
 
-- **Overview** (总览): daily tasks (Original Resin, Daily Commissions, Realm Currency and more), Spiral Abyss and other challenge progress, Mora and Primogem trends, and the changes from each login; exports account data as a GOOD file that Genshin Optimizer and other tools can import.
+- **Home** (首页): what to spend today's Original Resin on, the to-do (Daily Commissions, expeditions, Realm Currency, the Spiral Abyss and other challenges, and the events running), the wishes running and the time played each day.
+- **Overview** (总览): Spiral Abyss and other challenge progress, Mora and Primogem trends, and the changes from each login; exports account data as a GOOD file that Genshin Optimizer and other tools can import.
 - **Characters, weapons, artifacts and inventory**: synced automatically, with filters.
 - **Collection** (收集): achievements, Travelers' Tales, furnishing sets, spincrystals and cooking.
 - **Wishes** (祈愿): wish history by banner with pity and past banners, UIGF import and export, and what the wishes you have are likely to bring.
 - **Planner** (规划): set goals for characters and weapons, and see the missing materials and what to craft first.
-- **Reminders**: set per account on the overview's cards when each comes, such as Original Resin reaching an amount, Daily Commissions a while before reset or the Spiral Abyss before it ends; also sent as Windows notifications while Moongazer runs in the background.
+- **Reminders**: set per account on the home page's Resin today (今日体力) and To-do (待办) cards when each comes, such as Original Resin reaching an amount, Daily Commissions a while before reset or the Spiral Abyss before it ends; also sent as Windows notifications while Moongazer runs in the background.
 - **Multiple accounts**, switched automatically when you log in to the game.
 - Planned: artifact optimizer.
 

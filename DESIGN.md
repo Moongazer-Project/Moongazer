@@ -121,7 +121,13 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
 - Elements: `--el-<element>` (text), `--el-<element>-bg`, `--el-<element>-line`, for pyro,
   hydro, anemo, electro, dendro, cryo and geo. Their icons use `--el-<element>-glyph`, `-glow`
   and `-edge`.
+- A wish's tile on the home page is a wash of one color mixed into `--surface-secondary`, 14% at
+  the left to 42% at the right: the character's `--el-<element>`, `--rarity-5-tint` for a weapon
+  wish, `--muted` for any other. Words over the splash art carry a glow in `--background`.
 - Currencies: `--c-mora`, `--c-primo`.
+- Time played on a day (`features/home/PlayHeat.tsx`), five steps: the foreground at 8% for none,
+  `--accent-hover` at 26%, 50% and 82%, and `--heat-top`, which stands out most from the page in
+  either theme (paler in dark, darker in light). A day before the first record is an outline.
 - What a stat makes of a number (`ShareBar`): `--stat-<stat>`, soft like the elements' colors. A
   family shares a hue and differs in lightness: HP, ATK and DEF; CRIT Rate and CRIT DMG; Elemental
   and Physical DMG Bonus. The color goes with the stat, never with its rank. Text on them is
@@ -190,7 +196,7 @@ each frame, even when the window is minimized, and games running beside the app 
 | --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking; a character's name on their splash art is 20, and 24 from 1400 px |
 | Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                                      |
-| Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`)                                                          |
+| Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`) and the home page's latest snapshot strip                |
 | List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards                                                                                      |
 | Settings row title, sidebar | 14 / 400      |                                                                                                                                                         |
 | Body, controls              | 13            | Default, dialog body included                                                                                                                           |
@@ -276,7 +282,7 @@ bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for w
   of thing only: the page's tabs, page actions (at most one primary), stat tiles (`StatTile`, up
   to four) or the home page's countdowns. **Sub-page**: the same with the title as a breadcrumb,
   "parent › title" (`PageHeader`'s `parent`; the parent in 20 px gray goes back): the
-  collection pages and the About sub-pages. A character's details have a back row instead
+  collection pages, the event timeline and the About sub-pages. A character's details have a back row instead
   (`BackRow`, an S ghost "‹ Characters", the tabs, then previous and next), since the name on their
   splash art is their title. **First run**: the home page before any account, centered, logo,
   24 px title and the letter. The About page's top card is its own and follows no template.

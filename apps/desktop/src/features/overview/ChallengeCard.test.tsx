@@ -40,7 +40,7 @@ function card(now: number, stygian?: StygianRecord[], takenAt = now) {
     characterInfo: new Map(),
     endgame: { stygian },
   }
-  return renderToStaticMarkup(<ChallengeCard account={account} takenAt={takenAt} uid={null} />)
+  return renderToStaticMarkup(<ChallengeCard account={account} takenAt={takenAt} />)
 }
 
 const names = (of: typeof running) => of.enemies.map(enemy => enemy.name)

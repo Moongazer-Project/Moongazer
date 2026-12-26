@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { ClipboardList, Zap } from "lucide-react"
-import { useMemo } from "react"
+import { type ReactNode, useMemo } from "react"
 import { Bar } from "@/components/Bar"
 import { CardEmpty } from "@/components/CardEmpty"
 import { CardHeader } from "@/components/CardHeader"
@@ -24,6 +24,7 @@ import { usePlanOf } from "@/features/planner/usePlannerCards"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
+import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { usePlannerStore } from "@/stores/plannerStore"
 import { ReadySteps } from "./ReadySteps"
@@ -45,6 +46,9 @@ type Props = {
   /** All of the account's. */
   snapshots: readonly Snapshot[]
   now: number
+  /** The card's reminder bell. */
+  bell: ReactNode
+  className?: string
 }
 
 /**
@@ -52,12 +56,12 @@ type Props = {
  * is short of in the order it is best spent, with what it does not reach below a line; what the
  * bag already pays for comes first, what takes no resin last.
  */
-export function ResinCard({ account, snapshot, snapshots, now }: Props) {
+export function ResinCard({ account, snapshot, snapshots, now, bell, className }: Props) {
   const { takenAt } = snapshot
   const { uid, plan, ready, failed, cards, totals } = usePlanOf(snapshot, account, true)
   const error = usePlannerStore(s => s.error)
   const [prefs, setPrefs] = useResinPrefs()
-  const zone = serverZone(account.player?.uid)
+  const zone = serverZone(uid)
   const claimed = useClaimedBosses(account, snapshot, snapshots, lastWeeklyReset(now, zone))
   // No plan to read: no UID to keep one by, or it could not be read.
   const blocked =
@@ -97,10 +101,11 @@ export function ResinCard({ account, snapshot, snapshots, now }: Props) {
   const free = planned ? freeText(totals) : undefined
 
   return (
-    <Panel aria-label={r.title} className="min-w-0 flex-[1_1_380px] gap-0 px-4 pt-3 pb-2">
+    <Panel aria-label={r.title} className={cn("min-w-0 gap-0 px-4 pt-3 pb-2", className)}>
       <CardHeader title={r.title} icon={Zap}>
         <div className="-mr-1.5 flex items-center">
           <ResinSettings prefs={prefs} onChange={setPrefs} />
+          {bell}
         </div>
       </CardHeader>
       <ResinBudget

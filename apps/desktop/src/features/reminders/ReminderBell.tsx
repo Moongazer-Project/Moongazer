@@ -3,19 +3,21 @@
 
 import { Button, Popover } from "@heroui/react"
 import { Bell, BellOff } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react"
 import { Segmented } from "@/components/Segmented"
 import { Switch } from "@/components/Switch"
 import { Tip } from "@/components/Tip"
 import {
   AMOUNT_MAX,
   CARD_REMINDERS,
+  cardReminders,
   DEFAULT_REMINDERS,
   isAmountReminder,
   isLeadReminder,
   LEAD_UNITS,
   MAX_LEAD,
   type ReminderCard,
+  type ReminderGroup,
   type ReminderKey,
   type ReminderSettings,
   withReminder,
@@ -33,7 +35,11 @@ function nameOf(key: ReminderKey) {
     case "abyss":
     case "theater":
     case "stygian":
-      return text.challenges[key]
+    case "commissions":
+    case "welkin":
+    case "expeditions":
+    case "transformer":
+    case "realm":
     case "battlePass":
     case "reputation":
     case "shop":
@@ -42,8 +48,9 @@ function nameOf(key: ReminderKey) {
       return t.events
     case "custom":
       return t.custom
-    default:
-      return text.daily[key]
+    case "resin":
+    case "bosses":
+      return t[key]
   }
 }
 
@@ -59,7 +66,7 @@ function save(draft: Draft | null) {
 }
 
 /**
- * The bell on an overview card's header: when each of the card's reminders
+ * The bell on a home page card's header: when each of the card's reminders
  * comes, for the account shown. Changes are saved as the popover closes, so
  * reminders never run on a number half typed or a lead whose unit is yet to
  * be switched. Without a UID nothing can be kept, so it is off.
@@ -94,11 +101,10 @@ export function ReminderBell({ card, uid }: { card: ReminderCard; uid: number | 
     return () => document.removeEventListener("visibilitychange", hidden)
   }, [])
 
-  const keys = CARD_REMINDERS[card]
   const settings = (draft?.uid === uid ? draft?.settings : undefined) ?? entry?.settings
   const shown = settings ?? DEFAULT_REMINDERS
   const title = t.titles[card]
-  const Icon = uid !== null && keys.some(key => shown[key].on) ? Bell : BellOff
+  const Icon = uid !== null && cardReminders(card).some(key => shown[key].on) ? Bell : BellOff
   const editable = uid !== null && entry?.status === "ready"
   const edit: Edit = change => {
     if (uid === null || !entry || entry.status !== "ready") return
@@ -146,11 +152,16 @@ export function ReminderBell({ card, uid }: { card: ReminderCard; uid: number | 
           <h3 className="font-semibold">{title}</h3>
           <p className="mt-0.5 mb-1.5 text-[12px] text-muted">{t.hint}</p>
           {problem && <p className="pb-1.5 text-[12px] text-muted">{problem}</p>}
-          <ul className="flex flex-col">
-            {keys.map(key => (
-              <Item key={key} id={key} settings={shown} editable={editable} onChange={edit} />
-            ))}
-          </ul>
+          {CARD_REMINDERS[card].map(({ when, keys }: ReminderGroup) => (
+            <Fragment key={when ?? card}>
+              {when && <h4 className="pt-2.5 text-[11px] text-muted">{t.groups[when]}</h4>}
+              <ul className="flex flex-col">
+                {keys.map(key => (
+                  <Item key={key} id={key} settings={shown} editable={editable} onChange={edit} />
+                ))}
+              </ul>
+            </Fragment>
+          ))}
         </Popover.Dialog>
       </Popover.Content>
     </Popover>

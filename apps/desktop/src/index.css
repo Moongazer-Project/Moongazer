@@ -229,6 +229,17 @@
     --rarity-1-to: rgb(134 133 134 / 0.5);
   }
 
+  /* The longest days of the play time's heat map; the shorter ones are the accent, paler. */
+  :root,
+  .light,
+  [data-theme="light"] {
+    --heat-top: var(--accent-active);
+  }
+  .dark,
+  [data-theme="dark"] {
+    --heat-top: color-mix(in oklab, var(--accent-hover) 62%, #fff);
+  }
+
   /*
    * What a character's stats make of its number (ShareBar). Stats of one family share a hue.
    */

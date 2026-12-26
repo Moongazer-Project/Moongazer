@@ -14,6 +14,7 @@ import { Tip } from "@/components/Tip"
 import { gameDay, serverZone, type Zone } from "@/domain/gameTime"
 import { isPending, isWaiting, onTodo, type TaskRow } from "@/domain/tasks"
 import { text } from "@/i18n"
+import { cn } from "@/lib/cn"
 import { useTodoPrefs } from "@/stores/todoPrefsStore"
 import { CustomTaskDialog, type Editing } from "./CustomTaskDialog"
 import { NoticeDialog } from "./NoticeDialog"
@@ -41,6 +42,7 @@ type Props = {
   now: number
   /** The to-do's reminder bell. */
   bell: ReactNode
+  className?: string
 }
 
 /** None held: one map, so that clearing it twice changes nothing. */
@@ -54,7 +56,7 @@ const NONE: ReadonlyMap<string, Place> = new Map()
  * takes the height of the one beside it, at least that of eight rows, and the
  * list scrolls inside.
  */
-export function TodoCard({ board, uid, now, bell }: Props) {
+export function TodoCard({ board, uid, now, bell, className }: Props) {
   const [prefs, setPrefs] = useTodoPrefs()
   const [tab, setTab] = useState<Tab>("all")
   // Rows ticked here keep their places till another tab's panel is in or the switch changes, so
@@ -91,7 +93,7 @@ export function TodoCard({ board, uid, now, bell }: Props) {
     change(row)
   }
   return (
-    <div className="relative min-h-[452px] min-w-0 flex-[1_1_420px]">
+    <div className={cn("relative min-h-[452px] min-w-0", className)}>
       <Panel aria-label={t.todo} className="absolute inset-0 gap-0 px-4 pt-3 pb-2">
         <CardHeader title={t.todo} icon={ListChecks}>
           <CheckboxField

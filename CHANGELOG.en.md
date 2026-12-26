@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Party tab of the Optimizer (beta) recommends parties you can form from your characters, with stand-ins for those you lack; use one to gear it.
 - The pinned items on the Inventory page can be reordered by dragging, or with the arrow keys.
 - The One character tab of the Optimizer (beta) charts how much of the damage each stat makes up, and which stats a change of artifacts gains or loses it by.
+- Play time on the home page has a heat map of how long you played each day.
 - The Potential tab of the Optimizer (beta) can enhance the artifacts you tick in the game, stopping each one when its chance falls below the threshold.
 - Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
 
@@ -27,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Artifacts tab of a character's details shows which stats the damage comes from, each artifact's effective rolls and what swapping it would gain, and counts rolls with bars.
 - The to-do card also lists commissions, the Welkin Moon, expeditions, the Parametric Transformer, Realm Currency and the three challenges, the soonest to end first and a clock on those not due yet, and scrolls inside.
 - The resin plan is now "Resin today": it shares the Original and Condensed Resin usable today among what your plan is short of, in order, with how many runs each takes and where the resin runs out; how to use weekly bosses, Condensed Resin and leftover resin is set on the card.
+- Resin today and the to-do moved from the overview to the home page, with what the overview's Daily card showed and with their reminders.
+- The home page shows the wishes running and what starts soon; the event timeline is a page of its own, opened from the Wishes card.
+- Commissions and the three challenges no longer remind you once ticked on the to-do.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

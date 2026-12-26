@@ -42,7 +42,6 @@ import {
   timeLeft,
   timeToOpen,
 } from "./challenges"
-import { ReminderBell } from "./ReminderBell"
 
 const t = text.challenges
 
@@ -52,7 +51,7 @@ const PIPS: Record<ActState, string> = {
   ahead: "border-(--field-border)",
 }
 
-type CardProps = { account: Account; takenAt: number; uid: number | null }
+type CardProps = { account: Account; takenAt: number }
 
 /** One fact of a record, as the game writes it: "best record  Lunar Mode act 10". */
 type Fact = { label?: string; value: string; star?: boolean; tip?: string }
@@ -82,7 +81,7 @@ type Challenge = {
  * The snapshot's Spiral Abyss and Imaginarium Theater periods and the Stygian
  * Onslaught season running now, with the time left until they end.
  */
-export function ChallengeCard({ account, takenAt, uid }: CardProps) {
+export function ChallengeCard({ account, takenAt }: CardProps) {
   const now = useNow()
   const zone = serverZone(account.player?.uid)
   const rows = [
@@ -91,12 +90,11 @@ export function ChallengeCard({ account, takenAt, uid }: CardProps) {
     stygian(account, takenAt, now, zone),
   ]
   return (
-    <Panel aria-label={t.title} className="min-w-0 flex-[1_1_380px] gap-0 px-4 pt-3 pb-2">
+    <Panel aria-label={t.title} className="min-w-0 gap-0 px-4 pt-3 pb-2">
       <CardHeader title={t.title}>
         <span className="tabular text-[12px] text-muted">
           {text.daily.asOf(`${formatMonthDay(takenAt)} ${formatTime(takenAt)}`)}
         </span>
-        <ReminderBell card="challenges" uid={uid} />
       </CardHeader>
       {rows.map(challenge => (
         <Row key={challenge.name} {...challenge} zone={zone} />

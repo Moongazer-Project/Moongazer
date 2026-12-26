@@ -3,27 +3,20 @@
 
 import { Circle, CircleCheck } from "lucide-react"
 import { type PointerEvent, useLayoutEffect, useRef, useState } from "react"
-import { CardHeader } from "@/components/CardHeader"
-import { EmptyLine } from "@/components/EmptyState"
-import { GameIcon } from "@/components/GameIcon"
-import { Panel } from "@/components/Panel"
-import { iconTone } from "@/components/RarityChip"
 import { Tag } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
-import { serverDate, serverDay, serverZone, type Zone } from "@/domain/gameTime"
-import { lookup } from "@/domain/names"
+import { serverDate, serverDay, type Zone } from "@/domain/gameTime"
 import {
   arGate,
   followedBy,
   type ShownNotice,
-  shownNotices,
   startFits,
   timelineDays,
   timelineRows,
 } from "@/domain/notices"
 import type { TaskRow } from "@/domain/tasks"
-import { itemOf, poolOf } from "@/domain/wishes"
+import { poolOf } from "@/domain/wishes"
 import { NoticeDialog } from "@/features/tasks/NoticeDialog"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { type TaskBoard, useTaskBoard } from "@/features/tasks/useTaskBoard"
@@ -32,7 +25,7 @@ import type { Snapshot } from "@/lib/backend"
 import { noticeImage } from "@/lib/backend/notices"
 import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
-import { useNoticeStore, useNotices } from "@/stores/noticeStore"
+import { UpIcons } from "./UpIcons"
 
 const t = text.home.notices
 const DAY = 86_400_000
@@ -40,56 +33,6 @@ const DAY_WIDTH = 40
 const AXIS_HEIGHT = 56
 const BAR_HEIGHT = 30
 const ROW_GAP = 10
-/** A chronicled wish's five-stars past this many are left out of its bar. */
-const MAX_FIVES = 6
-
-type CardProps = {
-  uid: number | null
-  now: number
-  /** The account's newest snapshot, whose to-do has the events; none until its export is read. */
-  account: Account | undefined
-  snapshot: Snapshot | undefined
-}
-
-/**
- * The wishes and events the game's announcement board lists, on a timeline of
- * days with a line at now; a bar opens its notice. Events on the account's
- * to-do say whether they are done. Read when the home page shows, and again
- * every few hours.
- */
-export function NoticesCard({ uid, now, account, snapshot }: CardProps) {
-  const notices = useNotices(uid)
-  const fetchedAt = useNoticeStore(s => s.fetchedAt)
-  const failed = useNoticeStore(s => s.failed)
-  const shown = shownNotices(notices, now)
-  const zone = serverZone(uid)
-  return (
-    <Panel aria-label={t.title} className="min-w-0 gap-2">
-      <CardHeader title={t.title}>
-        {fetchedAt !== null && (
-          <Tip content={t.source} className="tabular text-[12px] text-muted">
-            {failed ? t.stale(formatDateTime(fetchedAt)) : t.readAt(formatDateTime(fetchedAt))}
-          </Tip>
-        )}
-      </CardHeader>
-      {shown.length === 0 ? (
-        <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
-      ) : account && snapshot ? (
-        <BoardTimeline
-          uid={uid}
-          notices={shown}
-          now={now}
-          zone={zone}
-          account={account}
-          snapshot={snapshot}
-        />
-      ) : (
-        <Timeline notices={shown} now={now} zone={zone} board={null} />
-      )}
-    </Panel>
-  )
-}
-
 const x = (ms: number, from: number) => ((ms - from) / DAY) * DAY_WIDTH
 
 type BoardProps = {
@@ -102,7 +45,8 @@ type BoardProps = {
   snapshot: Snapshot
 }
 
-function BoardTimeline({ uid, account, snapshot, ...rest }: BoardProps) {
+/** The timeline with the account's to-do, which says of its events whether they are done. */
+export function BoardTimeline({ uid, account, snapshot, ...rest }: BoardProps) {
   const board = useTaskBoard(account, { uid, takenAt: snapshot.takenAt }, rest.now)
   return <Timeline {...rest} board={board} />
 }
@@ -113,7 +57,8 @@ type TimelineProps = { notices: ShownNotice[]; now: number; zone: Zone; board: T
 const rowsOf = (board: TaskBoard | null, id: number | null) =>
   board?.rows.filter(r => r.kind === "event" && r.notice?.id === id) ?? []
 
-function Timeline({ notices, now, zone, board }: TimelineProps) {
+/** The notices as bars on days in a row, with a line at now; a bar opens its notice. */
+export function Timeline({ notices, now, zone, board }: TimelineProps) {
   const [opened, setOpened] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { from, days } = timelineDays(notices, now, zone)
@@ -389,26 +334,5 @@ function Strip({ image, wish }: { image: string; wish: boolean }) {
           : "bg-[length:auto_420%] bg-[position:85%_8%]",
       )}
     />
-  )
-}
-
-function UpIcons({ fives }: { fives: readonly number[] }) {
-  return (
-    <span className="flex flex-none items-center gap-1">
-      {fives.slice(0, MAX_FIVES).map(id => {
-        const item = itemOf(id)
-        const { name, icon } = item
-          ? lookup(item.kind, item.key)
-          : { name: String(id), icon: undefined }
-        return (
-          <GameIcon
-            key={id}
-            icon={icon}
-            label={name}
-            className={cn(iconTone(5), "size-[22px] rounded-[6px] text-[10px]")}
-          />
-        )
-      })}
-    </span>
   )
 }

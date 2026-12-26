@@ -144,6 +144,9 @@ export const en: Text = {
     importFile: "Import Leyline file",
     latest: "Latest snapshot",
     openOverview: "View overview",
+    noToday: "Resin today and the to-do cannot be shown",
+    summariesOnly:
+      "Only summaries of the saved snapshots are kept (time, counts, Mora and Primogems). They show again after the next auto sync or import.",
     date: (month: number, day: number, weekday: number) =>
       `Today · ${WEEKDAYS[weekday] ?? ""}, ${MONTHS[month - 1] ?? ""} ${day}`,
     dailyReset: "Daily reset in",
@@ -151,10 +154,16 @@ export const en: Text = {
     versionUpdate: "Next version in",
     versionTip: (when: string) =>
       `Maintenance expected to start ${when} (assuming a new version every 42 days)`,
-    tasksLeft: (n: number) => `To-do: ${n} left`,
-    tasksDone: "To-do: all done",
+    timeline: "Event timeline",
+    wishes: {
+      title: "Wishes",
+      left: (time: string) => `${time} left`,
+      starts: (date: string) => `Starts ${date}`,
+      startsIn: (time: string) => `In ${time}`,
+      more: (count: number) => `+${count}`,
+      none: "No wishes running",
+    },
     notices: {
-      title: "Current events",
       source: "From the in-game notices, read every 3 hours",
       readAt: (when: string) => `Read ${when}`,
       stale: (when: string) => `Could not read; showing ${when}`,
@@ -183,6 +192,16 @@ export const en: Text = {
       none: "With auto sync on, play time is recorded for each login.",
       spans: { today: "Today", week: "This week", month: "This month", total: "Total" },
       logins: (n: number, since: string) => `${n} ${plural(n, "login", "logins")} since ${since}`,
+      heat: {
+        weekdays: ["Mon", "Wed", "Fri", "Sun"],
+        day: (month: number, day: number, weekday: number) =>
+          `${WEEKDAYS[weekday] ?? ""}, ${MONTHS[month - 1] ?? ""} ${day}`,
+        played: (duration: string, logins: number) =>
+          `${duration} · ${logins} ${plural(logins, "login", "logins")}`,
+        none: "No record",
+        less: "Less",
+        more: "More",
+      },
     },
   },
   overview: {
@@ -208,10 +227,9 @@ export const en: Text = {
       syncOn
         ? `Auto sync is on. The first snapshot is saved once you enter Teyvat. You can also ${importHint}.`
         : `Click "Start sync" on Home to read account data and save a snapshot whenever you log in to the game. You can also ${importHint}.`,
+    showLatest: "View latest snapshot",
     loadFailed: "Failed to read snapshots",
     recent: "Recent snapshots",
-    latestOnly: "To-do and Resin today are shown only for the latest snapshot.",
-    showLatest: "View latest snapshot",
     showAll: "Show all",
     showLess: "Show less",
     unchanged: "Totals unchanged",
@@ -345,45 +363,24 @@ export const en: Text = {
       "This export has no 4★ or 3★ artifacts, possibly because the export tool filtered them by rarity. Check the export tool's settings.",
   },
   daily: {
-    title: "Daily",
     asOf: (when: string) => `As of snapshot ${when}`,
-    // Short forms: the card's label column is narrow.
-    resin: "Resin",
-    resinFullIn: (duration: string) => `Full in about ${duration}`,
-    resinFull: "Full",
-    commissions: "Commissions",
     commissionsLeft: (n: number) => `${n} left`,
     commissionsClaimable: "Reward claimable",
     commissionsClaimed: "Reward claimed",
     commissionsNotRead: "Return to the title screen and enter again to read it.",
-    realm: "Realm Currency",
-    realmRoom: (n: string) => `${n} until full`,
     realmFull: "Full",
     realmFullIn: (duration: string) => `Full in about ${duration}`,
     realmFullWithinHour: "Full within 1h",
     realmRateTip: (comfort: string, perHour: number) =>
       `Estimated from Adeptal Energy ${comfort}: ${perHour} per hour`,
-    bosses: "Weekly bosses",
-    bossesUsed: (n: number) => `${n} used this week`,
-    bossesLeft: (left: number, limit: number) => `${left} / ${limit} left`,
     expeditions: "Expeditions",
-    expeditionDone: "Done",
-    expeditionsDone: (done: number, total: number) => `${done} / ${total} done`,
     noExpeditions: "No expeditions",
-    transformer: "Transformer",
     transformerReady: "Ready",
     transformerCooling: "Cooling down",
-    transformerReadyAt: (when: string) => `Ready ${when}`,
-    transformerReadySince: "Cooldown over",
-    welkin: "Welkin Moon",
-    welkinDays: (n: number) => `${n}d`,
     welkinUntil: (date: string) => `Ends ${date} (estimated from days left)`,
-    welkinNone: "Inactive",
-    welkinClaimed: "Claimed today",
     welkinUnclaimed: "Not claimed today",
     welkinGuess: (reset: string) =>
       `Estimated from the snapshot time: granted at the first login after the daily reset at ${reset}`,
-    reset: "A reset has occurred since this snapshot",
     duration: {
       minutes: (n: number) => `${n}m`,
       hours: (n: number) => `${n}h`,
