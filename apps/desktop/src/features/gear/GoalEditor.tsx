@@ -42,10 +42,14 @@ type Props = {
   onChange: (build: GearBuild) => void
 }
 
-/** What a build's pieces are compared by: the entry, and the range each stat on the panel has to be in. */
+/**
+ * What a build's pieces are compared by: the entry, the CRIT Rate others give in battle, and the range
+ * each stat on the panel has to be in.
+ */
 export function GoalEditor(props: Props) {
   const { build, goal, entries, characterKey, limits, hasFloor, floorFrom, onChange } = props
-  const { entry, autoCap, frozenCap } = goal
+  const { entry, autoCap, frozenCap, hasCryoResonance } = goal
+  const { extraCrit } = build
   // Those the player added or emptied stay to be filled in.
   const [added, setAdded] = useState<readonly LimitStat[]>([])
   const isAsked = (stat: LimitStat) =>
@@ -84,6 +88,28 @@ export function GoalEditor(props: Props) {
           className="max-w-full"
         />
       </EditRow>
+      {(autoCap !== undefined || extraCrit !== undefined) && (
+        <EditRow label={t.extraCrit}>
+          <AmountField
+            label={t.extraCrit}
+            stat="critRate_"
+            value={extraCrit}
+            placeholder={t.noExtraCrit}
+            onCommit={value => onChange({ ...build, extraCrit: value })}
+          />
+          {extraCrit !== undefined && (
+            <RemoveButton
+              label={t.removeExtraCrit}
+              onPress={() => onChange({ ...build, extraCrit: undefined })}
+            />
+          )}
+          <p className="basis-full text-[12px] text-muted">
+            {autoCap === undefined
+              ? t.extraCritIdle
+              : t.extraCritLine(hasCryoResonance, entry === BY_WEIGHTS)}
+          </p>
+        </EditRow>
+      )}
       <EditRow label={t.limits}>
         <ul className="flex w-full flex-col gap-1.5 empty:hidden">
           {named
@@ -138,16 +164,7 @@ export function GoalEditor(props: Props) {
                     </Tip>
                   )}
                   {isAsked(stat) && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      isIconOnly
-                      aria-label={t.removeLimit(name)}
-                      onPress={() => remove(stat)}
-                      className="size-7 min-w-0 text-muted"
-                    >
-                      <X aria-hidden className="size-3.5" />
-                    </Button>
+                    <RemoveButton label={t.removeLimit(name)} onPress={() => remove(stat)} />
                   )}
                 </li>
               )
@@ -177,6 +194,21 @@ export function GoalEditor(props: Props) {
         )}
       </EditRow>
     </>
+  )
+}
+
+function RemoveButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      isIconOnly
+      aria-label={label}
+      onPress={onPress}
+      className="size-7 min-w-0 text-muted"
+    >
+      <X aria-hidden className="size-3.5" />
+    </Button>
   )
 }
 

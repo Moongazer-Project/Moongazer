@@ -92,6 +92,8 @@ export type Reading = {
   critRate?: number
   /** The CRIT Rate on the panel that battle fills up to 100. */
   autoCap?: number
+  /** How much of the CRIT Rate in battle is the build's from others. */
+  extraCrit?: number
   /** What the number is: an entry's kind, or that it is points. */
   kind: EntryKind | typeof BY_WEIGHTS
   /** What the entry is called with these pieces; none for points. */
@@ -172,6 +174,7 @@ export function judgeOf(bearer: Bearer, goal: GearGoal): Judge | undefined {
     element && key === `${element}_dmg_` ? AT.elemental : AT[key as PanelStat]
   const wanted = entryFor(battleOf(character, weapon, []), goal)
   const plain = wanted === BY_WEIGHTS
+  const { extraCrit } = goal
   const own = weights ?? goal.weights
   const points = (own ? pieceScorer(character, weapon, worn, own) : scorer) ?? scorer
 
@@ -261,7 +264,7 @@ export function judgeOf(bearer: Bearer, goal: GearGoal): Judge | undefined {
   const battleWith = (sets: Sets) => {
     const id = sets.map(([key, count]) => `${key}${count >= 4 ? 4 : 2}`).join()
     if (battles.has(id)) return battles.get(id)
-    const battle = battleOf(character, weapon, sets)
+    const battle = battleOf(character, weapon, sets, extraCrit)
     const entry = battle && (entryNamed(battle.entries, wanted) ?? battle.usual)
     const found = battle && { battle, entry }
     battles.set(id, found)
@@ -320,7 +323,8 @@ export function judgeOf(bearer: Bearer, goal: GearGoal): Judge | undefined {
   /** What battle adds to CRIT Rate for a goal without an entry; the same for any panel, nearly. */
   const extraRate = (sum: Sum, sets: Sets) => {
     const panel = panelOf(sum)
-    return (battleWith(sets)?.battle.critRate(panel) ?? panel.critRate) - panel.critRate
+    const battle = battleWith(sets)?.battle
+    return battle ? battle.critRate(panel) - panel.critRate : (extraCrit ?? 0)
   }
   const extras = new Map<Sets, number>()
   const pointsBy = (pieces: readonly Artifact[], sum: Sum, sets: Sets) => {
@@ -356,6 +360,7 @@ export function judgeOf(bearer: Bearer, goal: GearGoal): Judge | undefined {
         LIMIT_STATS.map(stat => [stat, amount(sum, stat)]),
       ) as Reading["stats"],
       entry: wanted,
+      ...(extraCrit !== undefined && { extraCrit }),
     }
     if (plain) {
       const extra = extraRate(sum, sets)

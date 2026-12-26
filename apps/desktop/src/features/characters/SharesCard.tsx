@@ -9,7 +9,7 @@ import type { SoloGear } from "@/domain/gearSolo"
 import { statShort } from "@/domain/names"
 import { entryName } from "@/features/gear/names"
 import { whole } from "@/features/gear/Readings"
-import { sizeOf } from "@/features/gear/SoloShares"
+import { aloneText, sizeOf } from "@/features/gear/SoloShares"
 import { text } from "@/i18n"
 import { navigate } from "@/lib/route"
 import { useGearViewStore } from "@/stores/gearViewStore"
@@ -111,7 +111,7 @@ function Shares({ characterKey, solo, isCustom, isExpected }: Props & { solo: So
           <p>{text.gear.stats.overflowIn(`${critRate.toFixed(0)}%`)}</p>
         )}
         {isExpected && <p>{text.gear.team.expected}</p>}
-        {!isByWeights && <p>{words.alone}</p>}
+        {!isByWeights && <p>{aloneText(now)}</p>}
       </div>
     </div>
   )

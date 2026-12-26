@@ -710,6 +710,7 @@ export const en: Text = {
       weights: "Effective rolls breakdown",
     },
     alone: "One character, without team buffs",
+    aloneWith: (crit: number) => `One character, with only ${crit}% CRIT Rate from the team`,
     byWeights: "By stat weights",
     base: "Base",
     otherElement: "Elemental",
@@ -783,8 +784,8 @@ export const en: Text = {
           "The stats actually used, with the effects of talents, the weapon and sets triggered",
       },
       idle: "No effect on this number",
-      foughtBy: (entry: string) =>
-        `For "${entry}", with the effects of talents, the weapon and sets`,
+      foughtBy: (entry: string, crit?: number) =>
+        `For "${entry}", with the effects of talents, the weapon and sets${crit === undefined ? "" : `, and ${crit}% extra CRIT Rate`}`,
       floor: (amount: string) => `At least ${amount} Energy Recharge is recommended`,
       overflow: "CRIT Rate past 100% has no effect",
       overflowIn: (rates: string) =>
@@ -1052,6 +1053,12 @@ export const en: Text = {
       otherElements: "Other elements…",
       owned: (n: string) => `${n} owned`,
       entry: "Optimize for",
+      extraCrit: "Extra CRIT Rate",
+      noExtraCrit: "None",
+      removeExtraCrit: "Remove the extra CRIT Rate",
+      extraCritLine: (isResonanceIn: boolean, byWeights: boolean) =>
+        `${isResonanceIn ? "CRIT Rate from teammates in combat. The 15% of Cryo Resonance is already counted." : "CRIT Rate from Elemental Resonance or teammates in combat, such as 15% from Cryo Resonance; not counted unless entered."} ${byWeights ? "With stat weights it only lowers the CRIT Rate maximum: what is past 100% in combat does not count." : "It counts towards DMG and the CRIT Rate maximum, not the stats page."}`,
+      extraCritIdle: "What this build optimizes for cannot crit, so this changes nothing.",
       limits: "Stats page ranges",
       addLimit: "Add a stat",
       removeLimit: (stat: string) => `Remove the ${stat} range`,

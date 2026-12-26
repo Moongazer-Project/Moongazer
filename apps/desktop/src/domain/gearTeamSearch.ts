@@ -7,7 +7,7 @@
  * loads miao-plugin's entries, so only the gear worker imports it.
  */
 
-import { battleOf } from "./damage"
+import { battleOf, entryNamed } from "./damage"
 import {
   BY_WEIGHTS,
   buildNeed,
@@ -167,6 +167,8 @@ export type BuildGoal = {
    * nothing.
    */
   frozenCap?: number
+  /** Whether what it goes by counts Cryo Resonance already. */
+  hasCryoResonance: boolean
 }
 
 /** What four pieces of Blizzard Strayer add to CRIT Rate against frozen enemies. */
@@ -206,6 +208,8 @@ export function buildGoals(
   const { character, weapon, wielder } = each
   const pool = account.artifacts.filter(({ location }) => location === "" || location === wielder)
   const wanted = { ...bearerOf(account, each, expected), pool }
+  const battle = battleOf(character, weapon, [])
+  const entries = battle?.entries ?? []
   const builds = buildsOf(gear, characterKey).flatMap(build => {
     const goal = goalOf(character, build)
     const need = buildNeed(build)
@@ -215,8 +219,8 @@ export function buildGoals(
     const { entry, autoCap } = reading
     const read = found?.nearest ?? found?.picks
     const frozenCap = freezes(need, read) ? frozenCapOf(wanted, goal) : undefined
-    return [[build.id, { entry, autoCap, frozenCap }] as const]
+    const hasCryoResonance = battle?.hasCryoResonance(entryNamed(entries, entry)) ?? false
+    return [[build.id, { entry, autoCap, frozenCap, hasCryoResonance }] as const]
   })
-  const entries = battleOf(character, weapon, [])?.entries ?? []
   return { entries: entries.map(({ title }) => title), builds: Object.fromEntries(builds) }
 }

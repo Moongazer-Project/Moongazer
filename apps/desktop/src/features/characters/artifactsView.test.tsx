@@ -166,6 +166,11 @@ describe("SharesCard", () => {
     expect(html).toContain(text.shares.alone)
   })
 
+  it("tells the CRIT Rate the build has from others, where the number can crit", () => {
+    expect(card(solo({ critRate: 80, extraCrit: 15 }))).toContain(text.shares.aloneWith(15))
+    expect(card(solo({ extraCrit: 15 }))).toContain(text.shares.alone)
+  })
+
   it("tells the Energy Recharge where the build asks for some, short or not", () => {
     expect(card(solo())).not.toContain(t.tiles.met)
     expect(card(solo({}, { erFloor: 110 }))).toContain(t.tiles.met)

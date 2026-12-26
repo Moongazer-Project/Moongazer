@@ -42,6 +42,11 @@ export type GearBuild = {
   /** The range each stat on the panel has to be in; what it leaves out follows the default. */
   limits?: Limits
   /**
+   * The CRIT Rate, in percent, that the character has in battle from what is not its own: Cryo
+   * Resonance, others in the party. None of it is on the panel, so the ranges do not count it.
+   */
+  extraCrit?: number
+  /**
    * Never saved: the least Energy Recharge the party it is geared for asks of its character, in
    * place of the default build's; 0 for none. Every build of the character has it there.
    */
@@ -250,6 +255,8 @@ export type GearGoal = {
   fallback?: string
   /** The ranges the player set: pieces that leave one of them are not picked. */
   limits?: Limits
+  /** The build's CRIT Rate in battle from others. */
+  extraCrit?: number
   /** The party's or the default build's least Energy Recharge: come as close to as the pieces allow. */
   erFloor?: number
   /** The constellation that floor is for; none for one that is the same at any. */
@@ -286,6 +293,7 @@ export function goalOf(
     entry: build.entry ?? preset?.entry,
     fallback: preset?.entry,
     limits: build.limits,
+    extraCrit: build.extraCrit,
     erFloor,
     floorFrom: erFloor === undefined || ofParty ? undefined : reached?.constellation,
     weights: preset?.weights,
@@ -472,15 +480,20 @@ function parseFrom(saved: unknown, members: readonly string[]): Pick<Party, "fro
   return Object.keys(slots).length > 0 ? { from: { team: saved.team, slots } } : {}
 }
 
+/** Whether a stat can be set to this. */
+const isAmount = (stat: LimitStat, value: unknown): value is number =>
+  typeof value === "number" && value > 0 && value <= limitTop(stat)
+
 function parseLimits(saved: Record<string, unknown>): Limits {
   const limits: Limits = {}
   for (const stat of LIMIT_STATS) {
     const limit = saved[stat]
     if (!isRecord(limit)) continue
-    const fits = (value: unknown): value is number =>
-      typeof value === "number" && value > 0 && value <= limitTop(stat)
     const { min, max } = limit
-    const own = { ...((min === null || fits(min)) && { min }), ...(fits(max) && { max }) }
+    const own = {
+      ...((min === null || isAmount(stat, min)) && { min }),
+      ...(isAmount(stat, max) && { max }),
+    }
     if (isRange(own)) limits[stat] = own
   }
   return limits
@@ -517,6 +530,7 @@ export function parseGear(saved: unknown): GearData {
           },
           ...(typeof item.entry === "string" && item.entry !== "" && { entry: item.entry }),
           ...(isRecord(item.limits) && { limits: parseLimits(item.limits) }),
+          ...(isAmount("critRate_", item.extraCrit) && { extraCrit: item.extraCrit }),
         },
       ]
     })

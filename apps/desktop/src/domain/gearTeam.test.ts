@@ -104,6 +104,25 @@ describe("buildGoals", () => {
     expect(goals("Ganyu", "BlizzardStrayer", [], plain?.title)?.frozenCap).toBeUndefined()
   })
 
+  it("lowers both by the CRIT Rate a build has from others, and tells what is counted already", () => {
+    const goals = (key: string, extraCrit?: number) => {
+      const mains = { sands: [], goblet: [], circlet: [] }
+      const build = { id: "f", name: "", sets: ["BlizzardStrayer"], mains, extraCrit }
+      const data = gear({ builds: { [key]: [build] } })
+      const artifacts = five("BlizzardStrayer", CRIT)
+      const source = { characters: [hero(key)], weapons: [], artifacts }
+      return buildGoals(source, data, key, OWN).builds.f
+    }
+    const usual = goals("Kaeya")
+    expect(goals("Kaeya", 15)).toEqual({
+      ...usual,
+      autoCap: (usual?.autoCap ?? 0) - 15,
+      frozenCap: (usual?.frozenCap ?? 0) - 15,
+    })
+    expect(usual?.hasCryoResonance).toBe(false)
+    expect(goals("KamisatoAyaka")?.hasCryoResonance).toBe(true)
+  })
+
   it("leaves that room where a build with sets to pick from comes to the set", () => {
     const goals = (artifacts: Artifact[], limits?: Limits) => {
       const sets = ["GladiatorsFinale", "BlizzardStrayer"]

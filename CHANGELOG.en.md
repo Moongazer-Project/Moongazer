@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When adding several characters or weapons to the planner, all those the filters leave can be selected at once, and cleared again.
 - Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
 - The account list can copy an account's UID, and the furnishing set list a set's name.
+- A build in the Optimizer (beta) can have extra CRIT Rate, so that what Cryo Resonance or teammates give counts towards the damage and the CRIT Rate maximum.
 
 ### Changed
 

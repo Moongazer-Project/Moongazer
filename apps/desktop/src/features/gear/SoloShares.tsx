@@ -64,7 +64,7 @@ export function SoloShares({ solo, swaps }: Props) {
       <header className="flex min-h-[22px] flex-wrap items-center gap-x-3">
         <strong className="font-semibold">{title}</strong>
         <span className="text-[12px] text-muted">
-          {kind === BY_WEIGHTS ? t.byWeights : t.alone}
+          {kind === BY_WEIGHTS ? t.byWeights : aloneText(now)}
         </span>
       </header>
       <div className="grid grid-cols-[minmax(30px,auto)_minmax(0,1fr)_minmax(68px,auto)] items-center gap-x-2 gap-y-1.5">
@@ -94,6 +94,10 @@ export function SoloShares({ solo, swaps }: Props) {
     </section>
   )
 }
+
+/** That others in the party are left out, but for the CRIT Rate the build has from them. */
+export const aloneText = ({ critRate, extraCrit }: Reading) =>
+  critRate === undefined || extraCrit === undefined ? t.alone : t.aloneWith(extraCrit)
 
 /** An amount as text: points as rolls, and a decimal where even the most there is is small. */
 export function sizeOf(kind: Reading["kind"], value: number, most: number) {

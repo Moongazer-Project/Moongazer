@@ -323,6 +323,19 @@ describe("parseGear", () => {
     })
   })
 
+  it("keeps the CRIT Rate a build has from others, and drops what cannot be", () => {
+    const read = (extraCrit: unknown) => {
+      const build = { id: "a", name: "", sets: [], mains: {}, extraCrit }
+      return parseGear({ builds: { HuTao: [build] } }).builds.HuTao?.[0]
+    }
+    expect(read(15)?.extraCrit).toBe(15)
+    expect(goalOf({ key: "HuTao", constellation: 0 }, read(15)).extraCrit).toBe(15)
+    for (const bad of [undefined, null, 0, -5, 101, "15"]) {
+      expect(read(bad)).not.toHaveProperty("extraCrit")
+    }
+    expect(presetBuilds("HuTao").every(build => build.extraCrit === undefined)).toBe(true)
+  })
+
   it("reads what was saved", () => {
     const saved = {
       version: 1,
