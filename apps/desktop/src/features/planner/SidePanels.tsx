@@ -32,6 +32,7 @@ import { formatMonthDay, formatTime } from "@/lib/format"
 import { useDragOrder } from "@/lib/useDragOrder"
 import { useListGlide } from "@/lib/useListGlide"
 import { usePlannerStore } from "@/stores/plannerStore"
+import { bossNames } from "./bossNames"
 import {
   amountTip,
   cellLabel,
@@ -126,7 +127,7 @@ export function TotalCell({ total }: { total: MaterialTotal }) {
       : total.need - total.have
   const { amount, lines, recipe } = totalTip(total, useBagHolds(total.key))
   const tip = useTip<HTMLLIElement>(
-    materialTip(view.name, amount, lines, total.goals, recipe, view.drops),
+    materialTip(view.name, amount, lines, total.goals, recipe, view.drops, bossNames(total.key)),
   )
   return (
     <li {...tip.props} data-glide className="flex w-[48px] flex-col items-center gap-0.5">

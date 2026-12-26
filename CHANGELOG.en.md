@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The overview's collection shows a tile for each part with its progress, which opens that page; Travelers' Tales is one of them, and the recipe, furnishing blueprint and hangout ending counts are on the collection pages.
 - The Collection page and the overview's collection now use things from the game as icons.
 - The "Progression" group in the sidebar is now called "Tools".
+- In the planner, hovering over a world or weekly boss material names the boss that drops it.
 - In the Optimizer (beta), a stat range added to a build can be removed.
 - The Optimizer (beta) option to count artifacts as at max level now counts weapons at max level too.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
