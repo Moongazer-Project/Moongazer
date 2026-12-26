@@ -325,21 +325,29 @@ export const zh = {
     deleteFailed: "删除失败",
     deleteReading: "正在读取或导入祈愿记录，请等结束后再删除。",
   },
-  tiles: {
-    label: "数量",
+  /** Mora and Primogems as the overview's head and trend chart name and note them. */
+  stock: {
     mora: "摩拉",
     primogems: "原石",
+    borrowed: (when: string) => `沿用 ${when} 的快照`,
+  },
+  roster: {
+    label: "角色、武器和圣遗物",
     characters: "角色",
     weapons: "武器",
     artifacts: "圣遗物",
-    lowArtifacts: "4★ / 3★ 圣遗物",
-    pair: (a: string, b: string) => `${a} / ${b}`,
-    /** After the change: "+12.6万 较上一份". */
-    sincePrevious: "较上一份",
-    borrowed: (when: string) => `沿用 ${when} 的快照`,
-    first: "第一份快照",
-    notIncluded: "导出未包含",
-    notIncludedHint:
+    allCharacters: "全部角色",
+    allWeapons: "全部武器",
+    allArtifacts: "全部圣遗物",
+    maxFriendship: "好感满级",
+    refinementFive: "精炼 5 阶",
+    equipped: "已装备",
+    /** The four bands of a card's bar, the best first. A character can be raised past 90. */
+    levels: ["90+ 级", "80–89", "70–79", "更低"],
+    weaponLevels: ["90 级", "80–89", "70–79", "更低"],
+    enhanced: ["+20", "+16–19", "+1–15", "未强化"],
+    lowerLeftOut: "4★、3★ 导出未包含",
+    lowerLeftOutHint:
       "此导出不含任何 4★、3★ 圣遗物，可能是导出时按星级过滤所致，请检查导出工具的设置。",
   },
   daily: {

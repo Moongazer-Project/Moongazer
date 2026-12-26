@@ -340,21 +340,29 @@ export const en: Text = {
     deleteReading:
       "Wish records are being read or imported. Wait for that to finish, then try again.",
   },
-  tiles: {
-    label: "Totals",
+  /** Mora and Primogems as the overview's head and trend chart name and note them. */
+  stock: {
     mora: "Mora",
     primogems: "Primogems",
+    borrowed: (when: string) => `From the ${when} snapshot`,
+  },
+  roster: {
+    label: "Characters, weapons and artifacts",
     characters: "Characters",
     weapons: "Weapons",
     artifacts: "Artifacts",
-    lowArtifacts: "4★ / 3★ Artifacts",
-    pair: (a: string, b: string) => `${a} / ${b}`,
-    /** After the change: "+126K vs. previous". */
-    sincePrevious: "vs. previous",
-    borrowed: (when: string) => `From the ${when} snapshot`,
-    first: "First snapshot",
-    notIncluded: "Not in export",
-    notIncludedHint:
+    allCharacters: "All characters",
+    allWeapons: "All weapons",
+    allArtifacts: "All artifacts",
+    maxFriendship: "Friendship 10",
+    refinementFive: "Refinement 5",
+    equipped: "Equipped",
+    /** The four bands of a card's bar, the best first. A character can be raised past 90. */
+    levels: ["Lv. 90+", "80–89", "70–79", "Lower"],
+    weaponLevels: ["Lv. 90", "80–89", "70–79", "Lower"],
+    enhanced: ["+20", "+16–19", "+1–15", "+0"],
+    lowerLeftOut: "4★, 3★ not in export",
+    lowerLeftOutHint:
       "This export has no 4★ or 3★ artifacts, possibly because the export tool filtered them by rarity. Check the export tool's settings.",
   },
   daily: {

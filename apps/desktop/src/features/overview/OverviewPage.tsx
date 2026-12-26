@@ -14,7 +14,6 @@ import { AnecdoteCard } from "./AnecdoteCard"
 import { ChallengeCard } from "./ChallengeCard"
 import { CollectionGrid } from "./CollectionGrid"
 import { ConfirmImport } from "./ConfirmImport"
-import { CountTiles } from "./CountTiles"
 import { ExportMenu } from "./ExportMenu"
 import { useEmptyBody } from "./emptyBody"
 import { ImportButton } from "./ImportButton"
@@ -23,6 +22,7 @@ import { MonthTable } from "./MonthTable"
 import { RecentSnapshots, sourceLabel } from "./RecentSnapshots"
 import { RegionGrid } from "./RegionGrid"
 import { ReviewNotices } from "./ReviewNotices"
+import { RosterCards } from "./RosterCards"
 import { SnapshotPicker } from "./SnapshotPicker"
 import { TrendChart } from "./TrendChart"
 
@@ -76,7 +76,7 @@ export function OverviewPage() {
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
           <AccountHead account={account} snapshot={snapshot} older={older ?? []} />
-          <CountTiles snapshot={snapshot} older={older ?? []} />
+          <RosterCards account={account} snapshot={snapshot} />
           {account && <ChallengeCard account={account} takenAt={snapshot.takenAt} />}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} />

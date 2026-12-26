@@ -22,7 +22,7 @@ const RANGES: Range[] = [7, 30, 90, "all"]
 const HOUR_RANGES: Range[] = [7]
 const SERIES: Record<Currency, SeriesStyle> = {
   mora: {
-    label: text.tiles.mora,
+    label: text.stock.mora,
     format: formatAmount,
     axis: formatAmounts,
     fill: "fill-(--c-mora)",
@@ -30,7 +30,7 @@ const SERIES: Record<Currency, SeriesStyle> = {
     bg: "bg-(--c-mora)",
   },
   primogems: {
-    label: text.tiles.primogems,
+    label: text.stock.primogems,
     format: formatNumber,
     axis: (ticks: readonly number[]) => ticks.map(formatNumber),
     fill: "fill-(--c-primo)",
