@@ -161,6 +161,10 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   `--name-card-muted` and accented numbers in `--name-card-accent`; `--name-card-foot` is behind
   the line on the Friendship card's picture. Plain text on a name card keeps 4.5:1 at the
   lightest spot of every card; tags keep their own colors.
+- A card tinted by one color (the overview's challenge cards) sets it as `--hue` and mixes it into
+  its ground: 20% at the top left running out into `--surface-secondary`, with an inner line of the
+  color at 36%. Its icon box, its bar and the lines between its rows take the same color. The
+  colors are the app's own: the accent, gold and purple.
 
 ### Background glows
 

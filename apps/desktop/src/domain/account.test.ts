@@ -248,6 +248,7 @@ describe("parseAccount on a Leyline export", () => {
     expect(period?.season).toBe(120)
     expect(period?.floor).toBe(12)
     expect(period?.chamber).toBe(3)
+    expect(period?.stars).toBe(36)
     expect(period?.picked).toEqual(["FakeOne", "FakeTwo"])
   })
 
@@ -284,6 +285,7 @@ describe("parseAccount on a Leyline export", () => {
     expect(endgame?.stygian?.[0]?.fights.length).toBe(0)
     expect(endgame?.abyss?.map(period => period.season)).toEqual([121])
     expect(endgame?.abyss?.[0]?.floor).toBe(0)
+    expect(endgame?.abyss?.[0]?.stars).toBe(0)
     expect(endgame?.abyss?.[0]?.picked.length).toBe(0)
     expect(leyline({ gi_endgame: { theater: { season: 30 } } }).endgame?.stygian).toBeUndefined()
   })

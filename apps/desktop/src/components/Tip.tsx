@@ -164,7 +164,7 @@ type TipProps = Omit<HTMLAttributes<HTMLElement>, "content"> & {
    * The element the tip is on; a span unless the layout needs another. Give
    * it the `contents` class to wrap a control without a box of its own.
    */
-  as?: "span" | "div" | "li" | "p" | "h2"
+  as?: "span" | "div" | "li" | "p" | "h2" | "h3"
   /** The bubble's width and padding, for content other than plain text. */
   bubbleClassName?: string
   /** For a name that may be cut short: opens only while it is. */

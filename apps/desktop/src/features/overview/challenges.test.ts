@@ -9,6 +9,7 @@ import { text } from "@/i18n"
 import {
   currentAbyssPeriod,
   fightTime,
+  pastAbyss,
   stygianSummary,
   theaterActs,
   timeLeft,
@@ -47,8 +48,8 @@ describe("time left", () => {
 describe("abyss record book", () => {
   const opened = (season: number) => season * DAY
   const periods = [
-    { season: 7, floor: 12, chamber: 3, picked: ["A", "B"] },
-    { season: 8, floor: 11, chamber: 2, picked: ["C"] },
+    { season: 7, floor: 12, chamber: 3, stars: 36, picked: ["A", "B"] },
+    { season: 8, floor: 11, chamber: 2, stars: 30, picked: ["C"] },
   ]
 
   it("picks the period that opened when the running one did", () => {
@@ -58,6 +59,25 @@ describe("abyss record book", () => {
   it("has none when the book holds older periods only", () => {
     expect(currentAbyssPeriod(periods, 9 * DAY, opened)).toBeUndefined()
     expect(currentAbyssPeriod(undefined, 8 * DAY, opened)).toBeUndefined()
+  })
+
+  it("lists the periods other than the running one, the oldest first", () => {
+    expect(pastAbyss(periods, periods[1])).toEqual([periods[0]])
+    expect(pastAbyss([...periods].reverse(), undefined)).toEqual(periods)
+    expect(pastAbyss(undefined, undefined)).toEqual([])
+  })
+
+  it("keeps the newest periods when the book holds more than asked for", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      season: 20 - i,
+      floor: 12,
+      chamber: 3,
+      stars: 36,
+      picked: [],
+    }))
+    const past = pastAbyss(many, many[0])
+    expect(past.map(period => period.season)).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
+    expect(pastAbyss(many, undefined, 2).map(period => period.season)).toEqual([19, 20])
   })
 })
 
@@ -254,13 +274,7 @@ describe("stygian onslaught", () => {
         { time: 12, done: false, team: ["D"] },
       ],
     })
-    expect(summary).toEqual({
-      done: 2,
-      total: 3,
-      fastest: 58,
-      totalTime: 132,
-      team: ["A", "B", "Traveler", "C", "D"],
-    })
+    expect(summary).toEqual({ done: 2, total: 3, totalTime: 132 })
   })
 
   it("counts the season done with every fight won at difficulty 5 or harder in any record", () => {
@@ -283,14 +297,13 @@ describe("stygian onslaught", () => {
     expect(cleared({ ...run(6, [true, true]), season: 1 })).toBe(false)
   })
 
-  it("has no fastest or total time when no fight was won", () => {
+  it("has no total time when no fight was won", () => {
     const summary = stygianSummary({
       season: 1,
       difficulty: 1,
       at: 0,
       fights: [{ time: 30, done: false, team: [] }],
     })
-    expect(summary.fastest).toBeUndefined()
     expect(summary.totalTime).toBeUndefined()
   })
 

@@ -11,7 +11,7 @@ import { useCurrentSnapshot } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { AccountHead } from "./AccountHead"
 import { AnecdoteCard } from "./AnecdoteCard"
-import { ChallengeCard } from "./ChallengeCard"
+import { ChallengePanel } from "./ChallengePanel"
 import { CollectionGrid } from "./CollectionGrid"
 import { ConfirmImport } from "./ConfirmImport"
 import { ExportMenu } from "./ExportMenu"
@@ -77,7 +77,7 @@ export function OverviewPage() {
           )}
           <AccountHead account={account} snapshot={snapshot} older={older ?? []} />
           <RosterCards account={account} snapshot={snapshot} />
-          {account && <ChallengeCard account={account} takenAt={snapshot.takenAt} />}
+          {account && <ChallengePanel account={account} takenAt={snapshot.takenAt} />}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} />
         </>

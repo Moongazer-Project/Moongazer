@@ -82,7 +82,14 @@ export type StygianRecord = {
   at: number
   fights: { time: number; done: boolean; team: string[] }[]
 }
-export type AbyssPeriod = { season: number; floor: number; chamber: number; picked: string[] }
+export type AbyssPeriod = {
+  season: number
+  floor: number
+  chamber: number
+  stars: number
+  /** The characters fielded most, by key. */
+  picked: string[]
+}
 export type Endgame = { theater?: Theater; stygian?: StygianRecord[]; abyss?: AbyssPeriod[] }
 
 export type Collections = {
@@ -291,7 +298,8 @@ function endgame(value: unknown): Endgame | undefined {
       const season = num(entry?.season)
       if (!entry || season === undefined) return []
       const picked = (list(entry.picked) ?? []).flatMap(pick => str(record(pick)?.key) ?? [])
-      return [{ season, floor: count(entry.floor), chamber: count(entry.chamber), picked }]
+      const { floor, chamber, stars } = entry
+      return [{ season, floor: count(floor), chamber: count(chamber), stars: count(stars), picked }]
     }),
   }
 }

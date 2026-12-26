@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The overview uses more of a wide window, and its trend chart, month table and recent snapshots stand side by side where they fit.
 - The overview's account card is now a head on your namecard, with your Primogems, Mora, Intertwined Fates and Acquaint Fates at its right; changes since the previous snapshot are no longer shown.
 - The overview counts characters, weapons and artifacts on three cards, each by rarity, by level or enhancement, and by element, weapon type or slot; the change since the last snapshot is no longer shown for them.
+- The overview's challenges are three cards: the Spiral Abyss with the stars of recent periods, the Imaginarium Theater with each act's Stella and the season's cast, and the Stygian Onslaught with each fight's enemy, team and time.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

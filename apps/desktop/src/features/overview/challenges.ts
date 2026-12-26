@@ -10,6 +10,8 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** No difficulty has more acts. Lunar Mode's two extra bouts add to maxStars but are not acts. */
 const MAX_ACTS = 10
+/** Every star of a Spiral Abyss period: four floors of three chambers, three stars each. */
+export const ABYSS_STARS = 36
 
 export type ActState = "starred" | "passed" | "ahead"
 
@@ -43,6 +45,21 @@ export function currentAbyssPeriod(
 }
 
 /**
+ * The record book's periods other than the running one (`running`, as currentAbyssPeriod finds
+ * it): the newest `count` of them, the oldest first.
+ */
+export function pastAbyss(
+  periods: AbyssPeriod[] | undefined,
+  running: AbyssPeriod | undefined,
+  count = 8,
+) {
+  return (periods ?? [])
+    .filter(period => period !== running)
+    .toSorted((a, b) => a.season - b.season)
+    .slice(-count)
+}
+
+/**
  * Each act of the chosen difficulty: won a star, passed without one, or not
  * reached. The export has no act count, so it is maxStars less Lunar Mode's
  * extra bouts. None when Capture could not tell the starred acts.
@@ -55,7 +72,6 @@ export function theaterActs(record: Theater): ActState[] | undefined {
   )
 }
 
-/** Fights won, the fastest won fight in seconds, and everyone who fought, in order. */
 /** A fight time in seconds: seconds under a minute, else minutes and seconds. */
 export function fightTime(seconds: number) {
   const s = Math.round(seconds)
@@ -64,14 +80,12 @@ export function fightTime(seconds: number) {
     : text.challenges.minutesSeconds(Math.floor(s / 60), s % 60)
 }
 
+/** How many fights were won, of how many, and the won fights' times added up. */
 export function stygianSummary(record: StygianRecord) {
   const won = record.fights.filter(fight => fight.done)
   return {
     done: won.length,
     total: record.fights.length,
-    fastest: won.length > 0 ? Math.min(...won.map(fight => fight.time)) : undefined,
-    /** The fights won, added up. */
     totalTime: won.length > 0 ? won.reduce((sum, fight) => sum + fight.time, 0) : undefined,
-    team: [...new Set(record.fights.flatMap(fight => fight.team))],
   }
 }
