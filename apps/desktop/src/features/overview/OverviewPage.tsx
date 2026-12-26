@@ -29,7 +29,9 @@ import { TrendChart } from "./TrendChart"
 /**
  * The account overview, as in the design: account, totals, the current
  * challenges, the world, then the history.
- * Blocks are direct children of the page's root so they rise in one after another.
+ * Blocks are direct children of the page's root so they rise in one after another. The root is
+ * the container its blocks lay themselves out by: one column, two from 760 of content, three
+ * from 1280 and the widest from 1560.
  */
 export function OverviewPage() {
   const snapshots = useSnapshotStore(s => s.snapshots)
@@ -56,7 +58,8 @@ export function OverviewPage() {
   const account = snapshot?.hasRaw && entry?.status === "ready" ? entry.account : undefined
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
+    // 1720 of content between the page's margins.
+    <div className="@container/overview mx-auto flex max-w-[1768px] flex-col gap-4 p-6">
       <Header snapshot={snapshot} list={list} />
       <ImportResults />
       {snapshots && <ReviewNotices snapshots={snapshots} />}
@@ -121,19 +124,19 @@ function WorldBlocks({ account }: { account: Account }) {
 }
 
 /**
- * Mora and Primogems over time and by month on the left, the snapshot list on
- * the right; all of one account.
+ * Mora and Primogems over time, by month, and the snapshot list; all of one account. One under
+ * another; from two columns the chart takes a row and the other two share the next; at the
+ * widest the three stand side by side.
  */
 function History({ snapshots }: { snapshots: Snapshot[] }) {
   return (
-    <div className="flex flex-wrap items-start gap-4">
-      <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
-        <TrendChart snapshots={snapshots} />
-        <MonthTable snapshots={snapshots} />
-      </div>
-      <div className="min-w-0 flex-[1_1_300px]">
-        <RecentSnapshots snapshots={snapshots} />
-      </div>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 @[760px]/overview:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @[1560px]/overview:grid-cols-3 @[1560px]/overview:items-stretch">
+      <TrendChart
+        snapshots={snapshots}
+        className="@[760px]/overview:col-span-2 @[1560px]/overview:col-span-1"
+      />
+      <MonthTable snapshots={snapshots} />
+      <RecentSnapshots snapshots={snapshots} />
     </div>
   )
 }

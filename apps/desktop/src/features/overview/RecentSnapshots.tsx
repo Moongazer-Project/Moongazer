@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, History as HistoryIcon } from "lucide-react"
 import { useEffect, useId, useMemo, useState } from "react"
 import { CardHeader } from "@/components/CardHeader"
 import { LabeledList } from "@/components/Delta"
@@ -72,7 +72,7 @@ export function RecentSnapshots({ snapshots }: { snapshots: Snapshot[] }) {
   const shown = all ? items : items.slice(0, FIRST_ROWS)
   return (
     <Panel aria-label={t.recent} className="gap-0 px-4 pt-3 pb-1.5">
-      <CardHeader title={t.recent}>
+      <CardHeader title={t.recent} icon={HistoryIcon}>
         {items.length > FIRST_ROWS && (
           <LinkButton
             label={all ? t.showLess : t.showAll}

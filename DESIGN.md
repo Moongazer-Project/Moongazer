@@ -308,8 +308,10 @@ bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for w
   checkboxes; it takes the width the search, sort and view leave, and holds the shown count.
 - Data pages fill the window (characters and their details, weapons, artifacts, the bag, wishes,
   the planner and the collection's tables); the others are centered at 1240 at most, margins
-  included, and the home page with an account at 1768 (1720 of content: one column, two from 760
-  of content, three from 1280; a card moved by `order` sits in a `reading-flow` grid). Long lists
+  included, and the home page with an account and the overview at 1768 (1720 of content: one
+  column, two from 760 of content, three from 1280, and on the overview a widest from 1560; a
+  card moved by `order` sits in a `reading-flow` grid). Their blocks size themselves by the
+  page's content width (a container query on the page's root), not the window's. Long lists
   load in batches as they scroll; paging is only for dialogs. The achievements and anecdotes pages
   have two panes that scroll on their own from 1060 wide.
 - After the header come blocks. A block is one card (`Panel`) with its title
