@@ -267,8 +267,11 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
 A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
 between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14
 and a header of 24. The column of avatars, the splash art and the last cards of the tab all end
-24 above the window's lower edge. The overview opens with four tiles, each a button to where its
-number comes from: 104 high (112 from 1400 px), a 12 px label with its icon, the number in 20 / 600
+24 above the window's lower edge. In a larger window the art and the cards are drawn larger as a
+whole (`detailZoom.ts`, up to 1.7 times, by whichever of the window's width and height has less
+room) instead of having their lines pulled apart; the sizes here are those at 1. The overview
+opens with four tiles, each a button with an arrow to where its number comes from or is set: 104
+high (112 from 1400 px), a 12 px label with its icon, the number in 20 / 600
 (22 from 1400 px) or a word in 16 / 600, a progress bar, and one 12 px line that is cut short and
 told in full by a tip. On the artifacts tab a piece the optimizer would change has a green border
 (`--ok` at 55%) and, across its top edge, a green pill with how much more the change does. A table's

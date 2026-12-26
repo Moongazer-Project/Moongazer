@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { BatteryCharging, Check, Gem, type LucideIcon, Shirt, Sprout } from "lucide-react"
+import {
+  BatteryCharging,
+  Check,
+  ChevronRight,
+  Gem,
+  type LucideIcon,
+  Shirt,
+  Sprout,
+} from "lucide-react"
 import type { ReactNode } from "react"
 import { Bar } from "@/components/Bar"
 import { GradeTag } from "@/components/GradeTag"
@@ -41,11 +49,13 @@ type Props = {
 
 /**
  * What the character's gear comes to in four numbers, each the way to where it comes from: the
- * score, what the optimizer would gain, the Energy Recharge, and the pieces worth levelling.
+ * score, what the optimizer would gain, the Energy Recharge (the least of it is set with the
+ * builds), and the pieces worth levelling.
  */
 export function OverviewTiles({ characterKey, pieces, marks, recharge, suggested }: Props) {
-  const toSolo = () => {
-    useGearViewStore.getState().showSolo(characterKey)
+  /** To a tab of the gear page, with the character picked there. */
+  const toGear = (show: "showSolo" | "showBuilds" | "showSeeds") => {
+    useGearViewStore.getState()[show](characterKey)
     navigate("gear")
   }
   return (
@@ -58,20 +68,22 @@ export function OverviewTiles({ characterKey, pieces, marks, recharge, suggested
       />
       {suggested ? (
         <>
-          <Tile icon={Shirt} label={words.title} onPress={toSolo} {...gearTile(suggested.solo)} />
+          <Tile
+            icon={Shirt}
+            label={words.title}
+            onPress={() => toGear("showSolo")}
+            {...gearTile(suggested.solo)}
+          />
           <Tile
             icon={BatteryCharging}
             label={statShort("enerRech_")}
-            onPress={toSolo}
+            onPress={() => toGear("showBuilds")}
             {...rechargeTile(suggested.solo, recharge)}
           />
           <Tile
             icon={Sprout}
             label={words.views.seeds}
-            onPress={() => {
-              useGearViewStore.getState().showSeeds(characterKey)
-              navigate("gear")
-            }}
+            onPress={() => toGear("showSeeds")}
             {...seedTile(suggested.seeds)}
           />
         </>
@@ -218,6 +230,7 @@ function Tile(props: TileProps) {
       <span className="flex items-center gap-1.5 text-[12px] text-muted">
         <Icon aria-hidden size={14} className="flex-none" />
         {label}
+        <ChevronRight aria-hidden size={14} className="ml-auto flex-none" />
       </span>
       <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
         <span

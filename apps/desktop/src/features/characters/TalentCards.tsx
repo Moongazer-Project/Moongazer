@@ -53,7 +53,7 @@ function Cell({ icon, name, note, placeholder, lit, preview, badge, line }: Cell
   return (
     <HoverPreview
       preview={preview}
-      previewClassName="w-[340px] gap-1.5"
+      previewClassName={CELL_PREVIEW}
       className={cn(
         "relative min-w-0 flex-col items-center gap-[9px] px-0.5 py-1",
         CELL,
@@ -128,15 +128,7 @@ export function ConstellationCard({ character }: { character: Character }) {
               note={raised && t.raises(text.game.talents[raised])}
               placeholder={String(n)}
               lit={on ? active : undefined}
-              preview={
-                item && (
-                  <Description
-                    name={item.name}
-                    note={`${t.constellationLevel(n)} · ${on ? t.constellationActive : t.constellationInactive}`}
-                    text={item.text}
-                  />
-                )
-              }
+              preview={item && <ConstellationPreview character={character} n={n} />}
               badge={
                 raised &&
                 talents && (
@@ -181,6 +173,29 @@ function Description({ name, note, text }: { name: string; note: string; text: s
       {/* The game's text has line breaks. */}
       <span className="whitespace-pre-line">{text}</span>
     </>
+  )
+}
+
+/** The bubbles of the previews below, by how long the game's texts are. */
+export const TALENT_PREVIEW = "w-[440px] gap-1.5"
+export const CELL_PREVIEW = "w-[340px] gap-1.5"
+
+/** One of the three talents: its name, what it is and its level, and what it does. */
+export function TalentPreview({ character, talent }: { character: Character; talent: TalentKey }) {
+  const info = characterTalents(character.key).talents?.[talent]
+  const { total, boosted } = talentLevels(character)[talent]
+  if (!info) return null
+  const note = [text.game.talents[talent], t.talentLevel(total), boosted && t.boosted]
+  return <Description name={info.name} note={note.filter(Boolean).join(" · ")} text={info.text} />
+}
+
+/** The `n`th constellation: its name, whether it is activated, and what it does. */
+export function ConstellationPreview({ character, n }: { character: Character; n: number }) {
+  const item = constellations(character.key)[n - 1]
+  if (!item) return null
+  const state = n <= character.constellation ? t.constellationActive : t.constellationInactive
+  return (
+    <Description name={item.name} note={`${t.constellationLevel(n)} · ${state}`} text={item.text} />
   )
 }
 
@@ -233,16 +248,8 @@ function TalentRow({ character, talent }: { character: Character; talent: Talent
   const label = text.game.talents[talent]
   return (
     <HoverPreview
-      preview={
-        info && (
-          <Description
-            name={info.name}
-            note={boosted ? `${label} · ${t.boosted}` : label}
-            text={info.text}
-          />
-        )
-      }
-      previewClassName="w-[440px] gap-1.5"
+      preview={info && <TalentPreview character={character} talent={talent} />}
+      previewClassName={TALENT_PREVIEW}
       className={cn("min-h-[46px] items-center gap-3", !info && "cursor-default")}
     >
       {info && (

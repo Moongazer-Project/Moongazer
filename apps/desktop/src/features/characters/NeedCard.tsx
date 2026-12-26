@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { ArrowRight, ChevronsUp } from "lucide-react"
-import { useMemo } from "react"
 import { EmptyLine } from "@/components/EmptyState"
 import { GameIcon } from "@/components/GameIcon"
 import { Tag } from "@/components/Tag"
@@ -21,17 +20,21 @@ import {
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { DetailCard } from "./DetailCard"
-import { type NeedRow, needOf } from "./need"
+import type { Need, NeedRow } from "./need"
 import { PlanButton } from "./PlanButton"
 import { GLYPH } from "./TalentCards"
 
 const t = text.characterDetail
 
-type Props = { account: Account; uid: number | undefined; characterKey: string }
+type Props = {
+  account: Account
+  uid: number | undefined
+  characterKey: string
+  need: Need | undefined
+}
 
 /** What the character still takes to level 90 and talents 10, and what of it the bag has. */
-export function NeedCard({ account, uid, characterKey }: Props) {
-  const need = useMemo(() => needOf(account, characterKey), [account, characterKey])
+export function NeedCard({ account, uid, characterKey, need }: Props) {
   if (!need) return null
   return (
     <DetailCard

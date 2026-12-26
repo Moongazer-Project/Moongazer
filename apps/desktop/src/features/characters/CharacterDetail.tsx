@@ -25,6 +25,7 @@ import { cardInfos } from "./cardInfo"
 import { characterChanges } from "./changes"
 import { DetailHeader } from "./DetailHeader"
 import { comparedAccount, detailOrder, neighbors } from "./detail"
+import { useDetailZoom, zoomed } from "./detailZoom"
 import { useFriendships } from "./friendship"
 import { GrowthView } from "./GrowthView"
 import { OverviewView } from "./OverviewView"
@@ -108,6 +109,7 @@ function Detail({ account, uid, owner, character, previous }: Props) {
   const gains = wielder === "Traveler" ? travelerGains(account) : undefined
   const changes = previous && characterChanges(account, previous, key)
   const suggested = useSuggested({ account, gear, owner }, key, view !== "growth")
+  const zoom = useDetailZoom()
 
   return (
     <>
@@ -134,6 +136,7 @@ function Detail({ account, uid, owner, character, previous }: Props) {
             The art takes the width the cards, at most 900 px, leave. */}
         <div
           key={key}
+          style={zoomed(zoom.page)}
           className="grid min-w-0 flex-1 items-start gap-2.5 min-[1200px]:grid-cols-[240px_minmax(0,1fr)] min-[1400px]:grid-cols-[minmax(300px,1fr)_minmax(0,900px)]"
         >
           <CharacterHero character={character} friendship={friendship} />
@@ -170,6 +173,7 @@ function Detail({ account, uid, owner, character, previous }: Props) {
                   weapon={weapon}
                   friendship={friendship}
                   changes={changes}
+                  zoom={zoom}
                 />
               )
             }

@@ -4,6 +4,7 @@
 import { type CSSProperties, useState } from "react"
 import { ElementIcon } from "@/components/ElementIcon"
 import { GameIcon } from "@/components/GameIcon"
+import { HoverPreview } from "@/components/HoverPreview"
 import { RarityChip } from "@/components/RarityChip"
 import { Tip } from "@/components/Tip"
 import { levelCap, talentLevels } from "@/domain/builds"
@@ -16,7 +17,14 @@ import { ConstellationTag } from "./ConstellationTag"
 import { ELEMENT_TEXT, ELEMENT_TINT } from "./elementStyles"
 import { FriendshipHeart } from "./FriendshipHeart"
 import type { Friendship } from "./friendship"
-import { CONSTELLATIONS, TALENTS } from "./TalentCards"
+import {
+  CELL_PREVIEW,
+  CONSTELLATIONS,
+  ConstellationPreview,
+  TALENT_PREVIEW,
+  TALENTS,
+  TalentPreview,
+} from "./TalentCards"
 
 const t = text.characterDetail
 
@@ -33,7 +41,7 @@ export function CharacterHero({ character, friendship }: Props) {
     <section
       aria-label={name}
       style={{ "--el": element ? `var(--el-${element})` : "var(--accent)" } as CSSProperties}
-      className="dark relative isolate grid h-[104px] grid-cols-[minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-2 overflow-hidden rounded-[14px] border border-border bg-[image:linear-gradient(160deg,color-mix(in_srgb,var(--el)_43%,black),color-mix(in_srgb,var(--el)_12%,var(--art-ground))_55%,var(--background))] py-4 pr-4 pl-[248px] text-foreground min-[1200px]:sticky min-[1200px]:top-6 min-[1200px]:flex min-[1200px]:h-(--pane) min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-0"
+      className="dark relative isolate grid h-[104px] grid-cols-[minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-2 overflow-hidden rounded-[14px] border border-border bg-[image:linear-gradient(160deg,color-mix(in_srgb,var(--el)_43%,black),color-mix(in_srgb,var(--el)_12%,var(--art-ground))_55%,var(--background))] py-4 pr-4 pl-[248px] text-foreground min-[1200px]:sticky min-[1200px]:top-[calc(24px/var(--zoom,1))] min-[1200px]:flex min-[1200px]:h-(--pane) min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-0"
     >
       <Art characterKey={character.key} />
       <div className="flex min-w-0 items-center gap-2 min-[1200px]:bg-(image:--art-shade-top) min-[1200px]:px-3.5 min-[1200px]:pt-3 min-[1200px]:pb-8">
@@ -104,7 +112,10 @@ function Levels({ character, friendship }: Props) {
   )
 }
 
-/** The talents with their levels, then the constellations, the activated ones lit. */
+/**
+ * The talents with their levels, then the constellations, the activated ones lit; resting the
+ * pointer on one tells what it does, as on the growth tab.
+ */
 function Glyphs({ character }: { character: Character }) {
   const element = characterData(character.key).element
   const { talents } = characterTalents(character.key)
@@ -118,10 +129,11 @@ function Glyphs({ character }: { character: Character }) {
       {talents && (
         <div className="flex gap-3.5">
           {TALENTS.map(talent => (
-            <Tip
+            <HoverPreview
               key={talent}
-              content={`${text.game.talents[talent]}${t.talentName(talents[talent].name)}`}
-              className="relative flex"
+              preview={<TalentPreview character={character} talent={talent} />}
+              previewClassName={TALENT_PREVIEW}
+              className="relative"
             >
               <GameIcon
                 icon={talents[talent].icon}
@@ -136,7 +148,7 @@ function Glyphs({ character }: { character: Character }) {
               >
                 {levels[talent].total}
               </span>
-            </Tip>
+            </HoverPreview>
           ))}
         </div>
       )}
@@ -144,15 +156,20 @@ function Glyphs({ character }: { character: Character }) {
       <div aria-hidden className="flex gap-1">
         {list.length > 0 &&
           CONSTELLATIONS.map(n => (
-            <GameIcon
+            <HoverPreview
               key={n}
-              icon={list[n - 1]?.icon}
-              label={String(n)}
-              className={cn(
-                "size-[22px] rounded-full border bg-(--art-inset) text-[10px]",
-                n <= character.constellation ? lit : "border-transparent opacity-35",
-              )}
-            />
+              preview={list[n - 1] && <ConstellationPreview character={character} n={n} />}
+              previewClassName={CELL_PREVIEW}
+            >
+              <GameIcon
+                icon={list[n - 1]?.icon}
+                label={String(n)}
+                className={cn(
+                  "size-[22px] rounded-full border bg-(--art-inset) text-[10px]",
+                  n <= character.constellation ? lit : "border-transparent opacity-35",
+                )}
+              />
+            </HoverPreview>
           ))}
       </div>
     </div>
