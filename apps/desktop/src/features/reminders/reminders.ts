@@ -3,7 +3,7 @@
 
 import type { Account } from "@/domain/account"
 import type { ActivityGroup } from "@/domain/activities"
-import { allStars, currentStygian } from "@/domain/challenges"
+import { allStars, currentAbyss, currentStygian, currentTheater } from "@/domain/challenges"
 import {
   currentBosses,
   currentCommissions,
@@ -24,7 +24,7 @@ import {
   type Zone,
 } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
-import { abyssPeriodAt, stygianSeasons, theaterEnd } from "@/domain/overviewData"
+import { stygianSeasons } from "@/domain/overviewData"
 import { type LeadSetting, leadMs, type ReminderSettings } from "@/domain/reminderSettings"
 import { isPending, onTodo, rowCountdown, rowName, type TasksDoc, taskRows } from "@/domain/tasks"
 import { HISTORY_KEPT, WAITING_LAST_CALL, WAITING_STALE, type WaitingWishes } from "@/domain/wishes"
@@ -214,48 +214,36 @@ export function reminders(input: ReminderInput): Reminder[] {
   }
 
   // A snapshot from an earlier period still shows the challenge is open to the account.
-  const abyss = tasks?.abyss
-  if (s.abyss.on && abyss) {
-    // The export ends a period a second before the table starts the next, so the table's
-    // period is taken where it has one: the same period keeps one id. The table's times are
-    // moved to the account's server, whose period starts with the export's.
-    const period = abyssPeriodAt(now, zone) ?? (abyss.end > now ? abyss : undefined)
-    const current = period?.start === abyss.start
-    if (period && !(current && allStars(abyss.stars, abyss.maxStars))) {
+  if (s.abyss.on && tasks?.abyss) {
+    const period = currentAbyss(tasks.abyss, now, zone)
+    const record = period?.record
+    if (period && !(record && allStars(record.stars, record.maxStars))) {
       remind(
         `abyss:${period.end}`,
         before(s.abyss, period.start, period.end),
         period.end,
         t.abyssEnding,
-        current
-          ? t.starsBody(abyss.stars, abyss.maxStars, when(period.end))
+        record
+          ? t.starsBody(record.stars, record.maxStars, when(period.end))
           : t.notReadBody(when(period.end)),
       )
     }
   }
 
-  const theater = account.endgame?.theater
-  if (s.theater.on && theater) {
-    let season = theater.season
-    let end = theaterEnd(season, zone)
-    while (end !== undefined && end <= now) {
-      season += 1
-      end = theaterEnd(season, zone)
-    }
-    const start = theaterEnd(season - 1, zone)
-    const record = season === theater.season ? theater : undefined
-    const done = record !== undefined && allStars(record.stars, record.maxStars)
-    if (end !== undefined && start !== undefined && !done) {
+  if (s.theater.on && account.endgame?.theater) {
+    const season = currentTheater(account.endgame.theater, now, zone)
+    const record = season?.record
+    if (season && !(record && allStars(record.stars, record.maxStars))) {
       remind(
-        `theater:${end}`,
-        before(s.theater, start, end),
-        end,
+        `theater:${season.end}`,
+        before(s.theater, season.start, season.end),
+        season.end,
         t.theaterEnding,
         !record
-          ? t.notReadBody(when(end))
+          ? t.notReadBody(when(season.end))
           : record.acts === 0 || record.maxStars === 0
-            ? t.notStartedBody(when(end))
-            : t.starsBody(record.stars, record.maxStars, when(end)),
+            ? t.notStartedBody(when(season.end))
+            : t.starsBody(record.stars, record.maxStars, when(season.end)),
       )
     }
   }
@@ -280,12 +268,13 @@ export function reminders(input: ReminderInput): Reminder[] {
   }
 
   if (input.tasks) {
-    for (const row of taskRows(account, input.tasks, now, input.notices)) {
+    for (const row of taskRows(account, input.tasks, takenAt, now, input.notices)) {
       const setting =
         row.kind === "standing"
-          ? row.task === "arRewards"
-            ? undefined
-            : s[row.task]
+          ? row.task === "battlePass" || row.task === "reputation" || row.task === "shop"
+            ? s[row.task]
+            : // Those above have reminders of their own; rank rewards never run out.
+              undefined
           : row.kind === "event"
             ? input.hiddenGroups.has(row.group)
               ? undefined

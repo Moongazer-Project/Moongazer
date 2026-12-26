@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** The overview's to-do card and resin plan, and the planner's upgrade panel. */
+/** The to-do card and the resin plan, and the planner's upgrade panel. */
 
 import type { Text } from "@/i18n"
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 /** "1 type", "3 types". */
 const counted = (value: number, one: string, many = `${one}s`) =>
   `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`
@@ -30,6 +29,7 @@ export const tasks: Text["tasks"] = {
   saveFailed: (error: string) => `Failed to save tasks; recent changes are not saved: ${error}`,
   empty: "No tasks",
   allDone: "All tasks completed",
+  noneDue: "All tasks completed or not due yet",
   customEmpty: 'No custom tasks. Click "+" at the top right to add one.',
   auto: "Checked automatically from the snapshot",
   autoOff: "Automatic check is off; check manually",
@@ -38,13 +38,33 @@ export const tasks: Text["tasks"] = {
   lockedTick:
     "Checked automatically from the snapshot. To check it manually, click the sync icon on the right",
   markLabel: (task: string, state: string) => `${task}: ${state}`,
+  notDue: "Not yet due",
+  more: (n: number) => `${n} more`,
   standing: {
+    commissions: "Daily Commissions",
+    welkin: "Welkin Moon",
+    expeditions: "Expeditions",
+    transformer: "Parametric Transformer",
+    realm: "Realm Currency",
+    abyss: "Spiral Abyss",
+    theater: "Imaginarium Theater",
+    stygian: "Stygian Onslaught",
     battlePass: "Battle Pass weekly missions",
     reputation: "Reputation",
     shop: "Paimon's Bargains",
     arRewards: "Adventure Rank Rewards",
   },
   standingTips: {
+    commissions:
+      "Finish the day's commissions, then claim the reward from Katheryne of the Adventurers' Guild. Counts as done once claimed.",
+    welkin:
+      "While the Blessing of the Welkin Moon is active, the first login of each day brings Primogems.",
+    expeditions: "Once characters are back, collect the rewards and send them out again.",
+    transformer: "Can be used again once its cooldown ends.",
+    realm: "Stops adding up once it is full; collect it in the Serenitea Pot.",
+    abyss: "Counts as done with every Abyssal Star of this period.",
+    theater: "Counts as done with every Stella of this season.",
+    stygian: "Counts as done once every battle is cleared at difficulty 5 or above.",
     battlePass: "Complete this week's Battle Pass missions for BP EXP (up to 10,000 a week).",
     reputation: "Each region's weekly bounties and requests, which earn Reputation EXP.",
     shop: "Each month, trade Masterless Stardust for 5 Intertwined Fates and 5 Acquaint Fates at Paimon's Bargains in the Shop. Resets on the 1st.",
@@ -61,10 +81,18 @@ export const tasks: Text["tasks"] = {
       "An event the game's notices list that the snapshot does not show, such as a web event; tick it by hand.",
   },
   detail: {
-    count: (done: number, total: number) => `${done}\u00a0/\u00a0${total}`,
+    count: (done: number | string, total: number | string) => `${done}\u00a0/\u00a0${total}`,
     fate: (name: string, bought: number, limit: number) => `${name} ${bought}\u00a0/\u00a0${limit}`,
+    toCollect: (n: number) => `${n} to collect`,
+    welkinLeft: (days: number) => `${days}d left`,
     arRewards: (n: number) => (n > 0 ? `${n} to claim` : "None to claim"),
     separator: " · ",
+  },
+  times: {
+    rest: (time: string) => `Next ${time}`,
+    aboutDays: (n: number) => `About ${n}d`,
+    aboutHours: (n: number) => `About ${n}h`,
+    withinHour: "Within 1h",
   },
   eventUnnamed: (id: number) => `Event ${id}`,
   eventTags: { quest: "Quest", exploration: "Exploration" },
@@ -83,7 +111,6 @@ export const tasks: Text["tasks"] = {
     days: (n: number) => (n === 1 ? "Every day" : `Every ${n} days`),
   },
   byDone: " (from completion)",
-  startsOn: (month: number, day: number) => `Starts ${MONTHS[month - 1] ?? month} ${day}`,
   shownSections: { standing: "Regular", events: "Events", custom: "Custom" },
   shownLabel: (name: string) => `Show ${name}`,
   edit: (name: string) => `Edit ${name}`,

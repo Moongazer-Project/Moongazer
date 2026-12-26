@@ -105,18 +105,18 @@ export function LatestCard({ group, newest, now }: Props) {
         )}
       </span>
       {newest.snapshot && newest.account && (
-        <Pending account={newest.account} uid={newest.snapshot.uid} now={now} />
+        <Pending account={newest.account} snapshot={newest.snapshot} now={now} />
       )}
     </Panel>
   )
 }
 
-type PendingProps = { account: Account; uid: number | null; now: number }
+type PendingProps = { account: Account; snapshot: Snapshot; now: number }
 
 /** The to-do card's count of all it lists still to do. */
-function Pending({ account, uid, now }: PendingProps) {
+function Pending({ account, snapshot, now }: PendingProps) {
   const [prefs] = useTodoPrefs()
-  const { rows } = useTaskBoard(account, uid, now)
+  const { rows } = useTaskBoard(account, snapshot, now)
   const left = tabCounts(rows.filter(row => onTodo(row) && isShown(row, prefs))).all
   return (
     <span className="tabular text-[13px] text-muted">

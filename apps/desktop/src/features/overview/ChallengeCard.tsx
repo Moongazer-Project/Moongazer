@@ -4,6 +4,7 @@
 import { AvatarGroup } from "@heroui/react"
 import { Moon, Star } from "lucide-react"
 import type { ReactNode } from "react"
+import { AbyssStar } from "@/components/AbyssStar"
 import { Bar } from "@/components/Bar"
 import { CardHeader } from "@/components/CardHeader"
 import { DoneBadge } from "@/components/DoneBadge"
@@ -265,7 +266,7 @@ function Row(challenge: Challenge & { zone: Zone }) {
             className="flex items-center gap-1.5 whitespace-nowrap text-[13px]"
           >
             {fact.label && <span className="text-[12px] text-muted">{fact.label}</span>}
-            {fact.star && <AbyssStar />}
+            {fact.star && <AbyssStar className="size-3.5" />}
             <span className="tabular font-semibold">{fact.value}</span>
           </Tip>
         ))}
@@ -292,18 +293,6 @@ function Row(challenge: Challenge & { zone: Zone }) {
         </div>
       )}
     </div>
-  )
-}
-
-/** The four-pointed star the game marks Abyss stars with. */
-function AbyssStar() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-3.5 flex-none text-(--gold-fg)">
-      <path
-        fill="currentColor"
-        d="M12 0Q13.2 10.8 24 12Q13.2 13.2 12 24Q10.8 13.2 0 12Q10.8 10.8 12 0Z"
-      />
-    </svg>
   )
 }
 

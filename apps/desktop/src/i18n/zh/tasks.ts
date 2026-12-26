@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** The overview's to-do card and resin plan, and the planner's upgrade panel. */
+/** The to-do card and the resin plan, and the planner's upgrade panel. */
 
 export const tasks = {
   countdown: {
@@ -21,6 +21,7 @@ export const tasks = {
   saveFailed: (error: string) => `保存任务失败，最近的更改尚未保存：${error}`,
   empty: "暂无任务",
   allDone: "所有任务均已完成",
+  noneDue: "任务均已完成或未到时间",
   customEmpty: "暂无自定义任务，可点击右上角的“+”添加。",
   auto: "按快照自动判断",
   autoOff: "已关闭自动判断，需手动勾选",
@@ -28,7 +29,18 @@ export const tasks = {
   autoOffTip: "已关闭自动判断，需手动勾选。点击可恢复自动判断",
   lockedTick: "按快照自动判断。如需手动勾选，请点击右侧的同步标志",
   markLabel: (task: string, state: string) => `${task}：${state}`,
+  /** A row's clock: it comes due by itself. */
+  notDue: "未到时间",
+  more: (n: number) => `还有 ${n} 项`,
   standing: {
+    commissions: "每日委托",
+    welkin: "空月祝福",
+    expeditions: "探索派遣",
+    transformer: "参量质变仪",
+    realm: "洞天宝钱",
+    abyss: "深境螺旋",
+    theater: "幻想真境剧诗",
+    stygian: "幽境危战",
     battlePass: "纪行每周任务",
     reputation: "声望",
     shop: "派蒙的小卖部",
@@ -36,6 +48,14 @@ export const tasks = {
   },
   /** On hover over a row's name: what the task is. */
   standingTips: {
+    commissions: "每天完成委托后，可向冒险家协会的凯瑟琳领取奖励。领取后算完成。",
+    welkin: "空月祝福生效期间，每日首次登录时发放原石。",
+    expeditions: "角色归来后，可收取奖励并重新派遣。",
+    transformer: "冷却结束后可再次使用。",
+    realm: "存满后不再增加，可在尘歌壶中领取。",
+    abyss: "获得本期全部渊星后算完成。",
+    theater: "获得本期全部星章后算完成。",
+    stygian: "以难度 5 及以上通过全部战斗后算完成。",
     battlePass: "完成纪行的每周任务，领取纪行经验（每周上限 10,000）。",
     reputation: "各地区声望每周的悬赏和委托任务，完成后积累声望经验。",
     shop: "每月可在商城的「派蒙的小卖部」用无主的星尘兑换纠缠之缘、相遇之缘各 5 个，每月 1 日刷新。",
@@ -51,10 +71,20 @@ export const tasks = {
     notice: "游戏公告中列出、快照中未读取到的活动（如网页活动、地脉移涌），需手动勾选。",
   },
   detail: {
-    count: (done: number, total: number) => `${done}\u00a0/\u00a0${total}`,
+    count: (done: number | string, total: number | string) => `${done}\u00a0/\u00a0${total}`,
     fate: (name: string, bought: number, limit: number) => `${name} ${bought}\u00a0/\u00a0${limit}`,
+    toCollect: (n: number) => `${n} 个可收取`,
+    welkinLeft: (days: number) => `剩 ${days} 天`,
     arRewards: (n: number) => (n > 0 ? `可领取 ${n} 个` : "暂无可领取"),
     separator: " · ",
+  },
+  /** A row's time, where it is not the time left. */
+  times: {
+    /** The first of the characters still out on expeditions. */
+    rest: (time: string) => `其余 ${time}`,
+    aboutDays: (n: number) => `约 ${n} 天`,
+    aboutHours: (n: number) => `约 ${n} 小时`,
+    withinHour: "1 小时内",
   },
   eventUnnamed: (id: number) => `活动 ${id}`,
   eventTags: { quest: "任务", exploration: "世界探索" },
@@ -73,7 +103,6 @@ export const tasks = {
     days: (n: number) => `每 ${n} 天`,
   },
   byDone: "（按完成日计算）",
-  startsOn: (month: number, day: number) => `${month} 月 ${day} 日开始`,
   shownSections: { standing: "常驻", events: "活动", custom: "自定义" },
   shownLabel: (name: string) => `显示 ${name}`,
   edit: (name: string) => `编辑 ${name}`,

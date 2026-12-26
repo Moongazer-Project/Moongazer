@@ -28,6 +28,7 @@ import { NoticeDialog } from "@/features/tasks/NoticeDialog"
 import { formatCountdown } from "@/features/tasks/taskText"
 import { type TaskBoard, useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
+import type { Snapshot } from "@/lib/backend"
 import { noticeImage } from "@/lib/backend/notices"
 import { cn } from "@/lib/cn"
 import { formatDateTime, formatTime } from "@/lib/format"
@@ -42,7 +43,13 @@ const ROW_GAP = 10
 /** A chronicled wish's five-stars past this many are left out of its bar. */
 const MAX_FIVES = 6
 
-type CardProps = { uid: number | null; now: number; account: Account | undefined }
+type CardProps = {
+  uid: number | null
+  now: number
+  /** The account's newest snapshot, whose to-do has the events; none until its export is read. */
+  account: Account | undefined
+  snapshot: Snapshot | undefined
+}
 
 /**
  * The wishes and events the game's announcement board lists, on a timeline of
@@ -50,7 +57,7 @@ type CardProps = { uid: number | null; now: number; account: Account | undefined
  * to-do say whether they are done. Read when the home page shows, and again
  * every few hours.
  */
-export function NoticesCard({ uid, now, account }: CardProps) {
+export function NoticesCard({ uid, now, account, snapshot }: CardProps) {
   const notices = useNotices(uid)
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)
@@ -67,8 +74,15 @@ export function NoticesCard({ uid, now, account }: CardProps) {
       </CardHeader>
       {shown.length === 0 ? (
         <EmptyLine>{fetchedAt === null ? (failed ? t.failed : t.reading) : t.none}</EmptyLine>
-      ) : account ? (
-        <BoardTimeline notices={shown} now={now} zone={zone} account={account} uid={uid} />
+      ) : account && snapshot ? (
+        <BoardTimeline
+          uid={uid}
+          notices={shown}
+          now={now}
+          zone={zone}
+          account={account}
+          snapshot={snapshot}
+        />
       ) : (
         <Timeline notices={shown} now={now} zone={zone} board={null} />
       )}
@@ -79,15 +93,17 @@ export function NoticesCard({ uid, now, account }: CardProps) {
 const x = (ms: number, from: number) => ((ms - from) / DAY) * DAY_WIDTH
 
 type BoardProps = {
+  /** The account's, which its newest snapshot may lack. */
+  uid: number | null
   notices: ShownNotice[]
   now: number
   zone: Zone
   account: Account
-  uid: number | null
+  snapshot: Snapshot
 }
 
-function BoardTimeline({ account, uid, ...rest }: BoardProps) {
-  const board = useTaskBoard(account, uid, rest.now)
+function BoardTimeline({ uid, account, snapshot, ...rest }: BoardProps) {
+  const board = useTaskBoard(account, { uid, takenAt: snapshot.takenAt }, rest.now)
   return <Timeline {...rest} board={board} />
 }
 
@@ -195,6 +211,7 @@ function Timeline({ notices, now, zone, board }: TimelineProps) {
         notice={notices.find(n => n.id === opened) ?? null}
         rows={rowsOf(board, opened)}
         now={now}
+        zone={zone}
         editable={board?.editable}
         onToggle={row => board?.toggle(row)}
         onToggleJudging={row => board?.toggleJudging(row)}

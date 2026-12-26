@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** Whether a challenge period is done, and which Stygian Onslaught season is running. */
+/** Which period of each challenge is running, and whether it is done. */
 
-import type { StygianRecord } from "@/domain/account"
-import type { GameEvent } from "@/domain/accountTasks"
+import type { StygianRecord, Theater } from "@/domain/account"
+import type { GameEvent, Tasks } from "@/domain/accountTasks"
 import { activity } from "@/domain/activities"
-import type { StygianSeason } from "@/domain/overviewData"
+import type { Zone } from "@/domain/gameTime"
+import { abyssPeriodAt, type StygianSeason, theaterSeasonAt } from "@/domain/overviewData"
 
 /** A Stygian Onslaught season is done with every fight won at this difficulty or harder. */
 const STYGIAN_DONE = 5
@@ -16,6 +17,30 @@ const STYGIAN_EVENT = "LEY_LINE_CHALLENGE"
 /** Every star the period offers is won: the Abyss's 36, or the chosen theater difficulty's. */
 export function allStars(stars: number, maxStars: number) {
   return maxStars > 0 && stars >= maxStars
+}
+
+/**
+ * The Spiral Abyss period running at `now`, and whether the snapshot's stars are of it; none
+ * when neither the table nor the snapshot has it.
+ */
+export function currentAbyss(abyss: Tasks["abyss"], now: number, zone: Zone) {
+  // The export ends a period a second before the table starts the next, so the table's period is
+  // taken where it has one: the same period keeps one end. The table's times are moved to the
+  // account's server, whose period starts with the export's.
+  const period = abyssPeriodAt(now, zone) ?? (abyss && abyss.end > now ? abyss : undefined)
+  return (
+    period && {
+      start: period.start,
+      end: period.end,
+      record: period.start === abyss?.start ? abyss : undefined,
+    }
+  )
+}
+
+/** The Imaginarium Theater season running at `now`, with the snapshot's record when it is of it. */
+export function currentTheater(theater: Theater | undefined, now: number, zone: Zone) {
+  const running = theaterSeasonAt(now, zone)
+  return running && { ...running, record: theater?.season === running.season ? theater : undefined }
 }
 
 export type StygianPeriod = {

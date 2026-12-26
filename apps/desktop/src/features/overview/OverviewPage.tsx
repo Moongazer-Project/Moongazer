@@ -145,9 +145,9 @@ function TodayBlocks({ account, snapshot, latest }: TodayProps) {
 /** The to-do card and the resin plan, of the newest snapshot. */
 function Plans({ account, snapshot }: { account: Account; snapshot: Snapshot }) {
   const now = useNow()
-  const board = useTaskBoard(account, snapshot.uid, now)
+  const board = useTaskBoard(account, snapshot, now)
   return (
-    <div className="flex flex-wrap items-start gap-4">
+    <div className="flex flex-wrap items-stretch gap-4">
       <TodoCard
         board={board}
         uid={snapshot.uid}

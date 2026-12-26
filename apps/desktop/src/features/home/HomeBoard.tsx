@@ -32,7 +32,7 @@ export function HomeBoard({ group }: { group: AccountGroup }) {
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
       <Header now={now} zone={zone} />
-      <NoticesCard uid={group.uid} now={now} account={newest.account} />
+      <NoticesCard uid={group.uid} now={now} {...newest} />
       <div className="grid gap-4 md:grid-cols-2">
         <LatestCard group={group} newest={newest} now={now} />
         <UsageCard snapshots={group.snapshots} now={now} zone={zone} />

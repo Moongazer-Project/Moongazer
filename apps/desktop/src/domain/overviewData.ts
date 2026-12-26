@@ -66,6 +66,22 @@ export function theaterEnd(season: number, zone: Zone) {
   return end === undefined ? undefined : onServer(end, zone)
 }
 
+/**
+ * The Imaginarium Theater season running at `at`, while the table has it and the one before it:
+ * seasons follow one another, so it began when that one ended.
+ */
+export function theaterSeasonAt(at: number, zone: Zone) {
+  for (const id of Object.keys(table.theater)) {
+    const season = Number(id)
+    const start = theaterEnd(season - 1, zone)
+    const end = theaterEnd(season, zone)
+    if (start !== undefined && end !== undefined && start <= at && at < end) {
+      return { season, start, end }
+    }
+  }
+  return undefined
+}
+
 /** Character keys: the guests are the four special guest stars, the openers the opening cast. */
 export type TheaterCast = { elements: Element[]; guests: string[]; openers: string[] }
 
