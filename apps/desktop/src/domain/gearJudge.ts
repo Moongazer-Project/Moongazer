@@ -472,7 +472,7 @@ export function usefulStats(
       (isBase(stat) && moves(`${stat}_`)) ||
       (stat === "critRate_" && moves("critDMG_")) ||
       (stat === "enerRech_" && !!erFloor) ||
-      limits[stat] !== undefined,
+      (limits[stat]?.min ?? limits[stat]?.max) !== undefined,
   )
 }
 

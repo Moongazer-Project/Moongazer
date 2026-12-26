@@ -110,6 +110,7 @@ export function BuildEditor(props: Props) {
               entries={goals.entries}
               characterKey={key}
               limits={rangesOf(asked)}
+              hasFloor={goalOf(character, { ...build, limits: undefined }).erFloor !== undefined}
               floorFrom={asked.floorFrom}
               onChange={onChange}
             />

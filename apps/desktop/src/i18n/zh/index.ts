@@ -1000,6 +1000,7 @@ export const zh = {
       entry: "按什么算",
       limits: "面板属性范围",
       addLimit: "添加属性",
+      removeLimit: (stat: string) => `删除${stat}的范围`,
       limitsLine: "不在范围内的组合会被排除。",
       minOf: (stat: string) => `${stat}下限`,
       maxOf: (stat: string) => `${stat}上限`,

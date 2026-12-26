@@ -22,6 +22,7 @@ import {
   TIER_COUNT,
   wearsSets,
   weightsOf,
+  withoutLimit,
   wornNeed,
   wornWay,
 } from "./gear"
@@ -197,6 +198,28 @@ describe("goalOf", () => {
     // With another set to pick from, or worn another way, it is no longer that build.
     expect(presetRole({ ...melt, sets: [...melt.sets, "Berserker"], pieces: 4 })).toBeUndefined()
     expect(presetRole({ ...melt, pieces: 2 })).toBeUndefined()
+  })
+})
+
+describe("taking a range off a build", () => {
+  const own = {
+    id: "mine",
+    name: "Mine",
+    sets: [],
+    mains: { sands: [], goblet: [], circlet: [] },
+    limits: { enerRech_: { max: 140 }, atk: { min: 2000 } },
+  }
+
+  it("leaves the other ranges", () => {
+    expect(withoutLimit(own, "atk", true).limits).toEqual({ enerRech_: { max: 140 } })
+  })
+
+  it("keeps a default's least Energy Recharge from coming back, and says nothing without one", () => {
+    expect(withoutLimit(own, "enerRech_", true).limits).toEqual({
+      enerRech_: { min: null },
+      atk: { min: 2000 },
+    })
+    expect(withoutLimit(own, "enerRech_", false).limits).toEqual({ atk: { min: 2000 } })
   })
 })
 

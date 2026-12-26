@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The overview's collection shows a tile for each part with its progress, which opens that page; Travelers' Tales is one of them, and the recipe, furnishing blueprint and hangout ending counts are on the collection pages.
 - The Collection page and the overview's collection now use things from the game as icons.
 - The "Progression" group in the sidebar is now called "Tools".
+- In the Optimizer (beta), a stat range added to a build can be removed.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

@@ -1051,6 +1051,7 @@ export const en: Text = {
       entry: "Optimize for",
       limits: "Stats page ranges",
       addLimit: "Add a stat",
+      removeLimit: (stat: string) => `Remove the ${stat} range`,
       limitsLine: "Combinations outside these ranges are left out.",
       minOf: (stat: string) => `Minimum ${stat}`,
       maxOf: (stat: string) => `Maximum ${stat}`,

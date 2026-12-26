@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Plus } from "lucide-react"
+import { Button } from "@heroui/react"
+import { Plus, X } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { FilterChip } from "@/components/FilterChip"
 import { LabeledSelect } from "@/components/LabeledSelect"
@@ -15,6 +16,7 @@ import {
   type LimitStat,
   type Limits,
   limitTop,
+  withoutLimit,
 } from "@/domain/gear"
 import type { BuildGoal } from "@/domain/gearTeamSearch"
 import { text } from "@/i18n"
@@ -33,6 +35,8 @@ type Props = {
   characterKey: string
   /** The ranges it asks for, the default's included. */
   limits: Limits
+  /** A default build has a least Energy Recharge for it, whether or not it is asked for now. */
+  hasFloor: boolean
   /** The constellation the default's least Energy Recharge is for, if it is for one. */
   floorFrom?: number
   onChange: (build: GearBuild) => void
@@ -40,14 +44,15 @@ type Props = {
 
 /** What a build's pieces are compared by: the entry, and the range each stat on the panel has to be in. */
 export function GoalEditor(props: Props) {
-  const { build, goal, entries, characterKey, limits, floorFrom, onChange } = props
+  const { build, goal, entries, characterKey, limits, hasFloor, floorFrom, onChange } = props
   const { entry, autoCap, frozenCap } = goal
   // Those the player added or emptied stay to be filled in.
   const [added, setAdded] = useState<readonly LimitStat[]>([])
+  const isAsked = (stat: LimitStat) =>
+    (limits[stat]?.min ?? limits[stat]?.max) !== undefined || added.includes(stat)
+  // The cap worked out for the CRIT Rate shows without one asked for.
   const isShown = (stat: LimitStat) =>
-    limits[stat] !== undefined ||
-    added.includes(stat) ||
-    (stat === "critRate_" && autoCap !== undefined)
+    isAsked(stat) || (stat === "critRate_" && autoCap !== undefined)
   const named = LIMIT_STATS.flatMap(stat => {
     const name = limitName(stat, characterKey)
     return name ? [{ stat, name }] : []
@@ -61,6 +66,10 @@ export function GoalEditor(props: Props) {
     const { [stat]: _, ...rest } = build.limits ?? {}
     const empty = limit.min === undefined && limit.max === undefined
     onChange({ ...build, limits: empty ? rest : { ...rest, [stat]: limit } })
+  }
+  const remove = (stat: LimitStat) => {
+    setAdded(before => before.filter(other => other !== stat))
+    if (limits[stat] !== undefined) onChange(withoutLimit(build, stat, hasFloor))
   }
   return (
     <>
@@ -82,7 +91,7 @@ export function GoalEditor(props: Props) {
             .map(({ stat, name }) => {
               const own = build.limits?.[stat] ?? {}
               // Emptied where the default has a least amount, it is none, not the default again.
-              const none = stat === "enerRech_" ? null : undefined
+              const none = stat === "enerRech_" && hasFloor ? null : undefined
               const auto =
                 stat !== "critRate_"
                   ? t.noLimit
@@ -127,6 +136,18 @@ export function GoalEditor(props: Props) {
                         {t.frozenCap(frozenCap)}
                       </FilterChip>
                     </Tip>
+                  )}
+                  {isAsked(stat) && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      isIconOnly
+                      aria-label={t.removeLimit(name)}
+                      onPress={() => remove(stat)}
+                      className="size-7 min-w-0 text-muted"
+                    >
+                      <X aria-hidden className="size-3.5" />
+                    </Button>
                   )}
                 </li>
               )

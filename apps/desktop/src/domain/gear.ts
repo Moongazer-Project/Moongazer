@@ -306,6 +306,16 @@ export function rangesOf({ limits = {}, erFloor }: Pick<GearGoal, "limits" | "er
     : { ...limits, enerRech_: { ...limits.enerRech_, min: erFloor } }
 }
 
+/**
+ * A build without a stat's range. `hasFloor`: a default build has a least Energy Recharge for it,
+ * which would be back with the range just left out; it is none instead.
+ */
+export function withoutLimit(build: GearBuild, stat: LimitStat, hasFloor: boolean): GearBuild {
+  const { [stat]: _, ...rest } = build.limits ?? {}
+  const isNone = stat === "enerRech_" && hasFloor
+  return { ...build, limits: isNone ? { ...rest, enerRech_: { min: null } } : rest }
+}
+
 /** Whether a range has room for something. */
 export const isRange = ({ min, max }: Limit) => !min || max === undefined || min <= max
 
