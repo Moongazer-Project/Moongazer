@@ -12,7 +12,7 @@ import { PieceMenu } from "@/components/PieceMenu"
 import { iconTone } from "@/components/RarityChip"
 import { SetEffectTooltip } from "@/components/SetEffectTooltip"
 import { Tip } from "@/components/Tip"
-import type { ArtifactMarks, PieceMark, SubstatMark } from "@/domain/artifactMark"
+import type { ArtifactMarks, PieceMark } from "@/domain/artifactMark"
 import type { Cause } from "@/domain/artifactMarkCharacters"
 import { formatStat, mainStatValue } from "@/domain/builds"
 import type { Artifact, Substat } from "@/domain/good"
@@ -21,6 +21,7 @@ import { type Roll, rollHistory } from "@/domain/rolls"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { bySlot, setCounts } from "./artifacts"
+import { scoredRolls } from "./rolls"
 
 const t = text.characterDetail
 
@@ -185,12 +186,6 @@ function Piece({ artifact, equipped, mark }: PieceProps) {
       )}
     </PieceMenu>
   )
-}
-
-/** A substat's rolls, or 0 when its stat has no weight. */
-function scoredRolls(mark: SubstatMark | undefined) {
-  if (!mark) return undefined
-  return mark.points > 0 ? mark.rolls : 0
 }
 
 /** Bar heights by tier (70% to 100% of the highest roll); the highest roll is also gold. */

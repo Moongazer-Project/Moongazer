@@ -126,6 +126,8 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   family shares a hue and differs in lightness: HP, ATK and DEF; CRIT Rate and CRIT DMG; Elemental
   and Physical DMG Bonus. The color goes with the stat, never with its rank. Text on them is
   `--stat-ink`, white on DEF, Physical DMG Bonus and set effects, and `--stat-heal-ink` on healing.
+  The same colors tell apart the effective rolls of a character (`EffectiveRolls`), where rolls that
+  count for nothing are gray.
 
   | Part                                  | Variable           | Dark                     | Light                   |
   | ------------------------------------- | ------------------ | ------------------------ | ----------------------- |
@@ -143,8 +145,8 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   | Set effects                           | `--stat-sets`      | `#825eb9`                | `#704ea4`               |
 - A level past 90 on a character's card: lights in `--gold-lit` with a glow in `--gold-fg`.
 - Friendship: a heart in `--err`: full at 10 and empty below beside a level in a row, filled from
-  the bottom as far into the level as the character is on the Friendship card; white on the splash art. The one red that
-  does not mean an error, by the maintainer's choice.
+  the bottom as far into the level as the character is on the Friendship card; white on the splash
+  art. The one red that does not mean an error, by the maintainer's choice.
 - A character's splash art is dark at its edges in both themes, so its block carries the `dark`
   class and everything on it takes the dark theme's colors; `--art-shade-top` and `--art-shade`
   darken it behind the name and behind the levels, and icons on it sit on `--art-inset`.
@@ -244,7 +246,10 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
 A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
 between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14
 and a header of 24. The column of avatars, the splash art and the last cards of the tab all end
-24 above the window's lower edge.
+24 above the window's lower edge. The overview opens with four tiles, each a button to where its
+number comes from: 104 high (112 from 1400 px), a 12 px label with its icon, the number in 20 / 600
+(22 from 1400 px) or a word in 16 / 600, a progress bar, and one 12 px line that is cut short and
+told in full by a tip.
 
 ### Shadows and layers
 

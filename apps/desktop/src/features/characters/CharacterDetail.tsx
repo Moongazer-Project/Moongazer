@@ -17,7 +17,7 @@ import { useCurrentAccount, usePreviousAccount } from "@/stores/accountStore"
 import { DETAIL_VIEWS, useCharacterListStore } from "@/stores/characterListStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useGear } from "@/stores/useGear"
-import { ArtifactsSummary } from "./ArtifactsSummary"
+import { ownerOf } from "@/stores/useSolo"
 import { ArtifactsView } from "./ArtifactsView"
 import { CharacterHero } from "./CharacterHero"
 import { CharacterRail } from "./CharacterRail"
@@ -27,8 +27,8 @@ import { DetailHeader } from "./DetailHeader"
 import { comparedAccount, detailOrder, neighbors } from "./detail"
 import { useFriendships } from "./friendship"
 import { GrowthView } from "./GrowthView"
-import { StatsCard } from "./StatsCard"
-import { WeaponCard } from "./WeaponCard"
+import { OverviewView } from "./OverviewView"
+import { useSuggested } from "./useSuggested"
 
 const t = text.characterDetail
 
@@ -66,6 +66,7 @@ export function CharacterDetail({ characterKey }: { characterKey: string }) {
         <Detail
           account={account}
           uid={snapshot?.uid ?? undefined}
+          owner={ownerOf(snapshot)}
           character={character}
           previous={compared}
         />
@@ -82,6 +83,8 @@ export function CharacterDetail({ characterKey }: { characterKey: string }) {
 type Props = {
   account: Account
   uid: number | undefined
+  /** Whose account it is, for the optimizer. */
+  owner: string
   character: Character
   /** The account to compare with; undefined while it is read, null when there is none. */
   previous: Account | null | undefined
@@ -89,7 +92,7 @@ type Props = {
 
 const ID_BASE = "character-detail"
 
-function Detail({ account, uid, character, previous }: Props) {
+function Detail({ account, uid, owner, character, previous }: Props) {
   const view = useCharacterListStore(s => s.detailView)
   const filters = useCharacterListStore(s => s.filters)
   const sort = useCharacterListStore(s => s.sort)
@@ -104,6 +107,7 @@ function Detail({ account, uid, character, previous }: Props) {
   const marks = artifactMarks(character, weapon, artifacts, weightsOf(gear, key))
   const gains = wielder === "Traveler" ? travelerGains(account) : undefined
   const changes = previous && characterChanges(account, previous, key)
+  const suggested = useSuggested({ account, gear, owner }, key, view !== "growth")
 
   return (
     <>
@@ -140,20 +144,17 @@ function Detail({ account, uid, character, previous }: Props) {
             className="min-w-0"
             render={of =>
               of === "overview" ? (
-                <div className="flex flex-wrap items-start gap-3 min-[1400px]:gap-4">
-                  <div className="flex min-w-0 flex-[1_1_270px] flex-col gap-3 min-[1400px]:gap-4">
-                    <StatsCard
-                      character={character}
-                      weapon={weapon}
-                      artifacts={artifacts}
-                      gains={gains}
-                    />
-                    <WeaponCard weapon={weapon} />
-                  </div>
-                  <div className="flex min-w-0 flex-[1.5_1_390px] flex-col gap-4">
-                    <ArtifactsSummary artifacts={artifacts} marks={marks} />
-                  </div>
-                </div>
+                <OverviewView
+                  account={account}
+                  gear={gear}
+                  uid={uid}
+                  character={character}
+                  weapon={weapon}
+                  artifacts={artifacts}
+                  marks={marks}
+                  gains={gains}
+                  suggested={suggested}
+                />
               ) : of === "artifacts" ? (
                 <ArtifactsView characterKey={key} artifacts={artifacts} marks={marks} />
               ) : (

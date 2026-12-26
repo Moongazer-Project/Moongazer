@@ -16,17 +16,23 @@ export type GearProps = {
   owner: string
 }
 
+/** The `owner` a snapshot's account goes by. */
+export const ownerOf = (snapshot: { id: number; uid: number | null } | undefined) =>
+  String(snapshot?.uid ?? `snapshot ${snapshot?.id}`)
+
 /** No pieces tried: always the same list, so that nothing is asked for again. */
 export const NO_TRIES: readonly Artifact[] = []
 
 /**
  * A character geared alone as the page's options say, with these pieces tried: the last one worked
- * out, while the next is; none before the first, while `isFirst`.
+ * out, while the next is; none before the first, while `isFirst`. Worked out only while `isShown`,
+ * after which the last one stays.
  */
 export function useSolo(
   { account, gear, owner }: GearProps,
   characterKey: string | undefined,
   tries = NO_TRIES,
+  isShown = true,
 ) {
   const lend = useGearViewStore(s => s.lend)
   const expected = useGearViewStore(s => s.expected)
@@ -34,11 +40,11 @@ export function useSolo(
   const working = useGearSoloStore(s => s.working)
   const error = useGearSoloStore(s => s.error)
   useEffect(() => {
-    if (characterKey === undefined) return
+    if (characterKey === undefined || !isShown) return
     const source = { ...account, travelerGains: travelerGains(account) }
     const options = { lend, expected }
     useGearSoloStore.getState().work(owner, source, gear, characterKey, options, tries)
-  }, [account, gear, owner, characterKey, lend, expected, tries])
+  }, [account, gear, owner, characterKey, lend, expected, tries, isShown])
   const own = solo?.member.character.key === characterKey ? solo : null
   const isFirst = working && !own
   return { solo: own, stale: working || error !== null, isFirst, working, error }

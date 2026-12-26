@@ -1267,7 +1267,7 @@ export const en: Text = {
     unlockAt: (phase: number) => `Unlocks at Ascension ${phase}`,
     unlockDefault: "Unlocked by default",
     passiveLocked: "Locked",
-    stats: "Stats",
+    panel: "Stats",
     statsHint: "Calculated from game data; excludes bonuses that work only in battle",
     noStats: "No stat data for this character",
     statBonus: (value: string) => `+${value}`,
@@ -1300,6 +1300,30 @@ export const en: Text = {
     markNone: "Not scored",
     viewLabel: "Character detail view",
     views: { overview: "Overview", artifacts: "Artifacts", growth: "Progression" },
+    calculating: "Calculating…",
+    noBuild: "No build for this character yet.",
+    swappable: "Can swap",
+    /** The overview's numbers. */
+    tiles: {
+      swap: (n: number) => `Change ${n}`,
+      noPieces: "No artifacts",
+      notWhole: "Fewer than five",
+      by: (entry: string) => `by "${entry}"`,
+      met: "Met",
+      floor: (amount: string) => `Build minimum ${amount}`,
+      /** After the number of them. */
+      worth: "worth leveling",
+      chance: (chance: string) => `Up to ${chance} to be better`,
+    },
+    /** The overview's ways to other pages. */
+    links: {
+      party: "Parties",
+      plan: "Planner",
+      notPlanned: "Not in the planner",
+      wish: "Wishes",
+      /** After the date. */
+      obtained: "obtained",
+    },
     addToPlan: "Add to planner",
     inPlan: "In the planner",
     inPlanHint: "Open the planner",
@@ -1314,6 +1338,8 @@ export const en: Text = {
     rollsWeight: "Weight",
     rollsCount: "Rolls",
     rollsEffective: "Effective",
+    /** After the effective ones: how many rolls there are in all. */
+    rollsOf: (count: string) => `/ ${count}`,
     rollsMainOnly: "Main stat only",
     rollsTotal: "Total",
     rollStart: "Start",

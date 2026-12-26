@@ -5,16 +5,16 @@ import { Button } from "@heroui/react"
 import { Shirt } from "lucide-react"
 import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
-import { type ArtifactMarks, weightedStats } from "@/domain/artifactMark"
+import type { ArtifactMarks } from "@/domain/artifactMark"
 import type { Artifact } from "@/domain/good"
 import { statName } from "@/domain/names"
-import { rollHistory } from "@/domain/rolls"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { useGearViewStore } from "@/stores/gearViewStore"
 import { ArtifactsCard } from "./ArtifactsCard"
 import { bySlot } from "./artifacts"
+import { countText, type Rolls, rollRows, sumRolls } from "./rolls"
 
 const t = text.characterDetail
 
@@ -59,51 +59,10 @@ function rowName(key: string) {
   return key === "hp_" || key === "atk_" || key === "def_" ? `${statName(key)}%` : statName(key)
 }
 
-/** `rolls` is undefined for a stat only a main stat can be. */
-type Row = { key: string; weight: number; rolls?: Rolls }
-type Rolls = { count: number; estimated: boolean; effective: number }
-
-const MAIN_ONLY = /_dmg_$|^heal_$/
-
-/** Every stat that counts or was rolled, with its rolls over the pieces, the heaviest first. */
-function rollRows(characterKey: string, marks: ArtifactMarks, pieces: readonly Artifact[]) {
-  const rows = new Map<string, Row>()
-  for (const { key, weight } of weightedStats(marks.rules, characterKey)) {
-    const rolls = { count: 0, estimated: false, effective: 0 }
-    rows.set(key, MAIN_ONLY.test(key) ? { key, weight } : { key, weight, rolls })
-  }
-  for (const piece of pieces) {
-    const history = rollHistory(piece)
-    const mark = marks.pieces.find(mark => mark.slotKey === piece.slotKey)
-    mark?.substats.forEach(({ key, weight, rolls, effective }, index) => {
-      const exact = history?.[index]?.length
-      const before = rows.get(key)?.rolls
-      rows.set(key, {
-        key,
-        weight,
-        rolls: {
-          count: (before?.count ?? 0) + (exact ?? rolls),
-          estimated: (before?.estimated ?? false) || exact === undefined,
-          effective: (before?.effective ?? 0) + effective,
-        },
-      })
-    })
-  }
-  return [...rows.values()].sort(
-    (a, b) => b.weight - a.weight || (b.rolls?.count ?? 0) - (a.rolls?.count ?? 0),
-  )
-}
-
 type CardProps = { characterKey: string; marks: ArtifactMarks; pieces: readonly Artifact[] }
 
 function RollsCard({ characterKey, marks, pieces }: CardProps) {
   const rows = rollRows(characterKey, marks, pieces)
-  const rolled = rows.flatMap(row => row.rolls ?? [])
-  const total: Rolls = {
-    count: rolled.reduce((sum, rolls) => sum + rolls.count, 0),
-    estimated: rolled.some(rolls => rolls.estimated),
-    effective: rolled.reduce((sum, rolls) => sum + rolls.effective, 0),
-  }
   return (
     <Panel aria-label={t.rollsTitle} className="gap-2 px-4 py-4">
       <CardHeader title={t.rollsTitle} />
@@ -131,7 +90,7 @@ function RollsCard({ characterKey, marks, pieces }: CardProps) {
             <td colSpan={2} className="py-1.5">
               {t.rollsTotal}
             </td>
-            <RollCells rolls={total} />
+            <RollCells rolls={sumRolls(rows)} />
           </tr>
         </tbody>
       </table>
@@ -151,9 +110,7 @@ function RollCells({ rolls }: { rolls: Rolls | undefined }) {
   }
   return (
     <>
-      <td className="tabular py-1.5 text-right">
-        {rolls.estimated ? `≈${rolls.count.toFixed(1)}` : rolls.count}
-      </td>
+      <td className="tabular py-1.5 text-right">{countText(rolls)}</td>
       <td className="tabular py-1.5 text-right font-semibold text-(--accent-text)">
         {rolls.effective.toFixed(1)}
       </td>

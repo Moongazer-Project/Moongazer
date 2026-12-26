@@ -96,6 +96,10 @@ type GearViewState = {
   showSolo: (character: string) => void
   /** Shows a character's builds. */
   showBuilds: (character: string) => void
+  /** Shows the pieces worth levelling for a character. */
+  showSeeds: (character: string) => void
+  /** Shows a party by its id; null for the one in use in the game, else the first. */
+  showParty: (party: string | null) => void
   setRail: (filters: Partial<RailFilters>) => void
   setStatus: (tab: RailTab, status: string | null) => void
   /** Puts the filters of a tab's list of characters back. */
@@ -168,6 +172,8 @@ export const useGearViewStore = create<GearViewState>(update => ({
   setWanted: wanted => update({ wanted }),
   showSolo: character => update({ view: "solo", character }),
   showBuilds: character => update({ view: "builds", character }),
+  showSeeds: character => update({ view: "seeds", character }),
+  showParty: party => update({ view: "party", party, preset: null }),
   setRail: filters => update(({ rail }) => ({ rail: { ...rail, ...filters } })),
   setStatus: (tab, picked) => update(({ status }) => ({ status: { ...status, [tab]: picked } })),
   resetRail: tab =>

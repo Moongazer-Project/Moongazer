@@ -1200,7 +1200,7 @@ export const zh = {
     unlockAt: (phase: number) => `${phase} 阶突破解锁`,
     unlockDefault: "默认解锁",
     passiveLocked: "未解锁",
-    stats: "属性",
+    panel: "面板",
     statsHint: "按游戏数据推算，不含战斗中才生效的加成",
     noStats: "暂无该角色的属性数据",
     statBonus: (value: string) => `+${value}`,
@@ -1232,6 +1232,30 @@ export const zh = {
     markNone: "不计分",
     viewLabel: "角色详情视图",
     views: { overview: "概览", artifacts: "圣遗物", growth: "养成" },
+    calculating: "计算中…",
+    noBuild: "暂无配装方案。",
+    swappable: "可换",
+    /** The overview's numbers. */
+    tiles: {
+      swap: (n: number) => `换 ${n} 件`,
+      noPieces: "暂无圣遗物",
+      notWhole: "未配齐五件",
+      by: (entry: string) => `按“${entry}”`,
+      met: "达标",
+      floor: (amount: string) => `方案下限 ${amount}`,
+      /** After the number of them. */
+      worth: "件值得强化",
+      chance: (chance: string) => `最高 ${chance} 的概率更强`,
+    },
+    /** The overview's ways to other pages. */
+    links: {
+      party: "队伍",
+      plan: "规划",
+      notPlanned: "未加入养成规划",
+      wish: "祈愿",
+      /** After the date. */
+      obtained: "获得",
+    },
     addToPlan: "加入养成规划",
     inPlan: "已在养成规划中",
     inPlanHint: "点击前往养成规划",
@@ -1246,6 +1270,8 @@ export const zh = {
     rollsWeight: "权重",
     rollsCount: "词条数",
     rollsEffective: "有效词条",
+    /** After the effective ones: how many rolls there are in all. */
+    rollsOf: (count: string) => `/ ${count} 条`,
     rollsMainOnly: "仅主词条",
     rollsTotal: "合计",
     rollStart: "初始",
