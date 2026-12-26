@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Overview tab of a character's details shows what the Optimizer would gain, whether the Energy Recharge is enough and the artifacts worth leveling, marks the artifacts to swap, and leads to the character's parties, plan and wishes.
 - The Artifacts tab of a character's details shows which stats the damage comes from, each artifact's effective rolls and what swapping it would gain, and counts rolls with bars.
 - The to-do card also lists commissions, the Welkin Moon, expeditions, the Parametric Transformer, Realm Currency and the three challenges, the soonest to end first and a clock on those not due yet, and scrolls inside.
+- The resin plan is now "Resin today": it shares the Original and Condensed Resin usable today among what your plan is short of, in order, with how many runs each takes and where the resin runs out; how to use weekly bosses, Condensed Resin and leftover resin is set on the card.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

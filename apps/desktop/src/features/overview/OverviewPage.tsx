@@ -7,6 +7,7 @@ import { Notice } from "@/components/Notice"
 import { PageHeader } from "@/components/PageHeader"
 import type { Account } from "@/domain/account"
 import { isNewest } from "@/domain/accounts"
+import { ResinCard } from "@/features/resin/ResinCard"
 import { TodoCard } from "@/features/tasks/TodoCard"
 import { useTaskBoard } from "@/features/tasks/useTaskBoard"
 import { text } from "@/i18n"
@@ -29,15 +30,14 @@ import { MonthTable } from "./MonthTable"
 import { RecentSnapshots, sourceLabel } from "./RecentSnapshots"
 import { RegionGrid } from "./RegionGrid"
 import { ReminderBell } from "./ReminderBell"
-import { ResinPlanCard } from "./ResinPlanCard"
 import { ReviewNotices } from "./ReviewNotices"
 import { SnapshotPicker } from "./SnapshotPicker"
 import { TrendChart } from "./TrendChart"
 
 /**
  * The account overview, as in the design: account, totals, today's tasks and
- * challenges, the to-do card and the resin plan, the world, then the history. Blocks are direct children of the
- * page's root so they rise in one after another.
+ * challenges, the to-do and the resin cards, the world, then the history.
+ * Blocks are direct children of the page's root so they rise in one after another.
  */
 export function OverviewPage() {
   const snapshots = useSnapshotStore(s => s.snapshots)
@@ -89,7 +89,9 @@ export function OverviewPage() {
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
           <CountTiles snapshot={snapshot} older={older ?? []} />
-          {account && <TodayBlocks account={account} snapshot={snapshot} latest={latest} />}
+          {account && (
+            <TodayBlocks account={account} snapshot={snapshot} snapshots={list} latest={latest} />
+          )}
           {account && <WorldBlocks account={account} />}
           <History snapshots={list} />
         </>
@@ -119,31 +121,37 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
   )
 }
 
-type TodayProps = {
+type PlansProps = {
   account: Account
   snapshot: Snapshot
-  /** Whether it is the account's newest snapshot, the only one with the to-do card and the resin plan. */
+  /** All of the account's. */
+  snapshots: readonly Snapshot[]
+}
+
+type TodayProps = PlansProps & {
+  /** Whether it is the account's newest snapshot, the only one with the to-do and the resin cards. */
   latest: boolean
 }
 
 /**
  * Today's tasks next to the current challenges, then the to-do card next to
- * the resin plan, those two for the newest snapshot only.
+ * the resin card, those two for the newest snapshot only.
  */
-function TodayBlocks({ account, snapshot, latest }: TodayProps) {
+function TodayBlocks({ latest, ...props }: TodayProps) {
+  const { account, snapshot } = props
   return (
     <>
       <div className="flex flex-wrap items-stretch gap-4">
         <DailyCard account={account} takenAt={snapshot.takenAt} uid={snapshot.uid} />
         <ChallengeCard account={account} takenAt={snapshot.takenAt} uid={snapshot.uid} />
       </div>
-      {latest ? <Plans account={account} snapshot={snapshot} /> : <LatestOnly />}
+      {latest ? <Plans {...props} /> : <LatestOnly />}
     </>
   )
 }
 
-/** The to-do card and the resin plan, of the newest snapshot. */
-function Plans({ account, snapshot }: { account: Account; snapshot: Snapshot }) {
+/** The to-do and the resin cards, of the newest snapshot. */
+function Plans({ account, snapshot, snapshots }: PlansProps) {
   const now = useNow()
   const board = useTaskBoard(account, snapshot, now)
   return (
@@ -154,12 +162,12 @@ function Plans({ account, snapshot }: { account: Account; snapshot: Snapshot }) 
         now={now}
         bell={<ReminderBell card="todo" uid={snapshot.uid} />}
       />
-      <ResinPlanCard account={account} takenAt={snapshot.takenAt} now={now} />
+      <ResinCard account={account} snapshot={snapshot} snapshots={snapshots} now={now} />
     </div>
   )
 }
 
-/** In place of the tasks and the resin plan while an older snapshot is shown. */
+/** In place of the to-do and the resin cards while an older snapshot is shown. */
 function LatestOnly() {
   return (
     <Notice

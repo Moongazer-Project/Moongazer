@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** The to-do card and the resin plan, and the planner's upgrade panel. */
+/** The to-do and the resin cards, and the planner's upgrade panel. */
 
 export const tasks = {
   countdown: {
@@ -132,11 +132,44 @@ export const tasks = {
 }
 
 export const resinPlan = {
-  title: "体力规划",
-  /** The header's note: the resin there is. */
-  original: (value: number, cap: number) => `原粹树脂 ${value}\u00a0/\u00a0${cap}`,
-  originalNotRead: "原粹树脂 未读取到",
+  title: "今日体力",
+  notRead: "未读取到",
+  fullIn: (duration: string) => `约 ${duration}后回满`,
+  full: "已回满",
+  usable: "每日刷新前共可用",
+  usableTip: (now: number, gain: number) => `现有 ${now}，每日刷新前还会恢复 ${gain}`,
+  halves: "周本减半",
+  halvesLeft: (n: number) => `剩 ${n} 次`,
   item: (name: string, count: number) => `${name} ${count}`,
+  /** In the cut's place where the day's resin reaches every row: what nothing takes. */
+  spare: (n: number) => `今天的体力剩余 ${n}`,
+  ready: (n: number) => `材料已够，可升级 ${n} 项`,
+  planner: "规划",
+  tags: {
+    weeklyBoss: "周本",
+    book: "天赋 · 今日开放",
+    weapon: "武器 · 今日开放",
+    boss: "Boss",
+    blossom: "地脉",
+    rest: "剩余体力",
+  },
+  /** A domain series by what its tiers' names share. */
+  series: (names: readonly string[], _shown: string) => {
+    let shared = names[0] ?? ""
+    for (const name of names) while (!name.startsWith(shared)) shared = shared.slice(0, -1)
+    return shared.replace(/[的之].?$/, "")
+  },
+  for: "给",
+  short: (n: string) => `缺 ${n}`,
+  runs: (n: number) => `${n} 次`,
+  aboutRuns: (n: number) => `约 ${n} 次`,
+  inAll: (n: number) => `共约 ${n} 次`,
+  half: "减半",
+  condensed: (n: number) => `×${n}`,
+  cut: "今天的体力到这里",
+  /** After the cut's words: the resin too little for the next row. */
+  cutLeft: (n: number) => `剩余 ${n}`,
+  more: (n: number) => `另有 ${n} 项`,
   training: {
     title: "砺行修远",
     value: (spent: number, goal: number) => `${spent} / ${goal}`,
@@ -145,39 +178,59 @@ export const resinPlan = {
   burst: {
     title: "紊乱爆发期",
     left: (time: string) => `剩余 ${time}`,
-    modesLabel: "紊乱爆发期的树脂用法",
     modes: { all: "圣遗物", prestige: "1200 勋望" },
-    /** Under the time left: what the chosen way means for the rows below. */
+    /** Beside the time left: what the chosen way means for the rows below. */
     notes: { all: "以下各项可暂缓", prestige: "目标 1200，平均每天 120" },
     all: "全部用于圣遗物：在幽境危战完成困难及以上难度的战斗后，于紊乱地脉花消耗树脂领取自选祝圣秘境的奖励。爆发期结束前，下方各项可暂缓。",
     prestige:
       "优先累计 1200 勋望：先在紊乱地脉花累计消耗 1200 树脂（整期 10 天，平均每天 120）领取启圣之尘，其余树脂按下方顺序使用。",
   },
+  anyBoss: {
+    name: "任选",
+    note: "规划所需之外，本周减半仍有剩余",
+  },
+  rest: { artifacts: "圣遗物秘境", note: "按“剩余体力”的设置安排" },
+  settings: {
+    title: "今日体力设置",
+    condensed: {
+      title: "浓缩树脂",
+      name: "计入浓缩树脂",
+      note: "用于秘境和地脉之花，1 个抵 3 次",
+    },
+    weekly: {
+      title: "周本",
+      which: "本周打哪些",
+      halves: { plan: "仅规划需要", all: "打满减半次数" },
+      fullPrice: "减半用完后继续打",
+      fullPriceNote: "仅限规划缺少的材料，每次 60 体力",
+    },
+    other: {
+      title: "其他",
+      rest: "剩余体力",
+      restNote: "规划所需打完后仍有剩余时",
+      uses: { none: "不安排", artifacts: "圣遗物秘境", mora: "摩拉", exp: "角色经验" },
+    },
+  },
   places: {
     weekly: "周本",
-    domains: "今日秘境",
     worldBoss: "世界 Boss",
-    blossoms: "地脉之花",
-    free: "不消耗树脂",
-    plan: "规划所需材料",
   },
-  weeklyLeft: (n: number) => `减半剩余 ${n} 次`,
-  weeklyNone: "本周减半已用完",
-  short: (n: number) => `缺 ${n} 种`,
-  more: (n: string) => `+${n}`,
   tomorrow: (names: string) => `明日开放：${names}`,
   blossomParts: { exp: "角色经验", mora: "摩拉" },
+  free: (parts: string) => `不花体力：${parts}`,
   freeParts: {
     specialty: (n: number) => `区域特产 ${n} 种`,
     enemy: (n: number) => `怪物掉落 ${n} 种`,
     weaponExp: "武器经验（锻造）",
   },
-  enough: "规划所需材料均已足够",
-  notToday: "不足的材料今明两天均无法获取",
-  items: "树脂道具",
-  noPlan: "在“规划”中添加目标后，将按地点列出不足的材料。",
-  allOff: "规划中的目标均已停用。",
-  openPlanner: "前往规划",
+  /** With nothing of the plan to list: why, then what to do about it. */
+  empty: {
+    noPlan: "暂无养成目标",
+    noPlanDetail: "在“规划”添加角色或武器的目标后，这里列出今天的体力打什么。",
+    allOff: "规划中的目标均已停用",
+    enough: "规划所需材料均已足够",
+    notToday: "今天没有需要消耗体力的规划材料",
+  },
   planFailed: (error: string) => (error ? `读取规划失败：${error}` : "读取规划失败"),
 }
 
