@@ -32,6 +32,7 @@ use super::collections::Collections;
 use super::formulas::Formulas;
 use super::furnishings::Furnishings;
 use super::pack::Pack;
+use super::reputation::Reputation;
 use super::stall::{self, Held, Stall};
 use super::takeoff::{self, TakeOffs};
 use super::{commissions, events, expeditions};
@@ -104,6 +105,8 @@ pub struct Decoder {
     /// The login's crafting formulas, likewise.
     formulas: Formulas,
     furnishings: Furnishings,
+    /// Tells the cities' reputation from what upstream mistakes for it.
+    reputation: Reputation,
     /// How the game says a slot was left empty.
     takeoffs: TakeOffs,
     locks: Locks,
@@ -339,6 +342,12 @@ impl Decoder {
             pack.game_data.recipes().cloned().unwrap_or_default(),
             pack.game_data.spincrystals().cloned().unwrap_or_default(),
         );
+        let reputation = Reputation::new(
+            pack.game_data
+                .exploration()
+                .map(|known| known.reputation_cities.clone())
+                .unwrap_or_default(),
+        );
         let (events_tx, events_rx) = mpsc::unbounded_channel();
         Self {
             generation: sniffer.session_generation(),
@@ -359,6 +368,7 @@ impl Decoder {
             collections,
             formulas: Formulas::new(pack.formula_items),
             furnishings: Furnishings::default(),
+            reputation,
             takeoffs: TakeOffs::default(),
             locks: Locks::default(),
             #[cfg(test)]
@@ -563,6 +573,7 @@ impl Decoder {
                     self.collections.new_login();
                     self.formulas.new_login();
                     self.furnishings.new_login();
+                    self.reputation.new_login();
                     self.causes.keep(false);
                     fed.new_login = true;
                 }
@@ -597,6 +608,9 @@ impl Decoder {
             let withheld = causes::withheld(&classified);
             let mut applied = Vec::new();
             for (id, found) in classified {
+                if self.reputation.is_mistaken(id, &found) {
+                    continue;
+                }
                 let kind = found.kind();
                 if let CommandMatch::Flat(flat) = &found {
                     self.takeoffs.learn(id, flat);

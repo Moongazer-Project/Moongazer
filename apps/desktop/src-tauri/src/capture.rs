@@ -51,6 +51,7 @@ pub mod npcap;
 mod pack;
 #[cfg(test)]
 mod replay;
+mod reputation;
 pub mod service;
 pub mod settings;
 mod settle;

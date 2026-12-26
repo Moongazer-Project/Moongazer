@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the to-dos of some events completing before their rewards were claimed.
 - Fixed some events not showing their reward progress since game version 7.3.
 - Added the missing drop sources of Fragile, Sturdy and Fossilized Bone Shards, and removed the repeated "Icewind Suite" from those of some materials.
+- Fixed wrong or missing Reputation levels on some accounts; your next login to the game corrects them.
 
 ## [0.8.4] - 2026-12-24
 
