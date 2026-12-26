@@ -222,6 +222,10 @@ fn main() {
             );
             Ok(())
         })
+        .on_page_load(|_, _| {
+            #[cfg(windows)]
+            background::page_loaded();
+        })
         .on_window_event(background::on_window_event)
         .invoke_handler(tauri::generate_handler![
             background::notify,
