@@ -41,7 +41,7 @@ export const ingame: Text["ingame"] = {
     steps: [
       "The game's window is 16:9, with HDR off.",
       "Auto sync is on and you are in the game world.",
-      'Once started, Moongazer switches to the game, opens the Artifacts tab of the Inventory and turns on "Show 5-star artifacts in order of acquisition". If the game explains locks or stars in a dialog, it ticks the box not to show it again and closes it. Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.',
+      "Once started, leave the mouse alone. Right-click or press Esc to stop at any time.",
     ],
     needElevation: "Moongazer has to run as administrator to send clicks to the game.",
     restart: "Restart as administrator",
@@ -92,8 +92,6 @@ export const ingame: Text["ingame"] = {
     button: "Find in the Inventory",
     label: (piece: string) => `Find "${piece}" in the Inventory`,
     title: (piece: string) => `Find "${piece}" in the Inventory`,
-    check:
-      "To make sure the right one is selected, Moongazer clicks its lock and clicks it back; the lock ends as it was. If the artifact is starred, it clicks the star back on too.",
     running: "Finding it in the game",
     done: "The artifact is selected in the Inventory.",
   },
@@ -105,9 +103,6 @@ export const ingame: Text["ingame"] = {
     removeTitle: (piece: string) => `Unstar "${piece}" in the game`,
     addNote: "Starring it locks it in the game too.",
     removeNote: "Unstarring it leaves its lock as it is.",
-    addCheck: "To make sure the right one is selected, Moongazer first clicks its lock.",
-    removeCheck:
-      "To make sure the right one is selected, Moongazer first clicks its lock and clicks it back.",
     added: "The artifact is starred in the game.",
     removed: "The artifact is no longer starred in the game.",
     changed: (piece: string) =>
@@ -128,9 +123,8 @@ export const ingame: Text["ingame"] = {
     separator: ", ",
     steps: [
       "The game's window is 16:9, with HDR off.",
-      "Auto sync is on and you are in the game world.",
-      "In the game, stand in the open world with no menu open, and not in a dialogue, a fight or a cutscene.",
-      "Once started, Moongazer switches to the game, finds the character on the character screen by filtering for its element and weapon, turns off the artifact list's set filter and resets its sort to the default, then finds each artifact by its place and equips it. To tell which character or artifact it is looking at, it clicks the lock and clicks it back, then clicks the star back on if the artifact is starred. If the game explains locks or stars in a dialog, it ticks the box not to show it again and closes it. Let go of the mouse and leave it alone. Right-click or press Esc to stop at any time.",
+      "Auto sync is on and you are in the open world: no menu open, and not in a dialogue, a fight or a cutscene.",
+      "Once started, leave the mouse alone. Right-click or press Esc to stop at any time.",
     ],
     running: (done: number, total: number) => `Equipped: ${done} / ${total}`,
     doneAll: (n: number) => `Equipped: ${n}.`,

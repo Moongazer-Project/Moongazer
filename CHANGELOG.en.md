@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
+- The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 
 ### Fixed
 
