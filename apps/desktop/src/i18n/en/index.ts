@@ -192,6 +192,7 @@ export const en: Text = {
       none: "With auto sync on, play time is recorded for each login.",
       spans: { today: "Today", week: "This week", month: "This month", total: "Total" },
       logins: (n: number, since: string) => `${n} ${plural(n, "login", "logins")} since ${since}`,
+      byReset: (reset: string) => `Days start at the server's daily reset (${reset})`,
       heat: {
         weekdays: ["Mon", "Wed", "Fri", "Sun"],
         day: (month: number, day: number, weekday: number) =>

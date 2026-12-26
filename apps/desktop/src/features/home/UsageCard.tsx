@@ -6,12 +6,12 @@ import { CardEmpty } from "@/components/CardEmpty"
 import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
 import { Tip } from "@/components/Tip"
-import { gameDay, type Zone } from "@/domain/gameTime"
+import { gameDay, nextDailyReset, type Zone } from "@/domain/gameTime"
 import { playedDays, usage } from "@/domain/usage"
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
 import { cn } from "@/lib/cn"
-import { formatDate, formatDuration } from "@/lib/format"
+import { formatDate, formatDuration, formatTime } from "@/lib/format"
 import { HeatLegend, PlayHeat, WEEKS } from "./PlayHeat"
 
 const h = text.home.usage
@@ -64,7 +64,8 @@ export function UsageCard({ snapshots, now, zone, className }: Props) {
           </dl>
           <PlayHeat days={playedDays(snapshots, now, zone, WEEKS)} since={gameDay(since, zone)} />
           <div className="tabular mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted">
-            {h.logins(played.logins, formatDate(since))}
+            <span>{h.logins(played.logins, formatDate(since))}</span>
+            <span>{h.byReset(formatTime(nextDailyReset(now, zone)))}</span>
             <HeatLegend />
           </div>
         </div>

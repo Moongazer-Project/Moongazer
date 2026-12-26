@@ -175,6 +175,8 @@ export const zh = {
       none: "开启自动同步后，将按每次登录记录游戏时长。",
       spans: { today: "今日", week: "本周", month: "本月", total: "累计" },
       logins: (n: number, since: string) => `自 ${since} 起共登录 ${n} 次`,
+      /** When the server's day begins, in local time. */
+      byReset: (reset: string) => `按服务器每日刷新（${reset}）分天`,
       /** The heat map of the days. */
       heat: {
         /** Beside every other row, from Monday. */
