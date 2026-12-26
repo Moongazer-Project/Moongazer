@@ -63,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the Visions of Aino, Jahoda and Illuga being called "Moon Wheel".
 - Fixed the to-dos of some events completing before their rewards were claimed.
 - Fixed some events not showing their reward progress since game version 7.3.
+- Fixed the Traveler's stats and builds leaving out the bonuses for resonating with each element after Song of the Welkin Moon: Act VIII.
 - Added the missing drop sources of Fragile, Sturdy and Fossilized Bone Shards, and removed the repeated "Icewind Suite" from those of some materials.
 - Fixed wrong or missing Reputation levels on some accounts; your next login to the game corrects them.
 - Fixed finished quests with some of their parts still shown as incomplete.
