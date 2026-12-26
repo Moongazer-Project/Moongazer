@@ -4,6 +4,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { artifactMarks } from "@/domain/artifactMark"
+import type { SoloGear } from "@/domain/gearSolo"
 import type { Artifact, Character, SlotKey } from "@/domain/good"
 import { text } from "@/i18n"
 
@@ -11,6 +12,7 @@ import { text } from "@/i18n"
 vi.stubGlobal("location", { hash: "" })
 vi.stubGlobal("addEventListener", () => {})
 const { ArtifactsView } = await import("./ArtifactsView")
+const { SharesCard } = await import("./SharesCard")
 
 const t = text.characterDetail
 
@@ -35,10 +37,42 @@ const view = (props: Partial<Parameters<typeof ArtifactsView>[0]> = {}) =>
       characterKey="FakeHero"
       artifacts={[piece("flower"), piece("plume")]}
       marks={undefined}
-      swaps={new Map()}
+      suggested={undefined}
       {...props}
     />,
   )
+
+/** What the optimizer has for a character alone, of the parts read here. */
+const solo = (now: object = {}, member: object = {}) => {
+  const worn = [{ artifact: piece("flower") }, { artifact: piece("plume") }]
+  const reading = {
+    value: 1000,
+    kind: "damage",
+    entry: "FakeEntry",
+    title: "Fake hit",
+    stats: { enerRech_: 120 },
+    outside: 0,
+    short: 0,
+  }
+  return {
+    member: {
+      pins: [],
+      useful: true,
+      worn,
+      picks: [{ artifact: piece("flower") }, worn[1]],
+      now: { ...reading, ...now },
+      next: { ...reading, value: 1100 },
+      ...member,
+    },
+    slots: [{ slot: "flower", back: { ...reading, value: 1000 } }],
+    makeup: {
+      now: [
+        { key: "critRate_", amount: 600 },
+        { key: "base", amount: 400 },
+      ],
+    },
+  } as unknown as SoloGear
+}
 
 describe("ArtifactsView", () => {
   it("boxes each piece's icon in the colors of its rarity", () => {
@@ -51,16 +85,11 @@ describe("ArtifactsView", () => {
     expect(view({ artifacts: [] })).toContain(text.characters.noArtifacts)
   })
 
-  it("marks the pieces the optimizer would change, with a number where there is one", () => {
+  it("marks the pieces the optimizer would change with how much more that does", () => {
     expect(view()).not.toContain(t.swappable)
-    const html = view({
-      swaps: new Map<SlotKey, string | undefined>([
-        ["flower", "+3.9%"],
-        ["plume", undefined],
-      ]),
-    })
-    expect(html.split(t.swappable)).toHaveLength(3)
-    expect(html).toContain("+3.9%")
+    const html = view({ suggested: { solo: solo(), seeds: "working" } })
+    expect(html.split(t.swappable)).toHaveLength(2)
+    expect(html).toContain("+10.0%")
   })
 
   it("marks the lowest score only where the pieces differ", () => {
@@ -87,5 +116,67 @@ describe("ArtifactsView", () => {
     expect(html.split(`>2.0</span> / ≈3.1`)).toHaveLength(2)
     expect(html.split(`>2.0</span> / ≈2.0`)).toHaveLength(2)
     expect(html).toContain(`${t.rollsShort} 4.0 ${t.rollsOf("≈5.1")}`)
+  })
+})
+
+describe("SharesCard", () => {
+  const card = (
+    answer: Parameters<typeof SharesCard>[0]["solo"],
+    props: Partial<Parameters<typeof SharesCard>[0]> = {},
+  ) =>
+    renderToStaticMarkup(
+      <SharesCard
+        characterKey="FakeHero"
+        solo={answer}
+        isCustom={false}
+        isExpected={false}
+        {...props}
+      />,
+    )
+
+  it("names the parts of the number in their fixed order, with their shares", () => {
+    const html = card(solo())
+    expect(html).toContain(text.shares.titles.damage)
+    expect(html).toContain("1,000")
+    expect(html).toContain(t.sharesBy("Fake hit"))
+    expect(html.indexOf("40%")).toBeLessThan(html.indexOf("60%"))
+    expect(html).toContain(text.shares.alone)
+  })
+
+  it("tells the Energy Recharge where the build asks for some, short or not", () => {
+    expect(card(solo())).not.toContain(t.tiles.met)
+    expect(card(solo({}, { erFloor: 110 }))).toContain(t.tiles.met)
+    expect(card(solo({}, { erFloor: 130 }))).toContain(text.shares.floor("120%", "130%"))
+    const own = { limits: { enerRech_: { min: 160 } } }
+    expect(card(solo({}, own))).toContain(text.shares.floor("120%", "160%"))
+  })
+
+  it("tells a shortage of Energy Recharge also where some of it counts", () => {
+    const makeup = { now: [{ key: "enerRech_", amount: 1000 }] }
+    const by = (erFloor: number) => card({ ...solo({}, { erFloor }), makeup } as never)
+    expect(by(130)).toContain(text.shares.floor("120%", "130%"))
+    expect(by(110)).not.toContain(t.tiles.met)
+  })
+
+  it("names whose weights the effective rolls go by", () => {
+    const answer = solo({ kind: "weights" })
+    expect(card(answer)).toContain(t.sharesByWeights)
+    expect(card(answer, { isCustom: true })).toContain(t.sharesByOwn)
+  })
+
+  it("says when pieces are counted at their highest level", () => {
+    expect(card(solo())).not.toContain(text.gear.team.expected)
+    expect(card(solo(), { isExpected: true })).toContain(text.gear.team.expected)
+  })
+
+  it("says that nothing past 100% CRIT Rate counts", () => {
+    expect(card(solo({ critRate: 128.7 }))).toContain(text.gear.stats.overflowIn("129%"))
+    expect(card(solo({ critRate: 90 }))).not.toContain("90%")
+  })
+
+  it("says what there is in place of an answer", () => {
+    expect(card("working")).toContain(t.calculating)
+    expect(card("failed")).toContain(text.gear.team.failed)
+    expect(card(undefined)).toContain(t.noBuild)
   })
 })

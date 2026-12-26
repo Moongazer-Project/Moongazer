@@ -1235,6 +1235,11 @@ export const zh = {
     calculating: "计算中…",
     noBuild: "暂无配装方案。",
     swappable: "可换",
+    /** The entry a number is of. */
+    sharesBy: (entry: string) => `按“${entry}”计`,
+    /** The build's own weights, not those the score goes by. */
+    sharesByWeights: "按配装方案的词条权重计",
+    sharesByOwn: "按自定义权重计",
     /** The overview's numbers. */
     tiles: {
       swap: (n: number) => `换 ${n} 件`,

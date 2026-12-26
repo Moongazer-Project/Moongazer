@@ -706,7 +706,7 @@ export const en: Text = {
       other: "Breakdown",
       weights: "Effective rolls breakdown",
     },
-    alone: "One character alone, without teammates' buffs",
+    alone: "One character, without team buffs",
     byWeights: "By stat weights",
     base: "Base",
     otherElement: "Elemental",
@@ -1303,6 +1303,11 @@ export const en: Text = {
     calculating: "Calculating…",
     noBuild: "No build for this character yet.",
     swappable: "Can swap",
+    /** The entry a number is of. */
+    sharesBy: (entry: string) => `By "${entry}"`,
+    /** The build's own weights, not those the score goes by. */
+    sharesByWeights: "By the build's stat weights",
+    sharesByOwn: "By custom weights",
     /** The overview's numbers. */
     tiles: {
       swap: (n: number) => `Change ${n}`,
@@ -1340,7 +1345,7 @@ export const en: Text = {
     rollsEffective: "Effective",
     rollsShort: "Effective",
     /** What the bars of the table stand for. */
-    rollsKeys: { longer: "Longer: more rolls", fainter: "Fainter: less weight" },
+    rollsKeys: { longer: "Length: rolls", fainter: "Shade: weight" },
     /** After the effective ones: how many rolls there are in all. */
     rollsOf: (count: string) => `/ ${count}`,
     rollsMainOnly: "Main stat only",

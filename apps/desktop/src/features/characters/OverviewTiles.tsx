@@ -172,16 +172,21 @@ function rechargeTile(solo: Answer<SoloGear>, recharge: number | undefined): Sai
   return {
     value: whole("enerRech_", amount, { min }),
     tone: isMet ? undefined : "text-(--warn)",
-    beside: !!min && isMet && (
-      <Tag tone="ok" className="gap-1 self-center rounded-full">
-        <Check aria-hidden size={11} />
-        {t.tiles.met}
-      </Tag>
-    ),
+    beside: !!min && isMet && <MetTag />,
     bar: amount / 200,
     floor: min && min / 200,
     under: min ? t.tiles.floor(whole("enerRech_", min)) : undefined,
   }
+}
+
+/** That the Energy Recharge is enough for the build. */
+export function MetTag() {
+  return (
+    <Tag tone="ok" className="gap-1 self-center rounded-full">
+      <Check aria-hidden size={11} />
+      {t.tiles.met}
+    </Tag>
+  )
 }
 
 function seedTile(seeds: Answer<SeedSum>): Said {

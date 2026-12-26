@@ -3,27 +3,32 @@
 
 import { EmptyLine } from "@/components/EmptyState"
 import type { ArtifactMarks } from "@/domain/artifactMark"
-import type { Artifact, SlotKey } from "@/domain/good"
+import { upgradesLeft } from "@/domain/artifactValue"
+import type { Artifact } from "@/domain/good"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { useGearViewStore } from "@/stores/gearViewStore"
 import { bySlot } from "./artifacts"
 import { DetailCard } from "./DetailCard"
 import { PieceCard } from "./PieceCard"
 import { RollsCard } from "./RollsCard"
 import { rollRows, sumRolls } from "./rolls"
+import { SharesCard } from "./SharesCard"
 import { TotalCard } from "./TotalCard"
+import { type Suggested, swapsOf } from "./useSuggested"
 
 type Props = {
   characterKey: string
   artifacts: Artifact[]
   marks: ArtifactMarks | undefined
-  /** The slots whose piece the optimizer would change, and how much more each change does. */
-  swaps: ReadonlyMap<SlotKey, string | undefined>
+  suggested: Suggested | undefined
 }
 
-/** The artifacts tab: the pieces and their score, beside the rolls counted by stat. */
-export function ArtifactsView({ characterKey, artifacts, marks, swaps }: Props) {
+/** The artifacts tab: the pieces and their score, beside what their stats do and add up to. */
+export function ArtifactsView({ characterKey, artifacts, marks, suggested }: Props) {
   const pieces = bySlot(artifacts)
+  const swaps = swapsOf(suggested)
+  const expected = useGearViewStore(s => s.expected)
   if (pieces.length === 0) {
     return (
       <DetailCard title={text.characterDetail.artifacts}>
@@ -52,7 +57,17 @@ export function ArtifactsView({ characterKey, artifacts, marks, swaps }: Props) 
         ))}
         {marks && <TotalCard characterKey={characterKey} pieces={pieces} marks={marks} />}
       </div>
-      {marks && <RollsCard rows={rollRows(characterKey, marks, pieces)} />}
+      {marks && (
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <SharesCard
+            characterKey={characterKey}
+            solo={suggested?.solo}
+            isCustom={!!marks.rules.custom}
+            isExpected={expected && pieces.some(piece => upgradesLeft(piece) > 0)}
+          />
+          <RollsCard rows={rollRows(characterKey, marks, pieces)} />
+        </div>
+      )}
     </div>
   )
 }

@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Artifacts page has the same bar, with main stat and substats added; the cards are smaller, and equipped artifacts show their score.
 - Character details have a new look with the character's splash art, and a Progression tab with the materials still short for Lv. 90 and talents Lv. 10.
 - The Overview tab of a character's details shows what the Optimizer would gain, whether the Energy Recharge is enough and the artifacts worth leveling, marks the artifacts to swap, and leads to the character's parties, plan and wishes.
-- The Artifacts tab of a character's details shows each artifact's effective rolls and what swapping it would gain, and counts rolls with bars.
+- The Artifacts tab of a character's details shows which stats the damage comes from, each artifact's effective rolls and what swapping it would gain, and counts rolls with bars.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

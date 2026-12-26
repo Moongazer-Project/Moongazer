@@ -96,7 +96,7 @@ export function SoloShares({ solo, swaps }: Props) {
 }
 
 /** An amount as text: points as rolls, and a decimal where even the most there is is small. */
-function sizeOf(kind: Reading["kind"], value: number, most: number) {
+export function sizeOf(kind: Reading["kind"], value: number, most: number) {
   if (kind === BY_WEIGHTS) return t.rolls((value / ROLL_POINTS).toFixed(1))
   return most < 100 ? value.toFixed(1) : formatNumber(Math.round(value))
 }

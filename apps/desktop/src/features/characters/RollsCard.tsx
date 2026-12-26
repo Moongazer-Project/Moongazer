@@ -37,7 +37,7 @@ export function RollsCard({ rows }: { rows: readonly RollRow[] }) {
           {`${t.rollsShort} ${total.effective.toFixed(1)} ${t.rollsOf(countText(total))}`}
         </span>
       }
-      className="min-w-0"
+      className="min-w-0 flex-1"
     >
       <ul aria-hidden className="mb-1 flex flex-wrap gap-x-2 text-[11px] text-muted">
         <Key className="bg-accent">{t.rollsKeys.longer}</Key>
