@@ -1,31 +1,18 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import {
-  Armchair,
-  BookOpenCheck,
-  ChevronRight,
-  Disc3,
-  Feather,
-  Fish,
-  GalleryHorizontalEnd,
-  Layers,
-  Library,
-  type LucideIcon,
-  PawPrint,
-  ScrollText,
-  Shirt,
-  Trophy,
-  Utensils,
-} from "lucide-react"
+import { ChevronRight, Library } from "lucide-react"
 import { type CSSProperties, type ReactNode, useMemo } from "react"
 import { Bar } from "@/components/Bar"
 import { CardHeader } from "@/components/CardHeader"
+import { CollectionIcon } from "@/components/CollectionIcon"
+import { GameIcon } from "@/components/GameIcon"
 import { LinkButton } from "@/components/LinkButton"
 import { Panel } from "@/components/Panel"
 import { RollingNumber } from "@/components/RollingNumber"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
+import { lookup } from "@/domain/names"
 import { PARTS } from "@/features/collection/parts"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
@@ -37,20 +24,20 @@ import { collectionProgress, PART_KEYS, type PartKey, type Progress } from "./co
 
 const t = text.collections
 
-/** Each part's icon, color and name; the name is its page's title. */
-const LOOKS: Record<PartKey, { icon: LucideIcon; hue: string; title: string }> = {
-  achievements: { icon: Trophy, hue: "var(--gold-fg)", title: text.achievementPage.title },
-  furnishings: { icon: Armchair, hue: "var(--el-anemo)", title: text.collection.furnishing.title },
-  anecdotes: { icon: ScrollText, hue: "var(--el-electro)", title: text.anecdotePage.title },
-  quests: { icon: BookOpenCheck, hue: "var(--el-hydro)", title: text.questPage.title },
-  arcana: { icon: GalleryHorizontalEnd, hue: "var(--purple-fg)", title: text.arcanaPage.title },
-  spincrystals: { icon: Disc3, hue: "var(--el-cryo)", title: text.spincrystalPage.title },
-  cooking: { icon: Utensils, hue: "var(--el-pyro)", title: text.cookingPage.title },
-  fishing: { icon: Fish, hue: "var(--el-dendro)", title: text.fishingPage.title },
+/** Each part's color and name; the name is its page's title. */
+const LOOKS: Record<PartKey, { hue: string; title: string }> = {
+  achievements: { hue: "var(--gold-fg)", title: text.achievementPage.title },
+  furnishings: { hue: "var(--el-anemo)", title: text.collection.furnishing.title },
+  anecdotes: { hue: "var(--el-electro)", title: text.anecdotePage.title },
+  quests: { hue: "var(--el-hydro)", title: text.questPage.title },
+  arcana: { hue: "var(--purple-fg)", title: text.arcanaPage.title },
+  spincrystals: { hue: "var(--el-cryo)", title: text.spincrystalPage.title },
+  cooking: { hue: "var(--el-pyro)", title: text.cookingPage.title },
+  fishing: { hue: "var(--el-dendro)", title: text.fishingPage.title },
 }
 
 const TILE =
-  "glass-inset grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 rounded-[12px] bg-surface-secondary px-3 py-2 text-left"
+  "@container/part glass-inset grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 rounded-[12px] bg-surface-secondary px-3 py-2 text-left"
 
 /**
  * The collection, a tile each: the parts with a page show how far the account is and open that
@@ -66,8 +53,6 @@ export function CollectionGrid({ account }: { account: Account }) {
   )
   const c = account.collections
   const notes: Partial<Record<PartKey, ReactNode>> = {
-    achievements:
-      primogemsLeft === undefined ? undefined : text.collection.achievementsLeft(primogemsLeft),
     anecdotes: sealsFull ? <span className="text-(--gold-fg)">{t.sealsFull}</span> : undefined,
   }
   // The furnishings open on the tab last used.
@@ -84,30 +69,34 @@ export function CollectionGrid({ account }: { account: Account }) {
         {PART_KEYS.map(key => (
           <PartTile
             key={key}
-            look={LOOKS[key]}
+            part={key}
             progress={parts[key]}
             note={notes[key]}
+            primogems={key === "achievements" ? primogemsLeft : undefined}
             onPress={() => navigate("collection", routes[key])}
           />
         ))}
-        <CountTile icon={Shirt} label={t.outfits} value={c?.outfits} />
-        <CountTile icon={Feather} label={t.gliders} value={c?.gliders} />
-        <CountTile icon={Layers} label={t.tcgCards} value={c?.tcgCards} />
-        <CountTile icon={PawPrint} label={t.livingBeings} value={c?.livingBeings} />
+        <CountTile of="outfits" label={t.outfits} value={c?.outfits} />
+        <CountTile of="gliders" label={t.gliders} value={c?.gliders} />
+        <CountTile of="tcgCards" label={t.tcgCards} value={c?.tcgCards} />
+        <CountTile of="livingBeings" label={t.livingBeings} value={c?.livingBeings} />
       </div>
     </Panel>
   )
 }
 
 type PartProps = {
-  look: (typeof LOOKS)[PartKey]
+  part: PartKey
   progress: Progress | undefined
   /** In the place of the percentage. */
   note: ReactNode
+  /** What the part still gives, beside its count where there is room. */
+  primogems: number | undefined
   onPress: () => void
 }
 
-function PartTile({ look, progress, note, onPress }: PartProps) {
+function PartTile({ part, progress, note, primogems, onPress }: PartProps) {
+  const look = LOOKS[part]
   const shown = note ?? (progress && text.collection.percent(progress.done, progress.total))
   return (
     <button
@@ -119,7 +108,7 @@ function PartTile({ look, progress, note, onPress }: PartProps) {
         "cursor-pointer transition-colors duration-200 ease-[ease] hover:bg-[color-mix(in_oklab,var(--surface-secondary),var(--foreground)_6%)] focus-visible:outline-2 focus-visible:outline-(--focus) focus-visible:outline-offset-2 motion-reduce:transition-none",
       )}
     >
-      <TileIcon icon={look.icon} />
+      <CollectionIcon of={part} label={look.title} className="size-9 text-[14px]" />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex items-center gap-0.5 text-[12px] text-muted">
           <Tip whenCut content={look.title} className="truncate">
@@ -133,6 +122,7 @@ function PartTile({ look, progress, note, onPress }: PartProps) {
             <span className="ml-1 font-normal text-[11px] text-muted">
               / {formatNumber(progress.total)}
             </span>
+            {primogems ? <PrimogemsLeft count={primogems} /> : null}
           </span>
         ) : (
           <span className="text-[13px] text-muted leading-6">{text.snapshot.notRead}</span>
@@ -154,12 +144,33 @@ function PartTile({ look, progress, note, onPress }: PartProps) {
   )
 }
 
-type CountProps = { icon: LucideIcon; label: string; value: number | undefined }
-
-function CountTile({ icon, label, value }: CountProps) {
+/** The Primogems still to be had: the icon and how many, in words in the tip. */
+function PrimogemsLeft({ count }: { count: number }) {
+  const { icon, name } = lookup("materials", "Primogem")
+  const words = text.collection.achievementsLeft(count)
   return (
-    <div style={{ "--hue": "var(--muted)" } as CSSProperties} className={TILE}>
-      <TileIcon icon={icon} />
+    <Tip
+      role="img"
+      aria-label={words}
+      content={words}
+      className="ml-2 hidden items-center gap-0.5 align-[-2px] text-[13px] @[208px]/part:inline-flex"
+    >
+      <GameIcon icon={icon} label={name} placeholder="" className="size-4" />
+      {formatNumber(count)}
+    </Tip>
+  )
+}
+
+type CountProps = {
+  of: "outfits" | "gliders" | "tcgCards" | "livingBeings"
+  label: string
+  value: number | undefined
+}
+
+function CountTile({ of, label, value }: CountProps) {
+  return (
+    <div className={TILE}>
+      <CollectionIcon of={of} label={label} className="size-9 text-[14px]" />
       <span className="flex min-w-0 flex-col leading-tight">
         <Tip whenCut content={label} className="truncate text-[12px] text-muted">
           {label}
@@ -173,16 +184,5 @@ function CountTile({ icon, label, value }: CountProps) {
         )}
       </span>
     </div>
-  )
-}
-
-function TileIcon({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span
-      aria-hidden
-      className="grid size-8 place-items-center rounded-[8px] bg-[color-mix(in_oklab,var(--hue)_22%,transparent)] text-(--hue)"
-    >
-      <Icon size={18} />
-    </span>
   )
 }
