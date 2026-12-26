@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed locking, starring or finding an artifact in the game possibly changing the lock or star of another artifact when the game's hint is slow to close.
 - Fixed Skirk's The Seven-Shifting Serpent, Sandrone's Stellar Linchpin and a few others turning into "Vision" on hover.
 - Fixed the Visions of Aino, Jahoda and Illuga being called "Moon Wheel".
+- Fixed the to-dos of some events completing before their rewards were claimed.
+- Fixed some events not showing their reward progress since game version 7.3.
 - Added the missing drop sources of Fragile, Sturdy and Fossilized Bone Shards, and removed the repeated "Icewind Suite" from those of some materials.
 
 ## [0.8.4] - 2026-12-24

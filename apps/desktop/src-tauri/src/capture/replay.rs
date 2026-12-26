@@ -3,8 +3,8 @@
 
 //! The regression test: a recorded login must decode to the same export
 //! Teyvat.me Capture makes of it, but for the anecdotes recorded while
-//! playing, the commissions the progress notify told and the artifacts taken
-//! off, and must leave no UID in the log.
+//! playing, the commissions the progress notify told, the artifacts taken
+//! off and the events' counters to 1, and must leave no UID in the log.
 //!
 //! It needs a real login, so it is ignored unless asked for:
 //!
@@ -288,6 +288,12 @@ fn matches_the_reference(dir: &Path) -> bool {
         "commission fields told by the progress notify: {}",
         counted - differing.len()
     );
+    let told = differing.len();
+    differing.retain(|path, _| !counted_to_one(path, &ours, &reference));
+    println!(
+        "event counters to 1 upstream reads as not begun: {}",
+        told - differing.len()
+    );
     for (path, count) in &differing {
         println!("differs at {path}: {count}");
     }
@@ -389,6 +395,21 @@ fn told_by_the_progress_notify(path: &str, ours: &Value, reference: &Value) -> b
         ".gi_tasks.commissions.claimed" => ours["claimed"] == true,
         _ => false,
     }
+}
+
+/// The progress of a finished counter to 1. When an event has no others,
+/// upstream cannot tell the progress and writes 0 (see events.rs).
+fn counted_to_one(path: &str, ours: &Value, reference: &Value) -> bool {
+    let Some((event, counter)) = path
+        .strip_prefix(".gi_events.")
+        .and_then(|rest| rest.strip_suffix(".progress"))
+        .and_then(|rest| rest.split_once(".progress."))
+    else {
+        return false;
+    };
+    let ours = &ours["gi_events"][event]["progress"][counter];
+    let reference = &reference["gi_events"][event]["progress"][counter];
+    ours["total"] == 1 && ours["progress"] == 1 && reference["progress"] == 0
 }
 
 /// The chain test's step: after each export it skips 1/`CHAIN_POINTS` of the
