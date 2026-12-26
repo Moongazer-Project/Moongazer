@@ -485,6 +485,22 @@ describe("teamGear", () => {
     ).toEqual(team.members.map(({ character, kept, worn }) => ({ character, kept, worn })))
   })
 
+  it("counts a weapon as at its highest level only along with the pieces", () => {
+    const pieces = [...five("GladiatorsFinale", LOW, "HuTao"), ...five("NoblesseOblige", CRIT)]
+    const by = (level: number, ascension: number, expected: boolean) => {
+      const weapon = { key: "StaffOfHoma", level, ascension, refinement: 1, lock: false }
+      const source = { ...account(pieces), weapons: [{ ...weapon, location: "HuTao" }] }
+      const options = { fromOthers: false, expected }
+      return {
+        team: teamGear(source, gear(), options),
+        goals: buildGoals(source, gear(), "HuTao", options),
+      }
+    }
+    expect(by(20, 1, true)).toEqual(by(90, 6, true))
+    const [low, top] = [by(20, 1, false), by(90, 6, false)].map(({ team }) => team.members[0]?.now)
+    expect(low?.value).toBeLessThan(top?.value ?? 0)
+  })
+
   it("comes back from the worker with the account's own pieces", () => {
     const pieces = [...five("GladiatorsFinale", LOW, "Arlecchino"), ...five("NoblesseOblige", CRIT)]
     const team = teamGear(account(pieces), gear(), OWN)

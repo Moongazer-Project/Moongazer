@@ -13,6 +13,7 @@ vi.stubGlobal("location", { hash: "" })
 vi.stubGlobal("addEventListener", () => {})
 const { ArtifactsView } = await import("./ArtifactsView")
 const { SharesCard } = await import("./SharesCard")
+const { useGearViewStore } = await import("@/stores/gearViewStore")
 
 const t = text.characterDetail
 
@@ -35,6 +36,7 @@ const view = (props: Partial<Parameters<typeof ArtifactsView>[0]> = {}) =>
   renderToStaticMarkup(
     <ArtifactsView
       characterKey="FakeHero"
+      weapon={undefined}
       artifacts={[piece("flower"), piece("plume")]}
       marks={undefined}
       suggested={undefined}
@@ -90,6 +92,27 @@ describe("ArtifactsView", () => {
     const html = view({ suggested: { solo: solo(), seeds: "working" } })
     expect(html.split(t.swappable)).toHaveLength(2)
     expect(html).toContain("+10.0%")
+  })
+
+  it("names the option that counts what is below its highest level as at it", () => {
+    const character = { key: "FakeHero", constellation: 0 } as Character
+    const says = (expected: boolean, level: number, artifacts = [piece("flower")]) => {
+      // What is rendered to text reads the stores as they started.
+      useGearViewStore.getInitialState().expected = expected
+      const weapon = { key: "StaffOfHoma", level, ascension: 6, refinement: 1 }
+      const html = view({
+        weapon: { ...weapon, location: "FakeHero", lock: false },
+        artifacts,
+        marks: artifactMarks(character, undefined, artifacts),
+        suggested: { solo: solo(), seeds: "working" },
+      })
+      useGearViewStore.getInitialState().expected = false
+      return html.includes(text.gear.team.expected)
+    }
+    expect(says(true, 80)).toBe(true)
+    expect(says(true, 90)).toBe(false)
+    expect(says(true, 90, [piece("flower", { level: 16 })])).toBe(true)
+    expect(says(false, 80, [piece("flower", { level: 16 })])).toBe(false)
   })
 
   it("marks the lowest score only where the pieces differ", () => {

@@ -4,7 +4,8 @@
 import { EmptyLine } from "@/components/EmptyState"
 import type { ArtifactMarks } from "@/domain/artifactMark"
 import { upgradesLeft } from "@/domain/artifactValue"
-import type { Artifact } from "@/domain/good"
+import type { Artifact, Weapon } from "@/domain/good"
+import { maxedWeapon } from "@/domain/stats"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useGearViewStore } from "@/stores/gearViewStore"
@@ -19,16 +20,20 @@ import { type Suggested, swapsOf } from "./useSuggested"
 
 type Props = {
   characterKey: string
+  weapon: Weapon | undefined
   artifacts: Artifact[]
   marks: ArtifactMarks | undefined
   suggested: Suggested | undefined
 }
 
 /** The artifacts tab: the pieces and their score, beside what their stats do and add up to. */
-export function ArtifactsView({ characterKey, artifacts, marks, suggested }: Props) {
+export function ArtifactsView({ characterKey, weapon, artifacts, marks, suggested }: Props) {
   const pieces = bySlot(artifacts)
   const swaps = swapsOf(suggested)
   const expected = useGearViewStore(s => s.expected)
+  const isBelowMax =
+    pieces.some(piece => upgradesLeft(piece) > 0) ||
+    (weapon !== undefined && maxedWeapon(weapon) !== weapon)
   if (pieces.length === 0) {
     return (
       <DetailCard title={text.characterDetail.artifacts}>
@@ -63,7 +68,7 @@ export function ArtifactsView({ characterKey, artifacts, marks, suggested }: Pro
             characterKey={characterKey}
             solo={suggested?.solo}
             isCustom={!!marks.rules.custom}
-            isExpected={expected && pieces.some(piece => upgradesLeft(piece) > 0)}
+            isExpected={expected && isBelowMax}
           />
           <RollsCard rows={rollRows(characterKey, marks, pieces)} />
         </div>

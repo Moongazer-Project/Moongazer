@@ -68,7 +68,10 @@ type GearViewState = {
   fought: boolean
   /** Whether a character may take pieces worn by those that pick after it. Kept between runs. */
   fromOthers: boolean
-  /** Whether a piece below its highest level counts by what levelling is expected to give. Kept between runs. */
+  /**
+   * Whether what is below its highest level counts as at it: a weapon, and a piece by what levelling
+   * is expected to give. Kept between runs.
+   */
   expected: boolean
   /** Whether the tiers show the characters the account does not have. Kept between runs. */
   unowned: boolean

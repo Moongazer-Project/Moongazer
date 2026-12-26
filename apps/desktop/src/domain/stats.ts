@@ -115,6 +115,18 @@ export function weaponStats(weapon: Weapon): WeaponStats | undefined {
   }
 }
 
+/** A weapon as at its highest level, its refinement as it is; the same one where it is there already. */
+export function maxedWeapon(weapon: Weapon): Weapon {
+  const entry = Object.hasOwn(table.weaponStats, weapon.key)
+    ? table.weaponStats[weapon.key]
+    : undefined
+  if (!entry) return weapon
+  // 1- and 2-star weapons have four ascensions, not six, and stop at level 70.
+  const ascension = (entry.atk.ascension?.length ?? 1) - 1
+  const level = ascension < 6 ? 70 : 90
+  return weapon.level >= level ? weapon : { ...weapon, level, ascension }
+}
+
 /**
  * The panel stats of a character with its weapon and artifacts. None for
  * characters the data has no numbers for: the Manekins and keys newer than

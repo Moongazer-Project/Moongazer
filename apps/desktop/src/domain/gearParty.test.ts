@@ -215,6 +215,23 @@ describe("partyGear", () => {
     expect(new Set(five).size).toBe(15)
   })
 
+  it("counts a weapon as at its highest level only along with the pieces", () => {
+    const all = [...worn("Arlecchino"), ...worn("HuTao")]
+    const nowOf = (level: number, ascension: number, expected: boolean) => {
+      const weapon = { key: "StaffOfHoma", level, ascension, refinement: 1, lock: false }
+      const source = {
+        characters: KEYS.map(hero),
+        weapons: [{ ...weapon, location: "HuTao" }],
+        artifacts: all,
+      }
+      const party = { members: ["HuTao", "Arlecchino"], main: "HuTao" }
+      const { team } = partyGear(source, gear(), party, { expected }) ?? {}
+      return team?.members.find(({ character }) => character.key === "HuTao")?.now.value ?? 0
+    }
+    expect(nowOf(20, 1, true)).toBe(nowOf(90, 6, true))
+    expect(nowOf(20, 1, false)).toBeLessThan(nowOf(90, 6, false))
+  })
+
   it("is none for fewer than two members", () => {
     expect(run(worn("HuTao"), ["HuTao"])).toBeUndefined()
     expect(run(worn("HuTao"), ["HuTao", "NotInTheAccount"])).toBeUndefined()

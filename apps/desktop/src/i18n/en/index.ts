@@ -890,8 +890,9 @@ export const en: Text = {
       optionsLabel: "Optimizer options",
       fromOthers: "May take artifacts from characters lower in the list",
       fromOthersHint: "When off, picks only from unequipped artifacts.",
-      expected: "Count unleveled artifacts by their expected score at max level",
-      expectedHint: "When off, counts artifacts at their current level.",
+      expected: "Count weapons and artifacts as at max level",
+      expectedHint:
+        "Artifacts count by the average result of leveling, weapons at max level. When off, both count at their current level.",
       same: "Already the best",
       change: (n: number) => `${n} new`,
       build: "Build",

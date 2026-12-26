@@ -23,12 +23,15 @@ import type { Reading } from "./gearJudge"
 import { heldPins } from "./gearPins"
 import { pickOrder } from "./gearTiers"
 import { type Artifact, type Character, SLOTS, type SlotKey, type Weapon } from "./good"
-import type { Gains } from "./stats"
+import { type Gains, maxedWeapon } from "./stats"
 
 export type TeamOptions = {
   /** Whether a character may take pieces worn by those that pick after it. */
   fromOthers: boolean
-  /** Whether a piece below its highest level counts by the average of what levelling gives. */
+  /**
+   * Whether a piece below its highest level counts by the average of what levelling gives, and a
+   * weapon as at its highest.
+   */
   expected: boolean
 }
 
@@ -109,8 +112,8 @@ export type Source = Pick<Account, "characters" | "weapons" | "artifacts"> & {
   travelerGains?: Gains
 }
 
-/** The characters that can be geared, each with what it wears. */
-export function gearable(account: Source, gear: Pick<GearData, "weights">) {
+/** The characters that can be geared, each with what it wears; `expected` as in TeamOptions. */
+export function gearable(account: Source, gear: Pick<GearData, "weights">, expected = false) {
   const weaponOf = new Map<string, Weapon>()
   for (const weapon of account.weapons) {
     if (weapon.location && !weaponOf.has(weapon.location)) weaponOf.set(weapon.location, weapon)
@@ -126,7 +129,8 @@ export function gearable(account: Source, gear: Pick<GearData, "weights">) {
     // Every Traveler wears the same pieces: the first one stands for them all.
     if (seen.has(wielder)) return []
     seen.add(wielder)
-    const weapon = weaponOf.get(wielder)
+    const held = weaponOf.get(wielder)
+    const weapon = expected && held ? maxedWeapon(held) : held
     const worn = wornBy.get(wielder) ?? []
     const weights = weightsOf(gear, character.key)
     const scorer = pieceScorer(character, weapon, worn, weights)
@@ -183,7 +187,7 @@ export function lineUp(
   const held = heldPins(gear, account)
   const pinnedTo = new Map<Artifact, string>()
   const bench: Character[] = []
-  const members = gearable(account, gear).flatMap(each => {
+  const members = gearable(account, gear, expected).flatMap(each => {
     const { character, weapon, weights } = each
     const found = order.indexOf(character.key)
     const kept = gear.kept.includes(character.key)

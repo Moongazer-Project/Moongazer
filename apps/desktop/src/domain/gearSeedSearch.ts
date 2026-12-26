@@ -64,6 +64,7 @@ export function seedsOf(
   characterKey: string,
   only?: Artifact,
 ): CharacterSeeds | undefined {
+  // Only the pieces are to be levelled here: the weapon counts at its level throughout.
   const each = gearable(account, gear).find(({ character }) => character.key === characterKey)
   if (!each) return undefined
   const held = heldPins(gear, account)

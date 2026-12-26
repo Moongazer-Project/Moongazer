@@ -139,7 +139,10 @@ export type Bearer = {
   weights?: Weights
   /** The pieces the character wears. */
   worn: readonly Artifact[]
-  /** Whether a piece below its highest level counts as levelling leaves it on average. */
+  /**
+   * Whether a piece below its highest level counts as levelling leaves it on average. The weapon is
+   * given as it is to count.
+   */
   expected: boolean
   /** What quests gave the Traveler. */
   gains?: Gains

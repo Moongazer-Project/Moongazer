@@ -161,6 +161,7 @@ function Detail({ account, uid, owner, character, previous }: Props) {
               ) : of === "artifacts" ? (
                 <ArtifactsView
                   characterKey={key}
+                  weapon={weapon}
                   artifacts={artifacts}
                   marks={marks}
                   suggested={suggested}

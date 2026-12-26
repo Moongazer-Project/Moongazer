@@ -851,7 +851,7 @@ export const zh = {
       fromOthers: "可换下排在后面的角色的圣遗物",
       fromOthersHint: "未开启时仅从未装备的圣遗物中挑选。",
       expected: "未满级按满级期望计算",
-      expectedHint: "未开启时按当前等级计算。",
+      expectedHint: "圣遗物按升满后的平均结果计算，武器按满级计算。未开启时按当前等级计算。",
       same: "已是最佳",
       change: (n: number) => `更换 ${n} 件`,
       build: "方案",

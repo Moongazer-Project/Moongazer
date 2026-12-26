@@ -241,6 +241,34 @@ describe("soloMarks", () => {
   })
 })
 
+describe("a weapon below its highest level", () => {
+  const pieces = [...five("GladiatorsFinale", LOW, "HuTao"), ...five("NoblesseOblige", HIGH)]
+  const holding = (level: number, ascension: number) => ({
+    ...account(pieces),
+    weapons: [
+      { key: "StaffOfHoma", level, ascension, refinement: 1, location: "HuTao", lock: false },
+    ],
+  })
+  const [low, top] = [holding(20, 1), holding(90, 6)]
+
+  it("counts as at that level along with the pieces, and as it is without", () => {
+    const by = (source: typeof low, expected: boolean) =>
+      soloGear(source, gear(), "HuTao", { lend: false, expected })
+    expect(by(low, true)).toEqual(by(top, true))
+    expect(by(top, true)?.member.now).toEqual(by(top, false)?.member.now)
+    const [now, then] = [known(by(low, false)).now, known(by(low, true)).now]
+    expect(now.stats.atk).toBeLessThan(then.stats.atk)
+    expect(now.value).toBeLessThan(then.value)
+  })
+
+  it("counts the same in the list of characters", () => {
+    const by = (source: typeof low, expected: boolean) =>
+      soloMarks(source, gear(), ["HuTao"], { lend: false, expected })
+    expect(by(low, true)).toEqual(by(top, true))
+    expect(by(low, false).HuTao?.next.value).toBeLessThan(by(top, false).HuTao?.next.value ?? 0)
+  })
+})
+
 describe("useful", () => {
   it("knows the stats that count for what each character is geared by", () => {
     const pieces = five("GladiatorsFinale", HIGH, "HuTao")

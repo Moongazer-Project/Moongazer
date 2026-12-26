@@ -199,7 +199,9 @@ export function buildGoals(
   characterKey: string,
   { expected }: Pick<TeamOptions, "expected">,
 ): BuildGoals {
-  const each = gearable(account, gear).find(({ character }) => character.key === characterKey)
+  const each = gearable(account, gear, expected).find(
+    ({ character }) => character.key === characterKey,
+  )
   if (!each) return { entries: [], builds: {} }
   const { character, weapon, wielder } = each
   const pool = account.artifacts.filter(({ location }) => location === "" || location === wielder)

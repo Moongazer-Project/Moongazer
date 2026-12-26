@@ -26,7 +26,7 @@ type Props = {
   solo: Answer<SoloGear> | undefined
   /** Whether the player set the character's weights, which then go before the build's. */
   isCustom: boolean
-  /** Whether pieces are counted at their highest level, as levelling leaves them on average. */
+  /** Whether the weapon or any of the pieces is counted as at a higher level than it has. */
   isExpected: boolean
 }
 

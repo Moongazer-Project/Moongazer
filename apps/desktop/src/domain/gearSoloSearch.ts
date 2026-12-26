@@ -100,7 +100,9 @@ export function soloGear(
   options: SoloOptions,
   tries: readonly Artifact[] = [],
 ): SoloGear | undefined {
-  const each = gearable(account, gear).find(({ character }) => character.key === characterKey)
+  const each = gearable(account, gear, options.expected).find(
+    ({ character }) => character.key === characterKey,
+  )
   if (!each) return undefined
   const held = heldPins(gear, account)
   const { pool, member } = alone(account, gear, held, each, options)
@@ -222,7 +224,7 @@ export function soloMarks(
   options: SoloOptions,
 ): Record<string, SoloMark> {
   const held = heldPins(gear, account)
-  const marks = gearable(account, gear)
+  const marks = gearable(account, gear, options.expected)
     .filter(({ character }) => characterKeys.includes(character.key))
     .flatMap(each => {
       const { member } = alone(account, gear, held, each, options)
