@@ -414,6 +414,13 @@
     --name-card-muted: rgb(255 255 255 / 0.8);
     --name-card-accent: #c2d2f4;
     --name-card-foot: linear-gradient(transparent, rgb(10 16 30 / 0.66) 40%, rgb(10 16 30 / 0.86));
+    /*
+     * A region's card on the overview: what its own color is mixed into over its art, lighter at
+     * the top than under the bar at the bottom. Nod-Krai has no element's color.
+     */
+    --region-shade-top: rgb(13 19 38 / 0.46);
+    --region-shade-bottom: rgb(13 19 38 / 0.82);
+    --region-nod-krai: #8f93f2;
     /* A character's splash art behind the name on top and the levels at the bottom. */
     --art-shade-top: linear-gradient(to bottom, rgb(13 19 36 / 0.6), transparent);
     --art-shade: linear-gradient(to top, rgb(13 19 36 / 0.95) 55%, transparent);

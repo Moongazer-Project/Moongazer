@@ -439,11 +439,17 @@ export const en: Text = {
   },
   regions: {
     title: "Exploration",
-    hint: "Percentages are estimated from each area's exploration points and may differ slightly from the game.",
-    statue: (level: number) => `Statue ${level}`,
-    reputation: (level: number) => `Rep. ${level}`,
-    offering: (name: string, level: number) => `${name} Lv. ${level}`,
-    noOffering: "No Offering",
+    hint: "Percentages are estimated from each area's exploration points",
+    /** On a region's card, before the level. */
+    statue: "Statue",
+    reputationShort: "Rep.",
+    explored: (percent: string) => `Exploration ${percent}`,
+    statueOfTheSeven: "Statue of The Seven",
+    reputation: "Reputation",
+    level: (level: number) => `Lv. ${level}`,
+    areas: "Exploration by area",
+    areasFull: (areas: number, full: number) =>
+      `${areas} ${plural(areas, "area", "areas")}, ${full} complete`,
     unknownPercent: "—",
   },
   anecdotes: {

@@ -423,12 +423,17 @@ export const zh = {
     },
   },
   regions: {
-    title: "地区探索",
-    hint: "百分比按各区域探索点数估算，可能与游戏内显示略有出入。",
-    statue: (level: number) => `神像 Lv.${level}`,
-    reputation: (level: number) => `声望 Lv.${level}`,
-    offering: (name: string, level: number) => `${name} Lv.${level}`,
-    noOffering: "无供奉",
+    title: "探索",
+    hint: "百分比按各区探索点数估算",
+    /** On a region's card, before the level. */
+    statue: "神像",
+    reputationShort: "声望",
+    explored: (percent: string) => `探索度 ${percent}`,
+    statueOfTheSeven: "七天神像",
+    reputation: "声望",
+    level: (level: number) => `${level} 级`,
+    areas: "各区探索度",
+    areasFull: (areas: number, full: number) => `${areas} 个区，${full} 个已满`,
     unknownPercent: "—",
   },
   anecdotes: {

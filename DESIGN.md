@@ -165,6 +165,11 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   its ground: 20% at the top left running out into `--surface-secondary`, with an inner line of the
   color at 36%. Its icon box, its bar and the lines between its rows take the same color. The
   colors are the app's own: the accent, gold and purple.
+- A region's card on the overview is dark in both themes, with or without its art: the region's
+  color (`--hue`: an element's, or `--region-nod-krai`) mixed into `--art-ground`, the region's
+  name card over that once it has loaded, and on top the color mixed into `--region-shade-top`
+  running down to `--region-shade-bottom`; its text is white, labels in `--name-card-muted`. The
+  details it opens take the color at 13% over `--overlay`, with the art faint at the right.
 
 ### Background glows
 
@@ -322,7 +327,7 @@ bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for w
   inside, top left, through `CardHeader`: one line, title on the left, a gray note or buttons on
   the right, nothing on a line of its own under the title save the to-do card's tabs, a track as
   wide as the card (from 800 of card they sit beside the title, and its rows run in two columns).
-  A block made of many small tiles (regions, collections, achievement
+  A block made of many small tiles (collections, achievement
   categories) is one card whose tiles are inset boxes (`glass-inset rounded-[12px]
   bg-surface-secondary`), not glass cards of their own.
 - Inside an inset box, a card to click (a recommended party in its lead's box) has a `--separator`
@@ -522,9 +527,10 @@ In JS, read these through `timingOf` in `lib/motion.ts` and call `el.animate` di
 - Width and height only in these places: the held switch knob, a button's changing text, the
   selected block's width, the menu highlight's height, the tab frame's height, a toast's height
   when its content changes, fold height, rolling number digits appearing, the sync panel
-  summary's height, the launch button's when it appears or goes, and the height of the planner's
-  side panels and of the Inventory page's pinned block as their lists change (the pinned block's
-  also as the window's height changes its rows). Everything else leaves layout properties alone.
+  summary's height, the launch button's when it appears or goes, a region's details on the overview when
+  another region of the row takes their place, and the height of the planner's side panels and of
+  the Inventory page's pinned block as their lists change (the pinned block's also as the window's
+  height changes its rows). Everything else leaves layout properties alone.
 - Positions of highlights and selected blocks are measured in JS and written as `translate`.
 - SVG details (stars, water glints, mist, logo parts) fade only through `fill-opacity` /
   `stroke-opacity`. Logo movement uses SMIL, never CSS transforms.

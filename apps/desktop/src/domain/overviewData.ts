@@ -27,8 +27,8 @@ type Table = {
   stygian: Record<string, { begin: number; end: number; name: string; enemies: StygianEnemy[] }>
   abyss: Record<string, number>
   abyssBlessings: Record<string, AbyssBlessing>
-  areas: Record<string, { total: number; city: number }>
-  cities: Record<string, { name: string; offerings: number[] }>
+  areas: Record<string, { total: number; city: number; name: string }>
+  cities: Record<string, { name: string; offerings: number[]; card: string }>
   offerings: Record<string, string>
   theaterLevels: Record<string, string>
   realmRates: { comfort: number; perHour: number }[]
@@ -176,13 +176,20 @@ export function theaterLevelName(level: number) {
   return table.theaterLevels[String(level)]
 }
 
-export type City = { id: number; name: string; offerings: { id: number; name: string }[] }
+export type City = {
+  id: number
+  name: string
+  /** The wide art of the name card that stands for the city. */
+  card: string
+  offerings: { id: number; name: string }[]
+}
 
 /** The cities with a Statue of The Seven, in game order. */
 export const CITIES: City[] = Object.entries(table.cities)
   .map(([id, city]) => ({
     id: Number(id),
     name: city.name,
+    card: city.card,
     offerings: city.offerings.map(offering => ({
       id: offering,
       name: table.offerings[String(offering)] ?? text.names.unknown(String(offering)),
@@ -208,4 +215,19 @@ export function cityExploration(city: number, explore: ReadonlyMap<number, numbe
     total += area.total
   }
   return seen && total > 0 ? done / total : null
+}
+
+/** An area of a city and its explored share from 0 to 1, by the same cap as the city's. */
+export type CityArea = { id: number; name: string; fraction: number }
+
+/** A city's areas in the game's order; one without points in `explore` counts as unexplored. */
+export function cityAreas(city: number, explore: ReadonlyMap<number, number>): CityArea[] {
+  return Object.entries(table.areas)
+    .filter(([, area]) => area.city === city && area.total > 0)
+    .map(([id, area]) => ({
+      id: Number(id),
+      name: area.name,
+      fraction: Math.min(explore.get(Number(id)) ?? 0, area.total) / area.total,
+    }))
+    .sort((a, b) => a.id - b.id)
 }
