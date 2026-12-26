@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the Optimizer (beta), a stat range added to a build can be removed.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
+- With "Only quests whose characters you have" on, a series on the Quests page counts only the quests listed.
 
 ### Fixed
 

@@ -106,7 +106,7 @@ export const questPage: Text["questPage"] = {
   } as Record<string, string>,
   search: "Search quests",
   settingsLabel: "Quest list settings",
-  settingsLine: "Quests not listed still count toward the totals.",
+  settingsLine: "Quests not listed still count toward each type's total.",
   onlyChosen: "Only the chosen quest of a choice",
   onlyChosenHint: "Once one is done, the others are not listed",
   onlyOwned: "Only quests whose characters you have",

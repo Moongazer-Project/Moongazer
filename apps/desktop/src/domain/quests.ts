@@ -218,7 +218,7 @@ export type QuestFilters = {
   query: string
   /** Leaves out a choice's quests not taken once one of them is done. */
   onlyChosen: boolean
-  /** Leaves out what is not done and needs characters the account has not got. */
+  /** Leaves out what is not done and needs characters the account has not got, a series' count too. */
   onlyOwned: boolean
   /** Shows every summary, so the search looks in all of them. */
   peekAll: boolean
@@ -226,6 +226,10 @@ export type QuestFilters = {
 
 /** Whether a choice's quest is done by another of its quests instead. */
 export const notChosen = (r: QuestRow) => r.chosen === "done" && r.status !== "done"
+
+/** Whether the tick for quests whose characters the account has leaves the entry out. */
+const outOfReach = (r: QuestRow, filters: QuestFilters) =>
+  filters.onlyOwned && r.lacks === true && r.status !== "done"
 
 /** Whether the entry's summary is no spoiler: it is done or under way itself. */
 export const summaryKnown = (r: QuestRow) => r.status === "done" || r.status === "progress"
@@ -247,13 +251,13 @@ export function foundInParts({ info }: QuestRow, query: string) {
  * summary shows.
  */
 export function listedQuests(view: QuestView, filters: QuestFilters) {
-  const { kind, city, status, query, onlyChosen, onlyOwned, peekAll } = filters
+  const { kind, city, status, query, onlyChosen, peekAll } = filters
   const q = query.trim().toLowerCase()
   return view.rows.filter(
     r =>
       (kind === "all" || r.info.kind === kind) &&
       !(onlyChosen && notChosen(r)) &&
-      !(onlyOwned && r.lacks && r.status !== "done") &&
+      !outOfReach(r, filters) &&
       fitsPicks(city, c => c === (r.info.city ?? "other")) &&
       fitsPicks(status, s => s === statusOf(r)) &&
       (q === "" ||
@@ -284,7 +288,10 @@ export type QuestItem = {
   city?: number
   /** For a series, made of its entries' as one entry's is of its quests. */
   status?: QuestStatus
-  /** A series' entries done of all but the missed; an entry's quests or endings. */
+  /**
+   * A series' entries done of all but the missed and those `onlyOwned` leaves out; an entry's
+   * quests or endings.
+   */
   done: number
   total: number
 }
@@ -340,7 +347,7 @@ export function questItems(view: QuestView, filters: QuestFilters): QuestItem[] 
       continue
     }
     const cities = new Set(all.map(m => m.info.city))
-    const counted = all.filter(m => m.status !== "missed")
+    const counted = all.filter(m => m.status !== "missed" && !outOfReach(m, filters))
     const done = counted.filter(m => m.status === "done").length
     const status = counted.some(m => !m.status)
       ? undefined

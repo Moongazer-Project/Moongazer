@@ -591,7 +591,34 @@ describe("questView", () => {
       ).toEqual(tea)
     })
 
-    it("count what they leave out", () => {
+    it("leave what needs characters the account has not got out of its series' count", () => {
+      const needing = QUESTS.filter(q => q.series && q.needs?.characters?.length === 1)
+      const mates = (series?: string) => needing.filter(q => q.series === series)
+      const series = needing.find(
+        q =>
+          new Set(mates(q.series).map(m => m.needs?.characters?.[0])).size > 2 &&
+          mates(q.series).length === QUESTS.filter(o => o.series === q.series).length,
+      )?.series
+      const [first, second, ...others] = mates(series)
+      if (!first || !second) throw new Error("the bundled table has no such series")
+      const view = questView(
+        parseAccount({
+          format: "GOOD",
+          characters: [first, second].flatMap(q =>
+            (q.needs?.characters ?? []).map(key => ({ key, level: 90 })),
+          ),
+          gi_collections: { quests: { finished: [...first.quests, ...second.quests] } },
+        }),
+      )
+      if (!view) throw new Error("no view")
+      const item = (onlyOwned: boolean) =>
+        questItems(view, { ...none, kind: first.kind, onlyOwned }).find(i => i.series === series)
+      expect(item(false)).toMatchObject({ status: "progress", done: 2, total: 2 + others.length })
+      expect(item(true)).toMatchObject({ status: "done", done: 2, total: 2 })
+      expect(item(true)?.rows.map(r => r.info)).toEqual([first, second])
+    })
+
+    it("count what they leave out among all quests", () => {
       const view = questView(
         parseAccount({
           format: "GOOD",

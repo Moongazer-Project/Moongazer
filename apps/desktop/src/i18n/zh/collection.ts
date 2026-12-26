@@ -88,7 +88,7 @@ export const questPage = {
   } as Record<string, string>,
   search: "搜索任务",
   settingsLabel: "任务列表设置",
-  settingsLine: "未列出的任务仍计入统计。",
+  settingsLine: "未列出的任务仍计入各类型的总数。",
   onlyChosen: "互斥任务仅显示已选的",
   onlyChosenHint: "完成其中一个后，其余的不再列出",
   onlyOwned: "仅显示已拥有所需角色的",
