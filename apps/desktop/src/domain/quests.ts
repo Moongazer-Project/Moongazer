@@ -108,9 +108,10 @@ export type QuestView = {
 
 /**
  * An act or world quest is done when all its main quests are, under way when one is done or
- * accepted; a hangout act is done when all its endings are claimed, under way when one is.
- * A choice counts once, done when one of its quests is. A quest that can no longer be done is
- * missed and not counted. Undefined when the snapshot has no quest list.
+ * accepted; with its last quest done and every achievement it gives, the others count as done
+ * too. A hangout act is done when all its endings are claimed, under way when one is. A choice
+ * counts once, done when one of its quests is. A quest that can no longer be done is missed and
+ * not counted. Undefined when the snapshot has no quest list.
  */
 export function questView(account: Account): QuestView | undefined {
   const finished = account.collections?.quests
@@ -147,9 +148,16 @@ export function questView(account: Account): QuestView | undefined {
       const status = total > 0 && claimed === total ? "done" : claimed > 0 ? "progress" : "todo"
       return { info, status, done: claimed, total }
     }
-    const done = info.quests.filter(id => finished.has(id)).length
-    const total = info.quests.length
     const accepted = info.quests.some(id => active?.has(id))
+    const gives = given(info)
+    // The game leaves some quests of a finished entry without a record, or accepted. The
+    // achievements alone do not tell: some entries give all of theirs before the last quest.
+    const last = info.quests.at(-1)
+    const proven =
+      last !== undefined && finished.has(last) && gives.achievements?.every(a => a.done)
+    const isDone = (id: number) => proven || finished.has(id)
+    const done = info.quests.filter(isDone).length
+    const total = info.quests.length
     const passed =
       (info.missedAfter !== undefined && finished.has(info.missedAfter)) ||
       (info.missedWith !== undefined && weapons.has(info.missedWith))
@@ -160,7 +168,7 @@ export function questView(account: Account): QuestView | undefined {
       return {
         id,
         name,
-        status: finished.has(id) ? "done" : active?.has(id) ? "progress" : "todo",
+        status: isDone(id) ? "done" : active?.has(id) ? "progress" : "todo",
       }
     })
     return {
@@ -169,7 +177,7 @@ export function questView(account: Account): QuestView | undefined {
       done,
       total,
       ...(parts ? { parts } : {}),
-      ...given(info),
+      ...gives,
       ...met(info),
     }
   })
