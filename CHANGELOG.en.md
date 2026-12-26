@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resin today and the to-do moved from the overview to the home page, with what the overview's Daily card showed and with their reminders.
 - The home page shows the wishes running and what starts soon; the event timeline is a page of its own, opened from the Wishes card.
 - Commissions and the three challenges no longer remind you once ticked on the to-do.
+- On a wide window the home page has three columns, and the to-do lists its tasks in two.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

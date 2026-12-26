@@ -26,10 +26,18 @@ import { WishesCard } from "./WishesCard"
 
 const h = text.home
 
-/** Wide enough for two cards side by side, the lower rows rise in after the first. */
+/**
+ * One column, two from 760 of content and three from 1280. Read and tabbed through as laid
+ * out, whichever cards come first.
+ */
+const GRID =
+  "grid grid-cols-[minmax(0,1fr)] gap-4 [reading-flow:grid-order] @[760px]/home:grid-cols-2 @[1280px]/home:grid-cols-3"
+/** Wide enough for cards side by side, the lower rows rise in after the first. */
 const SECOND_ROW = "@[760px]/home:[--rise-delay:140ms]"
 /** In one column, what to do today comes before the wishes and the time played. */
 const FIRST_ALONE = "@max-[760px]/home:order-first"
+/** In three columns, beside a card of one. */
+const TWO_OF_THREE = "@[1280px]/home:col-span-2"
 
 /**
  * The home page with an account: what there is to do in the game now. The
@@ -43,23 +51,20 @@ export function HomeBoard({ group }: { group: AccountGroup }) {
   const { snapshot, account, reading, error } = useNewestAccount(group)
   const zone = serverZone(uid)
   return (
-    <div className="@container/home mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
+    // 1720 of content between the page's margins.
+    <div className="@container/home mx-auto flex max-w-[1768px] flex-col gap-4 p-6">
       <Header now={now} zone={zone} />
       {/* Not before the account is read: its cards would push the others down. */}
       {!reading && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[760px]/home:grid-cols-2">
+        <div className={GRID}>
           <WishesCard uid={uid} now={now} />
-          <UsageCard snapshots={snapshots} now={now} zone={zone} />
+          <UsageCard snapshots={snapshots} now={now} zone={zone} className={TWO_OF_THREE} />
           {account && snapshot ? (
             <TodayCards group={group} account={account} snapshot={snapshot} now={now} />
           ) : (
             <NoToday error={error} />
           )}
-          <LatestCard
-            group={group}
-            now={now}
-            className={cn("@[760px]/home:col-span-2", SECOND_ROW)}
-          />
+          <LatestCard group={group} now={now} className={cn("col-span-full", SECOND_ROW)} />
         </div>
       )}
     </div>
@@ -90,7 +95,7 @@ function TodayCards({ group, account, snapshot, now }: TodayProps) {
         uid={uid}
         now={now}
         bell={<ReminderBell card="todo" uid={uid} />}
-        className={className}
+        className={cn(className, TWO_OF_THREE)}
       />
     </>
   )
@@ -99,7 +104,7 @@ function TodayCards({ group, account, snapshot, now }: TodayProps) {
 /** Why today's resin and the to-do are not there: the newest export's `error`, or none is kept. */
 function NoToday({ error }: { error: string | undefined }) {
   return (
-    <div className={cn("@[760px]/home:col-span-2", FIRST_ALONE, SECOND_ROW)}>
+    <div className={cn("col-span-full", FIRST_ALONE, SECOND_ROW)}>
       <Notice
         tone={error === undefined ? "info" : "err"}
         title={h.noToday}

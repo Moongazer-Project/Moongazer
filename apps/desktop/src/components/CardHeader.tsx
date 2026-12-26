@@ -24,7 +24,8 @@ const TONES = {
 /**
  * A card's one header line, as tall on every card so the titles of cards side
  * by side line up: the title, what goes with it, and on the right a note or
- * buttons. Nothing but the to-do card's tabs goes on a line of its own under the title.
+ * buttons. Nothing but the to-do card's tabs, where they do not fit beside its title, goes on a
+ * line of its own under the title.
  */
 export function CardHeader({ title, icon: Icon, tone = "accent", lead, children }: Props) {
   return (

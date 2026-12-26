@@ -307,13 +307,16 @@ bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for w
   filter bar (`FilterBar`) at the left end of its toolbar instead of chips, dropdowns and
   checkboxes; it takes the width the search, sort and view leave, and holds the shown count.
 - Data pages fill the window (characters and their details, weapons, artifacts, the bag, wishes,
-  the planner and the collection's tables); the others are centered at 1240 at most. Long lists
+  the planner and the collection's tables); the others are centered at 1240 at most, margins
+  included, and the home page with an account at 1768 (1720 of content: one column, two from 760
+  of content, three from 1280; a card moved by `order` sits in a `reading-flow` grid). Long lists
   load in batches as they scroll; paging is only for dialogs. The achievements and anecdotes pages
   have two panes that scroll on their own from 1060 wide.
 - After the header come blocks. A block is one card (`Panel`) with its title
   inside, top left, through `CardHeader`: one line, title on the left, a gray note or buttons on
   the right, nothing on a line of its own under the title save the to-do card's tabs, a track as
-  wide as the card. A block made of many small tiles (regions, collections, achievement
+  wide as the card (from 800 of card they sit beside the title, and its rows run in two columns).
+  A block made of many small tiles (regions, collections, achievement
   categories) is one card whose tiles are inset boxes (`glass-inset rounded-[12px]
   bg-surface-secondary`), not glass cards of their own.
 - Inside an inset box, a card to click (a recommended party in its lead's box) has a `--separator`

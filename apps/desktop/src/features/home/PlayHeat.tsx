@@ -11,9 +11,9 @@ import { formatDuration } from "@/lib/format"
 
 const h = text.home.usage.heat
 
-/** Calendar weeks drawn, the one running last; only the latest where the card shares its row. */
+/** Calendar weeks drawn, the one running last; only the latest where the card has half the row. */
 export const WEEKS = 53
-const WEEKS_NARROW = 26
+const WEEKS_HALF = 26
 
 /** By playLevel. */
 const LEVELS = [
@@ -64,7 +64,7 @@ export function PlayHeat({ days, since }: Props) {
           className={cn(
             COLUMN,
             "min-w-0 flex-1 grid-rows-[12px] content-start",
-            i < weeks.length - WEEKS_NARROW && "@[760px]/home:hidden",
+            i < weeks.length - WEEKS_HALF && "@[760px]/home:@max-[1280px]/home:hidden",
           )}
         >
           <span className="h-3 whitespace-nowrap text-[10px] text-muted leading-3">
