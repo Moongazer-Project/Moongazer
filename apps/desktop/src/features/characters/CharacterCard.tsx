@@ -9,7 +9,6 @@ import { GradedScore } from "@/components/GradeTag"
 import { CARD_CLICK } from "@/components/Panel"
 import { iconTone } from "@/components/RarityChip"
 import { SetEffectTooltip } from "@/components/SetEffectTooltip"
-import { tagClass } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import { WeaponTooltip } from "@/components/WeaponTooltip"
 import { MAX_TALENT } from "@/domain/builds"
@@ -20,10 +19,11 @@ import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { CharacterAvatar } from "./CharacterAvatar"
+import { ConstellationTag } from "./ConstellationTag"
 import type { CardInfo, CardSet } from "./cardInfo"
 import { FriendshipHeart } from "./FriendshipHeart"
 import type { Friendship } from "./friendship"
-import { MAX_CONSTELLATION, MAX_LEVEL } from "./order"
+import { MAX_LEVEL } from "./order"
 
 const t = text.characters
 
@@ -63,18 +63,7 @@ export function CharacterCard({ character, info, friendship }: Props) {
             <Tip whenCut content={name} className="truncate font-semibold text-[15px]">
               {name}
             </Tip>
-            <span
-              className={tagClass({
-                tone:
-                  character.constellation >= MAX_CONSTELLATION
-                    ? "gold"
-                    : character.constellation > 0
-                      ? "accent"
-                      : "default",
-              })}
-            >
-              {t.constellationValue(character.constellation)}
-            </span>
+            <ConstellationTag constellation={character.constellation} />
             {/* The avatar showing the element is hidden from screen readers. */}
             {element && (
               <span className="sr-only">{text.game.elementLong(text.game.elements[element])}</span>

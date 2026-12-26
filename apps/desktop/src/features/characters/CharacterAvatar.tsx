@@ -6,58 +6,26 @@ import { GameIcon } from "@/components/GameIcon"
 import { iconTone } from "@/components/RarityChip"
 import { characterData } from "@/domain/names"
 import { cn } from "@/lib/cn"
-import { ELEMENT_TINT } from "./elementStyles"
 
-/**
- * Box, corner and element badge sizes: list cards, the detail page's column, its header.
- * Badge and icon differ by an even number of pixels, so the icon lies on whole pixels in the middle.
- */
-const SIZES = {
-  card: {
-    box: "size-[60px] rounded-[10px] text-[20px]",
-    badge: "-right-[7px] -bottom-[7px] size-6",
-    icon: "size-5",
-  },
-  rail: {
-    box: "size-[54px] rounded-[12px] text-[16px]",
-    badge: "-right-1 -bottom-1 size-[18px]",
-    icon: "size-3",
-  },
-  hero: { box: "size-24 rounded-[16px] text-[32px]", badge: "size-8", icon: "size-[18px]" },
-} as const
+/** On the list's cards and in the detail page's column. */
+const SIZES = { card: "size-[60px] text-[20px]", rail: "size-11 text-[16px]" } as const
 
 type Props = { characterKey: string; size: keyof typeof SIZES; className?: string }
 
-/**
- * A character's icon with the element in the bottom right corner, on the element's tint; on a list
- * card, which has the element's color itself, on the rarity's color.
- */
+/** A character's icon on the rarity's color, with the element in the bottom right corner. */
 export function CharacterAvatar({ characterKey, size, className }: Props) {
   const data = characterData(characterKey)
-  const sizes = SIZES[size]
   return (
     <span className={cn("relative flex-none", className)}>
       <GameIcon
         icon={data.icon}
         label={data.name}
-        className={cn(
-          sizes.box,
-          size === "card"
-            ? iconTone(data.rarity)
-            : [
-                "border",
-                data.element ? ELEMENT_TINT[data.element] : "border-border bg-surface-secondary",
-              ],
-        )}
+        className={cn("rounded-[10px]", SIZES[size], iconTone(data.rarity))}
       />
       {data.element && (
-        <span
-          className={cn(
-            "absolute flex items-center justify-center rounded-full bg-overlay",
-            sizes.badge,
-          )}
-        >
-          <ElementIcon element={data.element} className={cn("text-[10px]", sizes.icon)} />
+        // An even number of pixels larger than the icon, which so lies on whole pixels.
+        <span className="-right-[7px] -bottom-[7px] absolute flex size-6 items-center justify-center rounded-full bg-overlay">
+          <ElementIcon element={data.element} className="size-5 text-[10px]" />
         </span>
       )}
     </span>

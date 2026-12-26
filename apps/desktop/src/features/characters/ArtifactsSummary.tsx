@@ -75,7 +75,7 @@ export function ArtifactsSummary({ artifacts, marks }: Props) {
                   <Score score={mark.score} grade={mark.grade} />
                 </span>
               )}
-              <div className="col-[2/4] grid grid-cols-2 gap-x-4 gap-y-0.5 text-[12px]">
+              <div className="col-[2/-1] grid grid-cols-2 gap-x-4 gap-y-0.5 text-[12px]">
                 {piece.substats.map(({ key, value }, index) => (
                   <span
                     key={key}

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Lock, Star } from "lucide-react"
+import type { ReactNode } from "react"
 import { CardHeader } from "@/components/CardHeader"
 import { EmptyLine } from "@/components/EmptyState"
 import { GameIcon } from "@/components/GameIcon"
@@ -30,18 +31,24 @@ function setName(setKey: string) {
 type Props = {
   artifacts: Artifact[]
   marks: ArtifactMarks | undefined
+  /** At the end of the card's header. */
+  children?: ReactNode
 }
 
-/** The character's artifacts with their main and sub stats and scores; the total takes the cell after them. */
-export function ArtifactsCard({ artifacts, marks }: Props) {
+/**
+ * The character's artifacts with their main and sub stats and scores; the total takes the cell
+ * after them.
+ */
+export function ArtifactsCard({ artifacts, marks, children }: Props) {
   const pieces = bySlot(artifacts)
   return (
     <Panel aria-label={t.artifacts} className="px-4 py-4">
       <CardHeader title={t.artifacts}>
         <SetChips pieces={pieces} />
+        {children}
       </CardHeader>
       {pieces.length > 0 ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
           {pieces.map(piece => (
             <Piece
               key={piece.slotKey}

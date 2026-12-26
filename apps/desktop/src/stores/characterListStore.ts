@@ -8,7 +8,7 @@ import type { MaxFilter } from "@/domain/good"
 export type CharacterSort = "level" | "rarity" | "constellation" | "mark"
 export type CharacterView = "cards" | "list"
 export type CharacterRarity = 4 | 5
-export const DETAIL_VIEWS = ["overview", "artifacts"] as const
+export const DETAIL_VIEWS = ["overview", "artifacts", "growth"] as const
 export type DetailView = (typeof DETAIL_VIEWS)[number]
 
 /** What the list is filtered by; null leaves a filter out. */

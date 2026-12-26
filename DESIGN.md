@@ -142,9 +142,12 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   | Energy Recharge                       | `--stat-recharge`  | `#d0b650`                | `#c3a730`               |
   | Set effects                           | `--stat-sets`      | `#825eb9`                | `#704ea4`               |
 - A level past 90 on a character's card: lights in `--gold-lit` with a glow in `--gold-fg`.
-- Friendship: a heart in `--err`: full at 10 and empty below in the character list, filled from
-  the bottom as far into the level as the character is on the character details. The one red that
+- Friendship: a heart in `--err`: full at 10 and empty below beside a level in a row, filled from
+  the bottom as far into the level as the character is on the Friendship card; white on the splash art. The one red that
   does not mean an error, by the maintainer's choice.
+- A character's splash art is dark at its edges in both themes, so its block carries the `dark`
+  class and everything on it takes the dark theme's colors; `--art-shade-top` and `--art-shade`
+  darken it behind the name and behind the levels, and icons on it sit on `--art-inset`.
 
 ### Background glows
 
@@ -176,17 +179,17 @@ each frame, even when the window is minimized, and games running beside the app 
   bundled fonts render 500 as 400, so it is never written).
 - Counts, pagers and secondary lines use tabular figures (the `tabular` class).
 
-| Level                       | Size / weight | Use                                                                                                                               |
-| --------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking, as does a character's name in their details |
-| Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                |
-| Section title               | 16 / 600      | Inside a card, via `CardHeader`                                                                                                   |
-| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards                                                                |
-| Settings row title, sidebar | 14 / 400      |                                                                                                                                   |
-| Body, controls              | 13            | Default, dialog body included                                                                                                     |
-| Hints, counts               | 12            | Also group headings in select lists (gray)                                                                                        |
-| Small tags                  | 11            | Rarity, group labels                                                                                                              |
-| Corner badge                | 10            | Dev-build badge                                                                                                                   |
+| Level                       | Size / weight | Use                                                                                                                                                     |
+| --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking; a character's name on their splash art is 20, and 24 from 1400 px |
+| Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                                      |
+| Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`)                                                          |
+| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards                                                                                      |
+| Settings row title, sidebar | 14 / 400      |                                                                                                                                                         |
+| Body, controls              | 13            | Default, dialog body included                                                                                                                           |
+| Hints, counts               | 12            | Also group headings in select lists (gray)                                                                                                              |
+| Small tags                  | 11            | Rarity, group labels                                                                                                                                    |
+| Corner badge                | 10            | Dev-build badge                                                                                                                                         |
 
 ## Shape and size
 
@@ -197,6 +200,7 @@ each frame, even when the window is minimized, and games running beside the app 
 | 6      | Tags, menu items, sidebar items, check boxes, segment items and the selected block, view toggle buttons                  |
 | 8      | Buttons, inputs, selects, segmented track, pager buttons, small icon boxes                                               |
 | 12     | Popovers, menus, tips, toasts, pager bar, inset boxes, stat tiles, the cards of the character, weapon and artifact lists |
+| 14     | The cards of a character's details (`DetailCard`) and the splash art beside them                                         |
 | 16     | Cards, dialogs, notices, the empty-state dashed box                                                                      |
 | Full   | Filter chips, switches, status dots, avatars, progress bars, info pills beside a title                                   |
 
@@ -204,11 +208,11 @@ Chart marks (bars, the wish history cells) are pictures and keep their own small
 
 ### Control sizes
 
-| Size | Height | Radius | Padding | Text | Icon | Use                                                                                                                                            |
-| ---- | ------ | ------ | ------- | ---- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| L    | 36     | 8      | 14      | 13   | 16   | Toolbar controls, dialog buttons, page actions (HeroUI default)                                                                                |
-| M    | 32     | 8      | 12      | 13   | 16   | Segments, buttons inside popovers, menu rows, pager (`size="sm"`)                                                                              |
-| S    | 28     | 8      | 10      | 13   | 14   | Buttons in a card header, toast buttons, table header funnels, a character's back row (`btn-s`); the controls of a form in a card (`size="s"`) |
+| Size | Height | Radius | Padding | Text | Icon | Use                                                                                                          |
+| ---- | ------ | ------ | ------- | ---- | ---- | ------------------------------------------------------------------------------------------------------------ |
+| L    | 36     | 8      | 14      | 13   | 16   | Toolbar controls, dialog buttons, page actions (HeroUI default)                                              |
+| M    | 32     | 8      | 12      | 13   | 16   | Segments, buttons inside popovers, menu rows, pager, a character's back row (`size="sm"`)                    |
+| S    | 28     | 8      | 10      | 13   | 14   | Buttons in a card header, toast buttons, table header funnels; the controls of a form in a card (`size="s"`) |
 
 Buttons are rectangles in these three heights with five variants: tertiary (gray fill, the
 default for ordinary actions and Cancel), primary (one per area), outline, ghost (icon buttons
@@ -216,8 +220,8 @@ and text links in the accent color) and danger. `btn-pill` rounds one fully (the
 beside a page title, S outline). Set the size, never a height or radius at the call site;
 HeroUI's own text size and padding are overridden to these. Every control in a toolbar is 36
 high, filter chips included; chips in dialogs are 32 (`size="sm"`), those of a form in a card 28 with 12 px text (`size="s"`). Switches are 44 x 24.
-Progress bars are 6 high; those on list cards are 3, over a fainter track in the dark theme
-(`Bar` with `faint`).
+Progress bars are 6 high; a talent's and the Friendship card's are 4 and those on list cards are 3, the
+last and a talent's over a fainter track in the dark theme (`Bar` with `faint`).
 
 ### Spacing
 
@@ -236,6 +240,11 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
 | Menu padding / content popover padding and row gap / gap to trigger (menus and selects too) | 4 / 12, 8 / 6                        |
 | Toast: padding / column gap / between toasts / window edge / width                          | 12 12 12 16 / 12 / 8 / 16 / 360      |
 | Tip: padding / gap to trigger / window edge / max width                                     | 8 x 12 / 8 / 8 / 300                 |
+
+A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
+between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14
+and a header of 24. The column of avatars, the splash art and the last cards of the tab all end
+24 above the window's lower edge.
 
 ### Shadows and layers
 
@@ -256,13 +265,12 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
   to four) or the home page's countdowns. **Sub-page**: the same with the title as a breadcrumb,
   "parent › title" (`PageHeader`'s `parent`; the parent in 20 px gray goes back): the
   collection pages and the About sub-pages. A character's details have a back row instead
-  (`BackRow`, an S ghost "‹ Characters" with previous and next), since their info card is their
-  title. **First run**: the home page before
-  any account, centered, logo, 24 px title and the letter. The About page's top card is its own and
-  follows no template.
+  (`BackRow`, an S ghost "‹ Characters", the tabs, then previous and next), since the name on their
+  splash art is their title. **First run**: the home page before any account, centered, logo,
+  24 px title and the letter. The About page's top card is its own and follows no template.
 - Tabs that switch the whole page (wishes, furnishings, the optimizer) always sit in the
   header's slot, on the right; wishes' title is always Wishes. A character's details keep their
-  tabs in a row under the info card.
+  tabs in the back row.
 - Counts: at most two numbers, or numbers the content already shows, go in the gray line (a hint
   on a `Tip` that keyboard focus reaches too). Stat tiles are for three or more numbers that are
   the page's focus: in the header's slot, or on a page with tabs (whose slot holds them) as a
@@ -280,10 +288,10 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
 - A list filtered by several things at once (the characters, the weapons, the artifacts) has a
   filter bar (`FilterBar`) at the left end of its toolbar instead of chips, dropdowns and
   checkboxes; it takes the width the search, sort and view leave, and holds the shown count.
-- Data pages fill the window (characters, weapons, artifacts, the bag, wishes, the planner and the
-  collection's tables); the others are centered at 1240 at most. Long lists load in batches as
-  they scroll; paging is only for dialogs. The achievements and anecdotes pages have two panes that
-  scroll on their own from 1060 wide.
+- Data pages fill the window (characters and their details, weapons, artifacts, the bag, wishes,
+  the planner and the collection's tables); the others are centered at 1240 at most. Long lists
+  load in batches as they scroll; paging is only for dialogs. The achievements and anecdotes pages
+  have two panes that scroll on their own from 1060 wide.
 - After the header come blocks. A block is one card (`Panel`) with its title
   inside, top left, through `CardHeader`: one line, title on the left, a gray note or buttons on
   the right, nothing on a line of its own under the title. A block made of many small tiles

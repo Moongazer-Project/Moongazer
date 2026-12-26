@@ -6,7 +6,7 @@ import type { Account } from "@/domain/account"
 import type { Character } from "@/domain/good"
 import type { CharacterStats } from "@/domain/stats"
 import { NO_FILTERS } from "@/stores/characterListStore"
-import { ascended, comparedAccount, detailOrder, neighbors, statRows } from "./detail"
+import { comparedAccount, detailOrder, neighbors, statRows } from "./detail"
 
 function character(key: string, level: number): Character {
   return {
@@ -76,21 +76,6 @@ describe("neighbors", () => {
 
   it("knows no place for a key missing from the list", () => {
     expect(neighbors(list, "FakeHeroZ")).toBeUndefined()
-  })
-})
-
-describe("ascended", () => {
-  it("counts a character below the cap its phases give", () => {
-    expect(ascended(80, 6)).toBe(true)
-    expect(ascended(75, 5)).toBe(true)
-    expect(ascended(20, 1)).toBe(true)
-  })
-
-  it("does not count one at a cap, waiting to ascend or fully ascended, or one never ascended", () => {
-    expect(ascended(90, 6)).toBe(false)
-    expect(ascended(80, 5)).toBe(false)
-    expect(ascended(20, 0)).toBe(false)
-    expect(ascended(15, 0)).toBe(false)
   })
 })
 

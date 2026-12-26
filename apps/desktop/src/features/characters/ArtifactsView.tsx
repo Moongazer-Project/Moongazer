@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
+import { Button } from "@heroui/react"
+import { Shirt } from "lucide-react"
 import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
 import { type ArtifactMarks, weightedStats } from "@/domain/artifactMark"
@@ -9,6 +11,8 @@ import { statName } from "@/domain/names"
 import { rollHistory } from "@/domain/rolls"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { navigate } from "@/lib/route"
+import { useGearViewStore } from "@/stores/gearViewStore"
 import { ArtifactsCard } from "./ArtifactsCard"
 import { bySlot } from "./artifacts"
 
@@ -16,15 +20,33 @@ const t = text.characterDetail
 
 type Props = { characterKey: string; artifacts: Artifact[]; marks: ArtifactMarks | undefined }
 
-/** The artifacts tab: the pieces with their rolls and scores, beside the rolls counted by stat. */
+/**
+ * The artifacts tab: the pieces with their rolls and scores and the way to the character in the
+ * optimizer, beside the rolls counted by stat.
+ */
 export function ArtifactsView({ characterKey, artifacts, marks }: Props) {
+  const scored = marks && artifacts.length > 0
   return (
-    <div className="flex flex-wrap items-start gap-4">
-      <div className="flex min-w-0 flex-[1.5_1_480px] flex-col gap-4">
-        <ArtifactsCard artifacts={artifacts} marks={marks} />
+    <div className="flex flex-wrap items-start gap-3 min-[1400px]:gap-4">
+      <div className="flex min-w-0 flex-[1.5_1_462px] flex-col gap-4">
+        <ArtifactsCard artifacts={artifacts} marks={marks}>
+          {scored && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              onPress={() => {
+                useGearViewStore.getState().showSolo(characterKey)
+                navigate("gear")
+              }}
+            >
+              <Shirt aria-hidden size={15} />
+              {t.openGear}
+            </Button>
+          )}
+        </ArtifactsCard>
       </div>
-      {marks && artifacts.length > 0 && (
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+      {scored && (
+        <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
           <RollsCard characterKey={characterKey} marks={marks} pieces={bySlot(artifacts)} />
         </div>
       )}

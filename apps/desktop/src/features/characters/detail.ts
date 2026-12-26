@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Account } from "@/domain/account"
-import { formatStat, levelCap } from "@/domain/builds"
+import { formatStat } from "@/domain/builds"
 import type { Element } from "@/domain/elements"
 import type { Character } from "@/domain/good"
 import { BASE_STATS, type CharacterStats, OTHER_STATS, type OtherStatKey } from "@/domain/stats"
@@ -40,14 +40,6 @@ export function neighbors(keys: readonly string[], key: string): Neighbors | und
     previous: keys[(index - 1 + total) % total] ?? key,
     next: keys[(index + 1) % total] ?? key,
   }
-}
-
-/**
- * Whether the character has ascended for its level: at least once, and below the cap its phases
- * give. At the cap (including 90/90) there is nothing to tell apart, so no star.
- */
-export function ascended(level: number, ascension: number) {
-  return ascension > 0 && level < levelCap(ascension)
 }
 
 /**

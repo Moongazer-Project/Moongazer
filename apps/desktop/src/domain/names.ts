@@ -118,6 +118,17 @@ export function characterData(key: string): CharacterData {
   }
 }
 
+/**
+ * A character's splash art, which the game names after their icon; any Traveler's is the twin's.
+ * None without an icon.
+ */
+export function splashArt(key: string) {
+  const icon = lookup("characters", key).icon
+  return icon?.startsWith("UI_AvatarIcon_")
+    ? icon.replace("UI_AvatarIcon_", "UI_Gacha_AvatarImg_")
+    : undefined
+}
+
 /** A character's six constellations in order; none for the Manekins and for newer keys. */
 export function constellations(key: string): readonly Constellation[] {
   return Object.hasOwn(characters, key) ? (characters[key]?.constellations ?? []) : []

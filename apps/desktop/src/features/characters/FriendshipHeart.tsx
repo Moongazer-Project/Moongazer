@@ -44,12 +44,21 @@ export function FriendshipIcon({
  * The friendship's heart and level, small, beside a name or in a row: a full heart at 10, an
  * empty one below; the tip says the rest.
  */
-export function FriendshipHeart({ friendship }: { friendship: Friendship }) {
+export function FriendshipHeart({
+  friendship,
+  className,
+}: {
+  friendship: Friendship
+  className?: string
+}) {
   const full = friendship.level >= MAX_FRIENDSHIP
   return (
     <Tip
       content={friendshipTip(friendship)}
-      className="flex flex-none items-center gap-1 font-semibold text-[12px] text-muted tabular"
+      className={cn(
+        "flex flex-none items-center gap-1 font-semibold text-[12px] text-muted tabular",
+        className,
+      )}
     >
       <Heart
         aria-hidden

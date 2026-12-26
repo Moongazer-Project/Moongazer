@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Button } from "@heroui/react"
-import { Shirt } from "lucide-react"
 import { useMemo } from "react"
 import { Notice, type NoticeTone } from "@/components/Notice"
 import { Segmented } from "@/components/Segmented"
@@ -15,35 +13,29 @@ import type { Character } from "@/domain/good"
 import { travelerGains } from "@/domain/travelerGains"
 import { useEmptyBody } from "@/features/overview/emptyBody"
 import { text } from "@/i18n"
-import { navigate } from "@/lib/route"
 import { useCurrentAccount, usePreviousAccount } from "@/stores/accountStore"
 import { DETAIL_VIEWS, useCharacterListStore } from "@/stores/characterListStore"
-import { useGearViewStore } from "@/stores/gearViewStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useGear } from "@/stores/useGear"
 import { ArtifactsSummary } from "./ArtifactsSummary"
 import { ArtifactsView } from "./ArtifactsView"
-import { ChangesCard } from "./ChangesCard"
+import { CharacterHero } from "./CharacterHero"
 import { CharacterRail } from "./CharacterRail"
 import { cardInfos } from "./cardInfo"
 import { characterChanges } from "./changes"
 import { DetailHeader } from "./DetailHeader"
 import { comparedAccount, detailOrder, neighbors } from "./detail"
 import { useFriendships } from "./friendship"
-import { InfoCard } from "./InfoCard"
-import { PlanButton } from "./PlanButton"
+import { GrowthView } from "./GrowthView"
 import { StatsCard } from "./StatsCard"
-import { ConstellationCard, TalentsCard } from "./TalentCards"
 import { WeaponCard } from "./WeaponCard"
-import { WishesCard } from "./WishesCard"
 
 const t = text.characterDetail
 
 /**
- * One character's details, as in the design: the way back and the previous
- * and next buttons on top; below, the list as a column of avatars beside the
- * character's cards. Blocks are direct children of the page's root so they
- * rise in one after another.
+ * One character's details: the way back, the tabs and the previous and next buttons on top; below,
+ * the list as a column of avatars, the character on their art, and the tab's cards. Blocks are
+ * direct children of the page's root so they rise in one after another.
  */
 export function CharacterDetail({ characterKey }: { characterKey: string }) {
   const snapshots = useSnapshotStore(s => s.snapshots)
@@ -67,7 +59,9 @@ export function CharacterDetail({ characterKey }: { characterKey: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-4 p-6">
+    // --pane: the height below the title bar, the page's padding and the header row with its gap
+    // (33 + 24 + 36 + 12 + 24 px).
+    <div className="flex flex-col gap-3 p-6 [--pane:calc(100vh-129px)]">
       {account && character ? (
         <Detail
           account={account}
@@ -102,7 +96,7 @@ function Detail({ account, uid, character, previous }: Props) {
   const { key } = character
   const gear = useGear()
   const infos = useMemo(() => cardInfos(account, gear), [account, gear])
-  const friendships = useFriendships(account)
+  const friendship = useFriendships(account).get(character.key)
   const order = detailOrder(account.characters, filters, sort, infos, key)
   const wielder = wielderKey(key)
   const weapon = account.weapons.find(w => w.location === wielder)
@@ -118,57 +112,36 @@ function Detail({ account, uid, character, previous }: Props) {
           order.map(c => c.key),
           key,
         )}
-      />
-      <div className="flex flex-wrap items-start gap-4">
+      >
+        <Segmented
+          mode="tab"
+          idBase={ID_BASE}
+          label={t.viewLabel}
+          value={view}
+          options={DETAIL_VIEWS.map(value => ({ value, label: t.views[value] }))}
+          onPick={useCharacterListStore.getState().setDetailView}
+        />
+      </DetailHeader>
+      <div className="flex items-start gap-3">
         <CharacterRail characters={order} selected={key} />
         {/* Keyed, so each character's cards are new and rise in through the
             page's entrance styles. Those move the glass panels themselves:
-            opacity on an ancestor would cut them off from the glow behind. */}
-        <div key={key} className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-          <InfoCard
-            character={character}
-            info={account.characterInfo.get(key)}
-            friendship={friendships.get(key)}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <Segmented
-              mode="tab"
-              idBase={ID_BASE}
-              label={t.viewLabel}
-              value={view}
-              options={DETAIL_VIEWS.map(value => ({ value, label: t.views[value] }))}
-              onPick={useCharacterListStore.getState().setDetailView}
-            />
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              {marks && artifacts.length > 0 && (
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onPress={() => {
-                    useGearViewStore.getState().showSolo(key)
-                    navigate("gear")
-                  }}
-                >
-                  <Shirt aria-hidden size={15} />
-                  {t.openGear}
-                </Button>
-              )}
-              {uid !== undefined && <PlanButton account={account} uid={uid} characterKey={key} />}
-            </div>
-          </div>
+            opacity on an ancestor would cut them off from the glow behind.
+            The art takes the width the cards, at most 900 px, leave. */}
+        <div
+          key={key}
+          className="grid min-w-0 flex-1 items-start gap-2.5 min-[1200px]:grid-cols-[240px_minmax(0,1fr)] min-[1400px]:grid-cols-[minmax(300px,1fr)_minmax(0,900px)]"
+        >
+          <CharacterHero character={character} friendship={friendship} />
           <TabFrame
             value={view}
             order={DETAIL_VIEWS}
             idBase={ID_BASE}
+            className="min-w-0"
             render={of =>
               of === "overview" ? (
-                <div className="flex flex-wrap items-start gap-4">
-                  <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
-                    <ConstellationCard character={character} />
-                    <TalentsCard character={character} />
-                    {uid !== undefined && <WishesCard uid={uid} characterKey={key} />}
-                  </div>
-                  <div className="flex min-w-0 flex-[1.5_1_480px] flex-col gap-4">
+                <div className="flex flex-wrap items-start gap-3 min-[1400px]:gap-4">
+                  <div className="flex min-w-0 flex-[1_1_270px] flex-col gap-3 min-[1400px]:gap-4">
                     <StatsCard
                       character={character}
                       weapon={weapon}
@@ -176,12 +149,22 @@ function Detail({ account, uid, character, previous }: Props) {
                       gains={gains}
                     />
                     <WeaponCard weapon={weapon} />
+                  </div>
+                  <div className="flex min-w-0 flex-[1.5_1_390px] flex-col gap-4">
                     <ArtifactsSummary artifacts={artifacts} marks={marks} />
-                    {changes !== undefined && <ChangesCard changes={changes} />}
                   </div>
                 </div>
-              ) : (
+              ) : of === "artifacts" ? (
                 <ArtifactsView characterKey={key} artifacts={artifacts} marks={marks} />
+              ) : (
+                <GrowthView
+                  account={account}
+                  uid={uid}
+                  character={character}
+                  weapon={weapon}
+                  friendship={friendship}
+                  changes={changes}
+                />
               )
             }
           />

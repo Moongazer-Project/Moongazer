@@ -1,111 +1,172 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
+import type { ReactNode } from "react"
 import { Bar } from "@/components/Bar"
-import { CardHeader } from "@/components/CardHeader"
 import { GameIcon } from "@/components/GameIcon"
 import { HoverPreview } from "@/components/HoverPreview"
-import { Panel } from "@/components/Panel"
 import { Tag } from "@/components/Tag"
-import { type TalentKey, talentLevels } from "@/domain/builds"
+import { MAX_TALENT, type TalentKey, talentBoosts, talentLevels } from "@/domain/builds"
 import type { Character } from "@/domain/good"
 import { characterData, characterProfile, characterTalents, constellations } from "@/domain/names"
-import { text } from "@/i18n"
+import { lang, text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { DetailCard } from "./DetailCard"
 import { ELEMENT_TEXT, ELEMENT_TINT } from "./elementStyles"
 import { RevealOnHover } from "./RevealOnHover"
 
-const CARD = "gap-3 px-4 py-4"
-const CONSTELLATIONS = [1, 2, 3, 4, 5, 6]
-const TALENTS: readonly TalentKey[] = ["auto", "skill", "burst"]
-/** Exports cap base talent levels at 10. */
-const MAX_TALENT = 10
-const TILE =
-  "glass-inset flex min-w-0 items-center gap-2 rounded-[12px] bg-surface-secondary px-2 py-2"
+const t = text.characterDetail
+export const CONSTELLATIONS = [1, 2, 3, 4, 5, 6]
+export const TALENTS: readonly TalentKey[] = ["auto", "skill", "burst"]
 /**
  * The game's constellation and talent icons are white; the light theme inverts them. The
  * placeholder is hidden under an icon, or it shows through a faded one.
  */
-const ICON =
-  "size-8 flex-none rounded-full border text-[12px] [&[data-image]>span]:invisible [.light_&]:[&_img]:invert"
-const FADED = "border-border [&_img]:opacity-40"
+export const GLYPH =
+  "flex-none rounded-full border border-border text-[12px] [&[data-image]>span]:invisible [.light_&]:[&_img]:invert"
+const FADED = "[&_img]:opacity-40"
+/** Half the size of a cell's icon, which the line between two cells keeps clear of. */
+const CELL = "[--r:18px] min-[1200px]:[--r:20px]"
+/** Six in a row leave too little width for the words of the English names. */
+const IN_A_ROW = lang !== "en"
+/** Under an icon in a row or grid of them; long names, some whole lines of verse, take two lines. */
+const CELL_NAME = "line-clamp-2 text-balance break-words text-center text-[11px] leading-[1.35]"
+
+type CellProps = {
+  icon?: string
+  name: string
+  /** Read out after the name. */
+  note?: string
+  /** Shown until there is an icon, in place of the name's first character. */
+  placeholder?: string
+  /** The icon's colors; faded without. */
+  lit?: string
+  preview?: ReactNode
+  /** Over the icon's lower edge. */
+  badge?: ReactNode
+  /** The color of a line to the next cell's icon, while the cells are in one row. */
+  line?: string
+}
+
+/** A constellation or passive talent: a round icon over its name, with its effect on hover. */
+function Cell({ icon, name, note, placeholder, lit, preview, badge, line }: CellProps) {
+  return (
+    <HoverPreview
+      preview={preview}
+      previewClassName="w-[340px] gap-1.5"
+      className={cn(
+        "relative min-w-0 flex-col items-center gap-[9px] px-0.5 py-1",
+        CELL,
+        !preview && "cursor-default",
+      )}
+    >
+      {line && (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-[calc(var(--r)+3px)] left-[calc(50%+var(--r))] hidden h-0.5 w-[calc(100%-2*var(--r))] min-[1000px]:block",
+            line,
+          )}
+        />
+      )}
+      {/* Hidden: the name under it says the same. */}
+      <span aria-hidden className="relative flex">
+        <GameIcon
+          icon={icon}
+          label={name}
+          placeholder={placeholder}
+          className={cn(GLYPH, "size-[calc(2*var(--r))] [&_img]:p-[5px]", lit ?? FADED)}
+        />
+        {badge}
+      </span>
+      <span className={cn(CELL_NAME, "w-full", lit === undefined && "text-muted")}>
+        {name}
+        {note && <span className="sr-only">{note}</span>}
+      </span>
+    </HoverPreview>
+  )
+}
 
 /**
- * Six tiles with icon and name, the activated ones in the character's element; resting the pointer
- * on one shows its effect.
+ * Six icons with their names, joined in a row where the names fit, the activated ones in the
+ * character's element; the two that raise a talent carry its icon.
  */
 export function ConstellationCard({ character }: { character: Character }) {
-  const t = text.characterDetail
   const element = characterData(character.key).element
   const list = constellations(character.key)
   const profile = characterProfile(character.key)
+  const { talents } = characterTalents(character.key)
+  const [third, fifth] = talentBoosts(character.key)
   const active = element
     ? // The border takes the element's full color through currentColor.
       cn(ELEMENT_TINT[element], ELEMENT_TEXT[element], "border-current")
     : "border-accent bg-(--accent-soft)"
   return (
-    <Panel aria-label={t.constellations} className={CARD}>
-      <CardHeader
-        title={t.constellations}
-        lead={
-          profile?.constellation && (
-            <RevealOnHover
-              shown={profile.constellation}
-              revealed={profile.constellationRevealed}
-              className="min-w-0 truncate text-[13px] text-muted"
-            />
-          )
-        }
-      >
-        <span className="tabular text-[12px] text-muted">
-          {t.activated(character.constellation)}
-        </span>
-      </CardHeader>
-      <div className="grid grid-cols-2 gap-2">
+    <DetailCard
+      title={t.constellations}
+      lead={
+        profile?.constellation && (
+          <RevealOnHover
+            shown={profile.constellation}
+            revealed={profile.constellationRevealed}
+            className="min-w-0 flex-1 truncate"
+          />
+        )
+      }
+      aside={<span className="tabular">{t.activated(character.constellation)}</span>}
+    >
+      <div className={cn("grid grid-cols-3 gap-y-1.5", IN_A_ROW && "min-[1000px]:grid-cols-6")}>
         {CONSTELLATIONS.map(n => {
           const on = n <= character.constellation
           const item = list[n - 1]
-          const tile = cn(TILE, !on && "text-muted")
-          const content = (
-            <>
-              {/* Hidden: the text next to it says the same. */}
-              <span aria-hidden className="contents">
-                <GameIcon
-                  icon={item?.icon}
-                  label={String(n)}
-                  className={cn(ICON, on ? active : FADED)}
-                />
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="tabular text-[11px] text-muted">{t.constellationLevel(n)}</span>
-                {/* Some names are whole lines of verse: they wrap rather than cut off. */}
-                <span className="text-[12px] leading-[1.4]">{item?.name}</span>
-              </span>
-            </>
-          )
-          return item?.text ? (
-            <HoverPreview
+          const raised = n === 3 ? third : n === 5 ? fifth : undefined
+          return (
+            <Cell
               key={n}
+              icon={item?.icon}
+              name={item?.name ?? t.constellationLevel(n)}
+              note={raised && t.raises(text.game.talents[raised])}
+              placeholder={String(n)}
+              lit={on ? active : undefined}
               preview={
-                <Description
-                  name={item.name}
-                  note={`${t.constellationLevel(n)} · ${on ? t.constellationActive : t.constellationInactive}`}
-                  text={item.text}
-                />
+                item && (
+                  <Description
+                    name={item.name}
+                    note={`${t.constellationLevel(n)} · ${on ? t.constellationActive : t.constellationInactive}`}
+                    text={item.text}
+                  />
+                )
               }
-              previewClassName="w-[340px] gap-1.5"
-              className={tile}
-            >
-              {content}
-            </HoverPreview>
-          ) : (
-            <div key={n} className={tile}>
-              {content}
-            </div>
+              badge={
+                raised &&
+                talents && (
+                  <span
+                    className={cn(
+                      "-bottom-[7px] -translate-x-1/2 absolute left-1/2 flex h-3.5 items-center gap-px rounded-full bg-overlay pr-[5px] pl-[3px] font-semibold text-[10px] ring-1 ring-border",
+                      on ? "text-(--accent-text)" : "text-muted",
+                    )}
+                  >
+                    <GameIcon
+                      icon={talents[raised].icon}
+                      label={talents[raised].name}
+                      className="size-[11px] opacity-70 [&[data-image]>span]:invisible [.light_&]:[&_img]:invert"
+                    />
+                    {t.raise}
+                  </span>
+                )
+              }
+              line={
+                IN_A_ROW && n < CONSTELLATIONS.length
+                  ? n < character.constellation
+                    ? cn(element ? ELEMENT_TEXT[element] : "text-accent", "bg-current")
+                    : "bg-surface-secondary"
+                  : undefined
+              }
+            />
           )
         })}
       </div>
-    </Panel>
+    </DetailCard>
   )
 }
 
@@ -129,74 +190,25 @@ function Description({ name, note, text }: { name: string; note: string; text: s
  * Resting the pointer on any shows its description.
  */
 export function TalentsCard({ character }: { character: Character }) {
-  const t = text.characterDetail
-  const levels = talentLevels(character)
-  const { talents, passives } = characterTalents(character.key)
+  const { passives } = characterTalents(character.key)
   return (
-    <Panel aria-label={t.talents} className={CARD}>
-      <CardHeader title={t.talents} />
-      {TALENTS.map(talent => {
-        const { base, total, boosted } = levels[talent]
-        const maxed = base >= MAX_TALENT
-        const info = talents?.[talent]
-        const label = text.game.talents[talent]
-        const row = (
-          <>
-            {info && (
-              <span aria-hidden className="contents">
-                <GameIcon
-                  icon={info.icon}
-                  label={info.name}
-                  className={cn(ICON, "border-border")}
-                />
-              </span>
-            )}
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="flex items-center gap-2 text-[13px]">
-                <span className="min-w-0 flex-1 truncate">
-                  {label}
-                  {info && <span className="text-muted">{t.talentName(info.name)}</span>}
-                </span>
-                {maxed && <Tag tone="gold">{t.maxed}</Tag>}
-                {boosted && <Tag tone="accent">{t.boosted}</Tag>}
-                <span
-                  className={cn(
-                    "tabular min-w-11 text-right font-semibold",
-                    boosted && "text-(--accent-text)",
-                  )}
-                >
-                  {t.talentLevel(total)}
-                </span>
-              </span>
-              <Bar value={base / MAX_TALENT} tone={maxed ? "gold" : "accent"} className="h-1" />
-            </span>
-          </>
-        )
-        return info ? (
-          <HoverPreview
-            key={talent}
-            preview={<Description name={info.name} note={label} text={info.text} />}
-            previewClassName="w-[440px] gap-1.5"
-            className="items-center gap-3"
-          >
-            {row}
-          </HoverPreview>
-        ) : (
-          <div key={talent} className="flex items-center gap-3">
-            {row}
-          </div>
-        )
-      })}
+    <DetailCard title={t.talents}>
+      {TALENTS.map(talent => (
+        <TalentRow key={talent} character={character} talent={talent} />
+      ))}
       {passives.length > 0 && (
         <>
-          <h3 className="mt-1 text-[13px] text-muted">{t.passives}</h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
+          <h3 className="mt-2.5 mb-1.5 text-[12px] text-muted">{t.passives}</h3>
+          <div className="grid grid-cols-3 gap-y-1.5">
             {passives.map(passive => {
               const unlocked = character.ascension >= passive.ascension
               const unlock = passive.ascension > 0 ? t.unlockAt(passive.ascension) : t.unlockDefault
               return (
-                <HoverPreview
+                <Cell
                   key={passive.name}
+                  icon={passive.icon}
+                  name={passive.name}
+                  lit={unlocked ? "" : undefined}
                   preview={
                     <Description
                       name={passive.name}
@@ -204,28 +216,62 @@ export function TalentsCard({ character }: { character: Character }) {
                       text={passive.text}
                     />
                   }
-                  previewClassName="w-[360px] gap-1.5"
-                  className={cn(TILE, !unlocked && "text-muted")}
-                >
-                  <span aria-hidden className="contents">
-                    <GameIcon
-                      icon={passive.icon}
-                      label={passive.name}
-                      className={cn(ICON, unlocked ? "border-border" : FADED)}
-                    />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-[11px] text-muted">
-                      {unlocked ? unlock : `${t.passiveLocked} · ${unlock}`}
-                    </span>
-                    <span className="text-[12px] leading-[1.4]">{passive.name}</span>
-                  </span>
-                </HoverPreview>
+                />
               )
             })}
           </div>
         </>
       )}
-    </Panel>
+    </DetailCard>
+  )
+}
+
+function TalentRow({ character, talent }: { character: Character; talent: TalentKey }) {
+  const { base, total, boosted } = talentLevels(character)[talent]
+  const maxed = base >= MAX_TALENT
+  const info = characterTalents(character.key).talents?.[talent]
+  const label = text.game.talents[talent]
+  return (
+    <HoverPreview
+      preview={
+        info && (
+          <Description
+            name={info.name}
+            note={boosted ? `${label} · ${t.boosted}` : label}
+            text={info.text}
+          />
+        )
+      }
+      previewClassName="w-[440px] gap-1.5"
+      className={cn("min-h-[46px] items-center gap-3", !info && "cursor-default")}
+    >
+      {info && (
+        <span aria-hidden className="contents">
+          <GameIcon
+            icon={info.icon}
+            label={info.name}
+            className={cn(GLYPH, "size-[34px] [&_img]:p-1")}
+          />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="flex items-center gap-2 text-[13px]">
+          <span className="min-w-0 flex-1 truncate">
+            {label}
+            {info && <span className="text-muted">{t.talentName(info.name)}</span>}
+          </span>
+          {maxed && <Tag tone="gold">{t.maxed}</Tag>}
+          <span
+            className={cn(
+              "tabular min-w-10 text-right font-semibold",
+              boosted && "text-(--accent-text)",
+            )}
+          >
+            {t.talentLevel(total)}
+          </span>
+        </span>
+        <Bar value={base / MAX_TALENT} tone={maxed ? "gold" : "accent"} faint className="h-1" />
+      </span>
+    </HoverPreview>
   )
 }

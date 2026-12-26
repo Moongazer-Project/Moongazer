@@ -388,6 +388,12 @@
       rgb(10 15 30 / 0.1) 100%
     );
     --name-card-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+    /* A character's splash art behind the name on top and the levels at the bottom. */
+    --art-shade-top: linear-gradient(to bottom, rgb(13 19 36 / 0.6), transparent);
+    --art-shade: linear-gradient(to top, rgb(13 19 36 / 0.95) 55%, transparent);
+    --art-ground: #101126;
+    --art-inset: rgb(10 16 30 / 0.55);
+    --art-line: rgb(255 255 255 / 0.15);
   }
 
   /*
