@@ -19,13 +19,13 @@ import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { iconUrl } from "@/lib/iconUrl"
 import { navigate } from "@/lib/route"
+import { useArt } from "@/lib/useArt"
 import { CharacterAvatar } from "./CharacterAvatar"
 import { ConstellationTag } from "./ConstellationTag"
 import type { CardInfo, CardSet } from "./cardInfo"
 import { FriendshipHeart } from "./FriendshipHeart"
 import type { Friendship } from "./friendship"
 import { MAX_LEVEL } from "./order"
-import { useArt } from "./useArt"
 
 const t = text.characters
 

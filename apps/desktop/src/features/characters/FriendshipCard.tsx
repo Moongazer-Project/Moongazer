@@ -10,10 +10,10 @@ import { friendshipCardPicture } from "@/domain/overviewData"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { iconUrl } from "@/lib/iconUrl"
+import { useArt } from "@/lib/useArt"
 import { DetailCard } from "./DetailCard"
 import { FriendshipIcon } from "./FriendshipHeart"
 import { type Friendship, friendshipLines, friendshipTip } from "./friendship"
-import { useArt } from "./useArt"
 
 const t = text.characterDetail
 
