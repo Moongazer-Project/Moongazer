@@ -8,6 +8,7 @@ import { UpdateToasts } from "@/features/about/UpdateToasts"
 import { WhatsNewDialog } from "@/features/about/WhatsNewDialog"
 import { NewerStateToast } from "@/features/accounts/NewerStateToast"
 import { ArtifactsPage } from "@/features/artifacts/ArtifactsPage"
+import { ChallengesPage } from "@/features/challenges/ChallengesPage"
 import { CharactersPage } from "@/features/characters/CharactersPage"
 import { CollectionPage } from "@/features/collection/CollectionPage"
 import { GearPage } from "@/features/gear/GearPage"
@@ -48,6 +49,7 @@ export function App() {
           weapons: <WeaponsPage key={numbers} />,
           artifacts: <ArtifactsPage key={numbers} />,
           materials: <MaterialsPage key={numbers} />,
+          challenges: <ChallengesPage key={numbers} />,
           collection: <CollectionPage key={numbers} />,
           wishes: <WishesPage key={numbers} />,
           planner: <PlannerPage key={numbers} />,

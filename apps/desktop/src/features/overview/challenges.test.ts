@@ -3,18 +3,17 @@
 
 import { describe, expect, it } from "vitest"
 import type { StygianRecord, Theater } from "@/domain/account"
-import { allStars, currentStygian } from "@/domain/challenges"
-import { STYGIAN_SEASONS } from "@/domain/overviewData"
-import { text } from "@/i18n"
 import {
-  currentAbyssPeriod,
+  allStars,
+  currentStygian,
   fightTime,
-  pastAbyss,
   stygianSummary,
   theaterActs,
-  timeLeft,
-  timeToOpen,
-} from "./challenges"
+  theaterArcana,
+} from "@/domain/challenges"
+import { STYGIAN_SEASONS } from "@/domain/overviewData"
+import { text } from "@/i18n"
+import { timeLeft, timeToOpen } from "./challenges"
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -45,42 +44,6 @@ describe("time left", () => {
   })
 })
 
-describe("abyss record book", () => {
-  const opened = (season: number) => season * DAY
-  const periods = [
-    { season: 7, floor: 12, chamber: 3, stars: 36, picked: ["A", "B"] },
-    { season: 8, floor: 11, chamber: 2, stars: 30, picked: ["C"] },
-  ]
-
-  it("picks the period that opened when the running one did", () => {
-    expect(currentAbyssPeriod(periods, 8 * DAY, opened)).toBe(periods[1])
-  })
-
-  it("has none when the book holds older periods only", () => {
-    expect(currentAbyssPeriod(periods, 9 * DAY, opened)).toBeUndefined()
-    expect(currentAbyssPeriod(undefined, 8 * DAY, opened)).toBeUndefined()
-  })
-
-  it("lists the periods other than the running one, the oldest first", () => {
-    expect(pastAbyss(periods, periods[1])).toEqual([periods[0]])
-    expect(pastAbyss([...periods].reverse(), undefined)).toEqual(periods)
-    expect(pastAbyss(undefined, undefined)).toEqual([])
-  })
-
-  it("keeps the newest periods when the book holds more than asked for", () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({
-      season: 20 - i,
-      floor: 12,
-      chamber: 3,
-      stars: 36,
-      picked: [],
-    }))
-    const past = pastAbyss(many, many[0])
-    expect(past.map(period => period.season)).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
-    expect(pastAbyss(many, undefined, 2).map(period => period.season)).toEqual([19, 20])
-  })
-})
-
 describe("theater acts", () => {
   const record = (fields: Partial<Theater>): Theater => ({
     season: 1,
@@ -104,16 +67,36 @@ describe("theater acts", () => {
     ])
   })
 
-  it("leaves out Lunar Mode's extra bouts", () => {
+  it("leaves out Lunar Mode's Arcana Challenges", () => {
     const lunar = record({ acts: 10, stars: 12, maxStars: 12, starredActs: [1, 2, 3, 4, 5] })
     const acts = theaterActs(lunar)
     expect(acts).toHaveLength(10)
     expect(acts?.filter(act => act === "passed")).toHaveLength(5)
   })
 
+  it("counts Lunar Mode's Arcana Challenges won as the stars beyond the starred acts", () => {
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    const lunar = (stars: number, starredActs: number[] | null = all) =>
+      theaterArcana(
+        record({ acts: 10, stars, maxStars: 12, starredActs: starredActs ?? undefined }),
+      )
+    expect(lunar(12)).toEqual([true, true])
+    // Which of the two is not told: the won one comes first.
+    expect(lunar(11)).toEqual([true, false])
+    expect(lunar(10)).toEqual([false, false])
+    expect(lunar(9, all.slice(1))).toEqual([false, false])
+    // The other difficulties have none, and neither has a run whose starred acts are unknown.
+    expect(theaterArcana(record({ acts: 10, stars: 10, maxStars: 10, starredActs: all }))).toEqual(
+      [],
+    )
+    expect(lunar(11, null)).toEqual([])
+  })
+
   it("has none when the starred acts or the act count are unknown", () => {
     expect(theaterActs(record({ starredActs: undefined }))).toBeUndefined()
     expect(theaterActs(record({ maxStars: 0 }))).toBeUndefined()
+    expect(theaterActs(record({ maxStars: undefined }))).toBeUndefined()
+    expect(theaterArcana(record({ stars: undefined, maxStars: 12 }))).toEqual([])
   })
 })
 
@@ -123,6 +106,9 @@ describe("all stars", () => {
     expect(allStars(12, 12)).toBe(true)
     expect(allStars(35, 36)).toBe(false)
     expect(allStars(0, 0)).toBe(false)
+    // Stars that were not read are not none, and not all either.
+    expect(allStars(undefined, 10)).toBe(false)
+    expect(allStars(10, undefined)).toBe(false)
   })
 })
 
@@ -136,6 +122,7 @@ describe("stygian onslaught", () => {
     season,
     difficulty,
     at,
+    coop: false,
     fights: [],
   })
 
@@ -165,6 +152,7 @@ describe("stygian onslaught", () => {
 
   it("runs the season now falls in, from the moment it opens", () => {
     const second = {
+      id: 2,
       begin: 10 * DAY,
       end: 18 * DAY,
       season: seasons[1],
@@ -208,6 +196,7 @@ describe("stygian onslaught", () => {
     const event = { id: 5269, start: 31 * DAY, end: 40 * DAY }
     const records = [record(4, 32 * DAY)]
     expect(currentStygian(records, seasons, 33 * DAY, [event])).toEqual({
+      id: 4,
       begin: 31 * DAY,
       end: 40 * DAY,
       record: records[0],
@@ -227,6 +216,7 @@ describe("stygian onslaught", () => {
       season: 2,
       difficulty,
       at: at * DAY,
+      coop: false,
       fights: times.map(time => ({ time: time ?? 0, done: time !== null, team: [] })),
     })
     const best = (...records: StygianRecord[]) => {
@@ -256,11 +246,14 @@ describe("stygian onslaught", () => {
   it("past the table, uses a record of a season the table lacks", () => {
     const records = [record(3, 25 * DAY), record(4, 31 * DAY), record(4, 32 * DAY)]
     expect(currentStygian(records, seasons, 33 * DAY)).toEqual({
+      id: 4,
       begin: 30 * DAY,
       end: undefined,
       record: records[2],
       cleared: false,
     })
+    // Without one, which season runs is not told.
+    expect(currentStygian([record(3, 25 * DAY)], seasons, 33 * DAY).id).toBeUndefined()
   })
 
   it("sums up the fights", () => {
@@ -268,6 +261,7 @@ describe("stygian onslaught", () => {
       season: 1,
       difficulty: 5,
       at: 0,
+      coop: false,
       fights: [
         { time: 74, done: true, team: ["A", "B", "Traveler"] },
         { time: 58, done: true, team: ["B", "C"] },
@@ -283,6 +277,7 @@ describe("stygian onslaught", () => {
       season: 2,
       difficulty,
       at,
+      coop: false,
       fights: fights(...won),
     })
     const cleared = (...records: StygianRecord[]) =>
@@ -302,6 +297,7 @@ describe("stygian onslaught", () => {
       season: 1,
       difficulty: 1,
       at: 0,
+      coop: false,
       fights: [{ time: 30, done: false, team: [] }],
     })
     expect(summary.totalTime).toBeUndefined()

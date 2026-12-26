@@ -124,6 +124,17 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
 - A wish's tile on the home page is a wash of one color mixed into `--surface-secondary`, 14% at
   the left to 42% at the right: the character's `--el-<element>`, `--rarity-5-tint` for a weapon
   wish, `--muted` for any other. Words over the splash art carry a glow in `--background`.
+- Bars of a challenge's periods (`features/challenges/period.tsx`): `--gold-fill` where the
+  period is done (every star of the Spiral Abyss, every Stella of the Imaginarium Theater, every
+  fight of the Stygian Onslaught won at difficulty 5 or harder), `--accent-hover` below, hatched
+  where the value is not the last word (the Abyss period or Theater season the shown snapshot
+  was taken in, an older snapshot's too; a Stygian Onslaught season with a fight lost). A value
+  the snapshot does not tell has no bar and a dash for its number. The
+  Stygian Onslaught's difficulty in a row is six dots in the same two colors, filled up to the one
+  reached and rings where a fight was lost. A figure's bars over all periods are the foreground at
+  16%, the shown period's `--accent-hover`. A character's bar, box or line-up cell takes their
+  element's color (`--el-*`), a cell from 30% to full by how often they were picked. `--gold-fg`
+  is for text: as a large fill it turns brown in the light theme.
 - Currencies: `--c-mora`, `--c-primo`.
 - Time played on a day (`features/home/PlayHeat.tsx`), five steps: the foreground at 8% for none,
   `--accent-hover` at 26%, 50% and 82%, and `--heat-top`, which stands out most from the page in
@@ -161,12 +172,14 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   `--name-card-muted` and accented numbers in `--name-card-accent`; `--name-card-foot` is behind
   the line on the Friendship card's picture. Plain text on a name card keeps 4.5:1 at the
   lightest spot of every card; tags keep their own colors.
-- A card tinted by one color (the overview's challenge cards) sets it as `--hue` and mixes it into
+- A card tinted by one color (the overview's challenge cards, a past period's result on the
+  challenges page and the characters picked in an Abyss period, each in their element's color)
+  sets it as `--hue` and mixes it into
   its ground: 20% at the top left running out into `--surface-secondary`, with an inner line of the
   color at 36%. Its icon box (the color at 24%), its bar and the lines between its rows (16%) take
-  the same color. The colors are the app's own: `--accent-hover`, `--gold-fg` and `--purple-fg`.
-  The overview's collection tiles set a `--hue` each as well, for their bar alone: gold for the
-  achievements, purple for the Lunar Arcana, an element's color for each of the others.
+  the same color. The challenges' colors are the app's own: `--accent-hover`, `--gold-fg` and
+  `--purple-fg`. The overview's collection tiles set a `--hue` each as well, for their bar alone:
+  gold for the achievements, purple for the Lunar Arcana, an element's color for each of the others.
 - A region's card on the overview is dark in both themes, with or without its art: the region's
   color (`--hue`: an element's, or `--region-nod-krai`) mixed into `--art-ground`, the region's
   name card over that once it has loaded, and on top the color mixed into `--region-shade-top`
@@ -204,18 +217,18 @@ each frame, even when the window is minimized, and games running beside the app 
   bundled fonts render 500 as 400, so it is never written).
 - Counts, pagers and secondary lines use tabular figures (the `tabular` class).
 
-| Level                       | Size / weight | Use                                                                                                                                                     |
-| --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking; a character's name on their splash art is 20, and 24 from 1400 px |
-| Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                                      |
-| Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`) and the home page's latest snapshot strip                |
-| Lead number                 | 32 / 600      | The count on the overview's character, weapon and artifact cards; 24 / 600 in the resin block and on the challenge cards                                |
-| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards; a weapon's name on its card is 14 / 600                                             |
-| Settings row title, sidebar | 14 / 400      |                                                                                                                                                         |
-| Body, controls              | 13            | Default, dialog body included                                                                                                                           |
-| Hints, counts               | 12            | Also group headings in select lists (gray)                                                                                                              |
-| Small tags                  | 11            | Rarity, group labels                                                                                                                                    |
-| Corner badge                | 10            | Dev-build badge                                                                                                                                         |
+| Level                       | Size / weight | Use                                                                                                                                                                                              |
+| --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking; a character's name on their splash art is 20, and 24 from 1400 px                                          |
+| Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                                                                               |
+| Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`), the home page's latest snapshot strip and the parts of a card on the challenges page (`Section`) |
+| Lead number                 | 32 / 600      | The count on the overview's character, weapon and artifact cards; 24 / 600 in the resin block and on the challenge cards                                                                         |
+| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards; a weapon's name on its card is 14 / 600                                                                                      |
+| Settings row title, sidebar | 14 / 400      |                                                                                                                                                                                                  |
+| Body, controls              | 13            | Default, dialog body included                                                                                                                                                                    |
+| Hints, counts               | 12            | Also group headings in select lists (gray)                                                                                                                                                       |
+| Small tags                  | 11            | Rarity, group labels                                                                                                                                                                             |
+| Corner badge                | 10            | Dev-build badge                                                                                                                                                                                  |
 
 ## Shape and size
 
@@ -248,8 +261,9 @@ and text links in the accent color) and danger. `btn-pill` rounds one fully (the
 beside a page title, S outline). Set the size, never a height or radius at the call site;
 HeroUI's own text size and padding are overridden to these. Every control in a toolbar is 36
 high, filter chips included; chips in dialogs are 32 (`size="sm"`), those of a form in a card 28 with 12 px text (`size="s"`). Switches are 44 x 24.
-Progress bars are 6 high; a talent's, the Friendship card's, a to-do row's and those of the
-overview's challenge cards and collection tiles are 4, and those on list cards are 3. Those on list
+Progress bars are 6 high; a talent's, the Friendship card's, a to-do row's, those of the
+overview's challenge cards and collection tiles and those of the challenges page's number tiles,
+rankings and picked characters are 4, and those on list cards are 3. Those on list
 cards, a talent's and those of the tiles on a character's overview tab run over a fainter track in
 the dark theme (`Bar` with `faint`). The overview's character, weapon and artifact cards show what
 their number is made of as one bar of four bands, 12 high, over a legend; Condensed Resin is five
@@ -259,23 +273,25 @@ pieces, 6 high.
 
 Spacing uses 2, 4, 6, 8, 12, 16, 24 and 32 (2 and 6 only inside small elements), and 20 for a
 card's horizontal padding. Dense cards add 10 and 14: a character's card and details, the filter
-bar's block, the challenge cards. Small pictures (pips, marks, the gaps of a legend) are spaced by
-their own few pixels. Control padding follows the control sizes above.
+bar's block, the challenge cards, the boxes of the challenges page. Small pictures (pips, marks,
+the gaps of a legend) are spaced by their own few pixels. Control padding follows the control
+sizes above.
 
-| Where                                                                                       | Value                                                               |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Page padding / gap between blocks                                                           | 24 / 16                                                             |
-| Card padding / gap / header min height                                                      | 16 vertical, 20 horizontal / 12 / 36                                |
-| The home page's cards: padding / gap                                                        | 12 above, 16 at the sides, 8 or 12 below / none                     |
-| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows          | 6 / 12 / 12                                                         |
-| Sidebar sync block padding, inset boxes, stat tiles                                         | 8 x 12                                                              |
-| Tinted blocks in a card: challenge cards / a region's details                               | 14 above, 16 at the sides, 8 below / 12 x 16                        |
-| Settings row: vertical padding / text to switch                                             | 12 / 24                                                             |
-| Table cells                                                                                 | 8 x 12; dense tables 6 x 12; the character and weapon tables 8 x 16 |
-| Dialog: padding / icon to title / title to body / body to buttons / between buttons         | 24 / 12 / 8 / 24 / 8                                                |
-| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too) | 4 / 12, 8 / 6                                                       |
-| Toast: padding / column gap / between toasts / window edge / width                          | 12 12 12 16 / 12 / 8 / 16 / 360                                     |
-| Tip: padding / gap to trigger / window edge / max width                                     | 8 x 12 / 8 / 8 / 300                                                |
+| Where                                                                                              | Value                                                               |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Page padding / gap between blocks                                                                  | 24 / 16                                                             |
+| Card padding / gap / header min height                                                             | 16 vertical, 20 horizontal / 12 / 36                                |
+| The home page's cards: padding / gap                                                               | 12 above, 16 at the sides, 8 or 12 below / none                     |
+| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows                 | 6 / 12 / 12                                                         |
+| Sidebar sync block padding, inset boxes, stat tiles                                                | 8 x 12                                                              |
+| Tinted blocks in a card: challenge cards / a region's details                                      | 14 above, 16 at the sides, 8 below / 12 x 16                        |
+| The challenges page's boxes: number tiles / figure and fight tiles / a result / a picked character | 10 x 14 / 12 x 14 / 14 x 16 / 10 x 12                               |
+| Settings row: vertical padding / text to switch                                                    | 12 / 24                                                             |
+| Table cells                                                                                        | 8 x 12; dense tables 6 x 12; the character and weapon tables 8 x 16 |
+| Dialog: padding / icon to title / title to body / body to buttons / between buttons                | 24 / 12 / 8 / 24 / 8                                                |
+| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too)        | 4 / 12, 8 / 6                                                       |
+| Toast: padding / column gap / between toasts / window edge / width                                 | 12 12 12 16 / 12 / 8 / 16 / 360                                     |
+| Tip: padding / gap to trigger / window edge / max width                                            | 8 x 12 / 8 / 8 / 300                                                |
 
 A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
 between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14
@@ -302,8 +318,9 @@ more, fainter for what counts less.
 
 - The shell is a custom title bar (window buttons from tauri-plugin-decorum, which keep their
   system glyphs) and a sidebar; the page area scrolls beside them.
-- Sidebar items are 36 high, 32 in windows under 740 high and 28 under 650, so that the account
-  block and the launch button (size L, full width) below them still fit the smallest window. An
+- Sidebar items are 36 high, 32 in windows under 800 high and 28 under 745, and up to 645 they
+  close their gaps and the group labels move up, so that the account block and the launch button
+  (size L, full width) below them still fit the smallest window. An
   8px `--warn` dot at an item's right end says its page has something to see to.
 - A page starts with one of three headers. **Standard** (`components/PageHeader.tsx`): the
   20 px `h1`, one gray sub line that is always 18 high, and one slot on the right holding one kind
@@ -314,9 +331,10 @@ more, fainter for what counts less.
   (`BackRow`, an S ghost "‹ Characters", the tabs, then previous and next), since the name on their
   splash art is their title. **First run**: the home page before any account, centered, logo,
   24 px title and the letter. The About page's top card is its own and follows no template.
-- Tabs that switch the whole page (wishes, furnishings, the optimizer) always sit in the
-  header's slot, on the right; wishes' title is always Wishes. A character's details keep their
-  tabs in the back row.
+- Tabs that switch the whole page (wishes, furnishings, the optimizer, the challenges) always sit
+  in the header's slot, on the right; wishes' title is always Wishes. A character's details keep
+  their tabs in the back row. The challenges' gray line takes the width of the widest of its
+  three views' lines, so that the tabs do not move as the view changes.
 - Counts: at most two numbers, or numbers the content already shows, go in the gray line (a hint
   on a `Tip` that keyboard focus reaches too). Stat tiles are for three or more numbers that are
   the page's focus: in the header's slot, or on a page with tabs (whose slot holds them) as a
@@ -338,13 +356,14 @@ more, fainter for what counts less.
   (`auto-fill`): a character's card at least 290 wide, a weapon's and an artifact's 250, 12 apart.
 - Data pages fill the window (characters and their details, weapons, artifacts, the optimizer, the
   bag, wishes, the planner and the collection's tables); the others are centered at 1240 at most,
-  margins included, and the home page with an account and the overview at 1768 (1720 of content: one
-  column, two from 760 of content, three from 1280, and on the overview a widest from 1560; a
-  card moved by `order` sits in a `reading-flow` grid). Their blocks size themselves by the
-  page's content width (a container query on the page's root), not the window's; a card may size
-  its own insides by a container query on itself in the same way. Long lists load in batches as
-  they scroll; paging is only for dialogs. The achievements and anecdotes pages have two panes that
-  scroll on their own from 1060 wide.
+  margins included, and the home page with an account, the overview and the challenges at 1768
+  (1720 of content: one column, two from 760 of content, three from 1280, and on the overview a
+  widest from 1560; a card moved by `order` sits in a `reading-flow` grid; the challenges keep a
+  narrow list, 200 wide and 236 from 760, that stays beside its details at every width while they
+  scroll). Their blocks size themselves by the page's content width (a container query on the
+  page's root), not the window's; a card may size its own insides by a container query on itself
+  in the same way. Long lists load in batches as they scroll; paging is only for dialogs. The
+  achievements and anecdotes pages have two panes that scroll on their own from 1060 wide.
 - After the header come blocks. A block is one card (`Panel`) with its title
   inside, top left, through `CardHeader`: one line, title on the left, a gray note or buttons on
   the right, nothing on a line of its own under the title save the to-do card's tabs, a track as

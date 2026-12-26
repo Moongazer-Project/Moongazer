@@ -11,7 +11,7 @@
  */
 
 import { overview as data } from "@/domain/gameData"
-import { CHINA, onServer, type Zone } from "@/domain/gameTime"
+import { CHINA, onServer, serverDate, type Zone } from "@/domain/gameTime"
 import { text } from "@/i18n"
 import { type Element, isElement } from "./elements"
 
@@ -92,8 +92,8 @@ export function theaterCast(season: number): TheaterCast | undefined {
 
 /** The blessing of the Abyss period that opened at `start`, the export's `tasks.abyss.start`. */
 export function abyssBlessing(start: number, zone: Zone): AbyssBlessing | undefined {
-  const period = Object.keys(table.abyss).find(season => abyssStart(Number(season), zone) === start)
-  return period === undefined ? undefined : table.abyssBlessings[period]
+  const season = abyssSeasonOf(start, zone)
+  return season === undefined ? undefined : table.abyssBlessings[String(season)]
 }
 
 export type StygianEnemy = { name: string; icon: string }
@@ -152,6 +152,22 @@ export function stygianSeasons(zone: Zone) {
 export function abyssStart(season: number, zone: Zone) {
   const start = toMs(table.abyss[String(season)])
   return start === undefined ? undefined : onServer(start, zone)
+}
+
+/**
+ * The season of the Spiral Abyss period that opened at `start`. Past the table's last period one
+ * opens every month, so the seasons are counted on from it.
+ */
+export function abyssSeasonOf(start: number, zone: Zone) {
+  const seasons = Object.keys(table.abyss).map(Number)
+  const known = seasons.find(season => abyssStart(season, zone) === start)
+  if (known !== undefined) return known
+  const last = Math.max(...seasons)
+  const lastStart = abyssStart(last, zone)
+  if (lastStart === undefined || start < lastStart) return undefined
+  const from = serverDate(lastStart, zone)
+  const to = serverDate(start, zone)
+  return last + (to.year - from.year) * 12 + to.month - from.month
 }
 
 const ABYSS_STARTS = Object.values(table.abyss)

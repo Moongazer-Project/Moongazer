@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import type { Text } from "@/i18n"
+import { challengePage } from "./challenges"
 import {
   achievementPage,
   anecdotePage,
@@ -121,6 +122,7 @@ export const en: Text = {
     weapons: "Weapons",
     artifacts: "Artifacts",
     materials: "Inventory",
+    challenges: "Challenges",
     collection: "Collection",
     toolGroup: "Tools",
     planner: "Planner",
@@ -426,7 +428,8 @@ export const en: Text = {
     moon: "Abyssal Moon",
     fielded: "Fielded",
     past: "Past",
-    pastFull: (full: number, of: number) => `Full stars in ${full} of the last ${of}`,
+    pastLink: "Past records",
+    pastFull: (full: number, of: number) => `${full} of last ${of} full`,
     pastPeriod: (date: string, stars: string) => `Period from ${date} · ${stars}`,
     /** The Imaginarium Theater card's rows. */
     stella: "Stella",
@@ -444,6 +447,10 @@ export const en: Text = {
       passed: (n: number) => `Act ${n}, no Stella`,
       ahead: (n: number) => `Act ${n}, not cleared`,
     },
+    arcanaStates: {
+      starred: "Arcana Challenge, Stella earned",
+      missed: "Arcana Challenge, no Stella",
+    },
   },
   regions: {
     title: "Exploration",
@@ -460,6 +467,7 @@ export const en: Text = {
       `${areas} ${plural(areas, "area", "areas")}, ${full} complete`,
     unknownPercent: "—",
   },
+  challengePage,
   collection,
   achievementPage,
   arcanaPage,

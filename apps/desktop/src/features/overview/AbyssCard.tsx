@@ -3,17 +3,19 @@
 
 import { Moon, MoonStar } from "lucide-react"
 import { AbyssStar } from "@/components/AbyssStar"
+import { Faces } from "@/components/Faces"
 import { HoverPreview } from "@/components/HoverPreview"
 import { Tip } from "@/components/Tip"
+import { ABYSS_STARS, heldPeriod, pastAbyss } from "@/domain/abyssBook"
 import type { AbyssPeriod, Account } from "@/domain/account"
 import { allStars } from "@/domain/challenges"
 import { serverMonthDay, type Zone } from "@/domain/gameTime"
-import { type AbyssBlessing, abyssBlessing, abyssPeriodAt, abyssStart } from "@/domain/overviewData"
+import { type AbyssBlessing, abyssBlessing, abyssStart } from "@/domain/overviewData"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useNow } from "@/lib/useNow"
-import { ChallengeFrame, ChallengeRow, Faces, RecordNote, RecordValue } from "./ChallengeFrame"
-import { ABYSS_STARS, currentAbyssPeriod, pastAbyss, timeLeft } from "./challenges"
+import { ChallengeFrame, ChallengeRow, PastLink, RecordNote, RecordValue } from "./ChallengeFrame"
+import { timeLeft } from "./challenges"
 
 const t = text.challenges
 
@@ -26,16 +28,10 @@ type Props = { account: Account; takenAt: number; zone: Zone }
 export function AbyssCard({ account, takenAt, zone }: Props) {
   const now = useNow()
   const running = account.tasks?.abyss
-  const book = account.endgame?.abyss
-  // A file without the period was still taken in one, which the book may hold and is no past one.
-  const start = running?.start ?? abyssPeriodAt(takenAt, zone)?.start
-  const held =
-    start === undefined
-      ? undefined
-      : currentAbyssPeriod(book, start, season => abyssStart(season, zone))
+  const held = heldPeriod(account, takenAt, zone)
   const period = running && held
   const blessing = running && abyssBlessing(running.start, zone)
-  const past = pastAbyss(book, held)
+  const past = pastAbyss(account.endgame?.abyss, held)
   return (
     <ChallengeFrame
       hue="var(--accent-hover)"
@@ -75,12 +71,13 @@ export function AbyssCard({ account, takenAt, zone }: Props) {
       )}
       {period && period.picked.length > 0 && (
         <ChallengeRow label={t.fielded}>
-          <Faces keys={period.picked} />
+          <Faces keys={period.picked.map(({ key }) => key)} />
         </ChallengeRow>
       )}
       {(running || past.length > 0) && (
         <ChallengeRow label={t.past}>
           <Past periods={past} zone={zone} />
+          <PastLink />
         </ChallengeRow>
       )}
     </ChallengeFrame>
@@ -126,7 +123,7 @@ function Past({ periods, zone }: { periods: readonly AbyssPeriod[]; zone: Zone }
               content={tip}
               className={cn(
                 "w-1.5 rounded-[2px]",
-                stars >= ABYSS_STARS ? "bg-(--gold-fg)" : "bg-(--accent-hover)",
+                stars >= ABYSS_STARS ? "bg-(--gold-fill)" : "bg-(--accent-hover)",
               )}
               style={{ height: Math.max(2, Math.round((stars / ABYSS_STARS) * 20)) }}
             />

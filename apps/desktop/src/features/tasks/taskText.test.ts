@@ -22,6 +22,7 @@ import {
   repeatText,
   rowStatus,
   rowTime,
+  statusTip,
 } from "./taskText"
 
 const t = text.tasks
@@ -119,6 +120,13 @@ describe("standing rows", () => {
       rowStatus(standing("realm", { task: "realm", value, limit: 2400 }))
     expect(realm(1680)).toBe(t.detail.count("1,680", "2,400"))
     expect(realm(2400)).toBe(text.daily.realmFull)
+  })
+
+  it("tips a theater run's Stellas only where the snapshot tells them", () => {
+    const run = (stars?: number) =>
+      statusTip(standing("theater", { task: "theater", acts: 3, stars, maxStars: 8 }), NOW, CHINA)
+    expect(run(3)).toBe(text.challenges.stars(3, 8))
+    expect(run()).toBeUndefined()
   })
 
   it("has nothing to say of a task exports never have", () => {

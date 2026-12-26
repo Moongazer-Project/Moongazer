@@ -4,6 +4,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { AbyssPeriod, Account, StygianRecord } from "@/domain/account"
+import { fightTime } from "@/domain/challenges"
 import { CHINA } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { abyssStart, STYGIAN_SEASONS } from "@/domain/overviewData"
@@ -11,7 +12,9 @@ import data from "@/generated/zh/overview.json"
 import { text } from "@/i18n"
 import { AbyssCard } from "./AbyssCard"
 import { ChallengePanel } from "./ChallengePanel"
-import { fightTime } from "./challenges"
+
+// The hash it reads as it loads is the browser's.
+vi.mock("@/lib/route", () => ({ navigate: () => {} }))
 
 const t = text.challenges
 /** A moment of 2026 given in China time (UTC+8). */
@@ -30,6 +33,7 @@ const record = (fights: StygianRecord["fights"], of = running.season): StygianRe
   season: of,
   difficulty: 4,
   at: cst(12, 1, 12),
+  coop: false,
   fights,
 })
 
@@ -67,8 +71,10 @@ describe("the Stygian Onslaught on the challenge card", () => {
     expect(hasSeason(html, t.nextSeason(next.name), next)).toBe(true)
     expect(html).toContain(t.closed)
     expect(html).toContain(t.period("12-23", "01-26"))
-    expect(html).not.toContain(running.name)
-    expect(html).not.toContain(t.stygianDifficulty(4))
+    // The season that ended is one of the past ones now: a bar, and no longer the card's record.
+    expect(html).not.toContain(`>${running.name}<`)
+    expect(html).not.toContain(`>${t.stygianDifficulty(4)}<`)
+    expect(html).toContain(`aria-label="${running.name} · ${t.stygianDifficulty(4)}"`)
   })
 
   it("shows the season, and why there is no record, while it is not played", () => {
@@ -125,6 +131,79 @@ describe("the Stygian Onslaught on the challenge card", () => {
   })
 })
 
+describe("the cards' way to the past seasons", () => {
+  afterEach(() => vi.useRealTimers())
+
+  /** How many small bars the Stygian Onslaught card draws, one an earlier season. */
+  const bars = (html: string) => html.split("w-1.5 rounded-[2px]").length - 1
+
+  it("draws the Stygian Onslaught's earlier seasons, the newest eight, and not the card's own", () => {
+    const earlier = STYGIAN_SEASONS.filter(s => s.season < running.season).map(s =>
+      record([fight()], s.season),
+    )
+    expect(earlier.length).toBeGreaterThan(8)
+    const html = card(cst(12, 12, 12), [...earlier, record([fight()])])
+    expect(bars(html)).toBe(8)
+    expect(html.split(`>${t.pastLink}<`).length - 1).toBe(1)
+    // The newest of them is drawn and the oldest is not.
+    const named = (season: (typeof STYGIAN_SEASONS)[number] | undefined) =>
+      `aria-label="${season?.name} · `
+    const before = STYGIAN_SEASONS.filter(s => s.season < running.season)
+    expect(html).toContain(named(before.at(-1)))
+    expect(html).not.toContain(named(before[0]))
+  })
+
+  it("links to them with the card's own record alone, and not without any", () => {
+    const own = card(cst(12, 12, 12), [record([fight()])])
+    expect(bars(own)).toBe(0)
+    expect(own.split(`>${t.pastLink}<`).length - 1).toBe(1)
+    for (const html of [card(cst(12, 12, 12), []), card(cst(12, 12, 12), undefined)]) {
+      expect(html).not.toContain(t.pastLink)
+    }
+  })
+
+  it("links to the Imaginarium Theater's once the snapshot has its season", () => {
+    vi.useFakeTimers({ now: cst(12, 12, 12) })
+    const panel = (theater?: Account["endgame"]) =>
+      renderToStaticMarkup(
+        <ChallengePanel
+          account={{
+            characters: [],
+            weapons: [],
+            artifacts: [],
+            materials: new Map(),
+            characterInfo: new Map(),
+            endgame: theater,
+          }}
+          takenAt={cst(12, 12, 12)}
+        />,
+      )
+    const read = panel({ theater: { season: 32, acts: 0, maxStars: 10 } })
+    expect(read.split(`>${t.pastLink}<`).length - 1).toBe(1)
+    expect(panel({})).not.toContain(t.pastLink)
+  })
+
+  it("draws a Lunar Mode run's Arcana Challenges on the Imaginarium Theater's card", () => {
+    vi.useFakeTimers({ now: cst(12, 12, 12) })
+    const lunar = { season: 32, level: 5, acts: 10, stars: 11, maxStars: 12 }
+    const html = renderToStaticMarkup(
+      <ChallengePanel
+        account={{
+          characters: [],
+          weapons: [],
+          artifacts: [],
+          materials: new Map(),
+          characterInfo: new Map(),
+          endgame: { theater: { ...lunar, starredActs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } },
+        }}
+        takenAt={cst(12, 12, 12)}
+      />,
+    )
+    expect(html.split(`aria-label="${t.arcanaStates.starred}"`).length - 1).toBe(1)
+    expect(html.split(`aria-label="${t.arcanaStates.missed}"`).length - 1).toBe(1)
+  })
+})
+
 describe("the Spiral Abyss card's past periods", () => {
   const period = (season: number, stars: number): AbyssPeriod => ({
     season,
@@ -132,6 +211,7 @@ describe("the Spiral Abyss card's past periods", () => {
     chamber: 3,
     stars,
     picked: [],
+    figures: {},
   })
   function past(abyss?: AbyssPeriod[], running = false, takenAt = 0) {
     const account: Account = {

@@ -328,6 +328,13 @@ describe("reminders", () => {
     expect(one({}, { parts: notStarted, now }).message.body).toBe(
       t.notStartedBody(`${formatMonthDay(end)} ${formatTime(end)}`),
     )
+    // Stellas that were not read are not written as none.
+    for (const maxStars of [10, undefined]) {
+      const untold = { endgame: { theater: { season, acts: 3, maxStars } } }
+      expect(one({}, { parts: untold, now }).message.body).toBe(
+        t.notDoneBody(`${formatMonthDay(end)} ${formatTime(end)}`),
+      )
+    }
     expect(one({}, { parts: parts(season - 1, 10), now }).message.body).toBe(
       t.notReadBody(`${formatMonthDay(end)} ${formatTime(end)}`),
     )
@@ -344,6 +351,7 @@ describe("reminders", () => {
             season: last.season,
             difficulty,
             at: now - DAY,
+            coop: false,
             fights: [{ time: 60, done: won, team: [] }],
           },
         ],

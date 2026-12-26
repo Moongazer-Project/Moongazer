@@ -111,7 +111,9 @@ export function statusTip(row: TaskRow, now: number, zone: Zone): string | undef
         : d.realmRateTip(formatNumber(detail.comfort), detail.perHour)
     case "abyss":
     case "theater":
-      return detail.maxStars > 0 ? c.stars(detail.stars, detail.maxStars) : undefined
+      return detail.stars !== undefined && detail.maxStars
+        ? c.stars(detail.stars, detail.maxStars)
+        : undefined
     case "stygian":
       return detail.best && c.stygianNote(detail.best.won, detail.best.fights)
   }

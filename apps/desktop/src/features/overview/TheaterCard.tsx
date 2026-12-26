@@ -1,26 +1,21 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { Drama, Star } from "lucide-react"
+import { Drama } from "lucide-react"
+import { ActStars } from "@/components/ActStars"
 import { ElementIcon } from "@/components/ElementIcon"
+import { Faces } from "@/components/Faces"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
-import { allStars } from "@/domain/challenges"
+import { allStars, theaterActs, theaterArcana } from "@/domain/challenges"
 import type { Zone } from "@/domain/gameTime"
 import { theaterCast, theaterEnd, theaterLevelName } from "@/domain/overviewData"
 import { text } from "@/i18n"
-import { cn } from "@/lib/cn"
 import { useNow } from "@/lib/useNow"
-import { ChallengeFrame, ChallengeRow, Faces, RecordNote, RecordValue } from "./ChallengeFrame"
-import { type ActState, theaterActs, timeLeft } from "./challenges"
+import { ChallengeFrame, ChallengeRow, PastLink, RecordNote, RecordValue } from "./ChallengeFrame"
+import { timeLeft } from "./challenges"
 
 const t = text.challenges
-
-const STARS: Record<ActState, string> = {
-  starred: "fill-current text-(--gold-fg)",
-  passed: "fill-current text-muted opacity-40",
-  ahead: "text-muted opacity-60",
-}
 
 /**
  * The snapshot's Imaginarium Theater season: the last act passed and its difficulty, each act's
@@ -48,7 +43,11 @@ export function TheaterCard({ account, zone }: { account: Account; zone: Zone })
       record={
         played ? (
           <Tip
-            content={t.stars(record.stars, record.maxStars)}
+            content={
+              record.stars !== undefined && record.maxStars !== undefined
+                ? t.stars(record.stars, record.maxStars)
+                : undefined
+            }
             className="flex items-baseline gap-2 whitespace-nowrap"
           >
             <RecordValue>{t.theaterAct(record.acts)}</RecordValue>
@@ -61,23 +60,7 @@ export function TheaterCard({ account, zone }: { account: Account; zone: Zone })
     >
       {acts && (
         <ChallengeRow label={t.stella}>
-          <span className="flex items-center gap-0.5">
-            {acts.map((state, i) => {
-              const label = t.actStates[state](i + 1)
-              return (
-                <Tip
-                  // biome-ignore lint/suspicious/noArrayIndexKey: an act's place is its identity
-                  key={i}
-                  role="img"
-                  aria-label={label}
-                  content={label}
-                  className="flex"
-                >
-                  <Star aria-hidden strokeWidth={1.5} className={cn("size-3.5", STARS[state])} />
-                </Tip>
-              )
-            })}
-          </span>
+          <ActStars acts={acts} arcana={theaterArcana(record)} className="size-3.5" />
         </ChallengeRow>
       )}
       {cast && (
@@ -97,6 +80,9 @@ export function TheaterCard({ account, zone }: { account: Account; zone: Zone })
           </ChallengeRow>
         </>
       )}
+      <ChallengeRow label={t.past}>
+        <PastLink to="theater" />
+      </ChallengeRow>
     </ChallengeFrame>
   )
 }

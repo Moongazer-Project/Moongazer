@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Capybara_sea
+
+/** The Challenges page's text. */
+
+import type { Text } from "@/i18n"
+
+export const challengePage: Text["challengePage"] = {
+  /** The line under the title. */
+  summary: n => `${n} ${n === 1 ? "period" : "periods"} in the last two years`,
+  updatedBy: "Updated by the Challenge Summary in the game",
+  source: "The last two years come from the Challenge Summary in the game",
+  emptyTitle: "No past periods read",
+  emptyBody:
+    "With auto sync on, open the Challenge Summary of the Spiral Abyss in the game: Moongazer reads the stars, characters and figures of every period of the last two years.",
+  /** The details of all periods, and the row that shows them. */
+  overview: "All periods",
+  tiles: {
+    recorded: "Recorded",
+    full: "Full stars",
+    streak: "Longest full-star run",
+    average: "Average stars",
+  },
+  periodCount: n => `${n}`,
+  starsChart: "Stars by period",
+  starsChartHint: "Select a bar to see the period",
+  ranking: "Most picked overall",
+  rankingHint: "Each period's top four, summed",
+  inPeriods: n => `In ${n} ${n === 1 ? "period" : "periods"}`,
+  records: "Records",
+  lineups: "Line-ups over time",
+  lineupsHint: "Darker means picked more",
+  moreCharacters: n => `${n} more ${n === 1 ? "character" : "characters"} listed`,
+  current: "Current",
+  unknownDates: "Dates unknown",
+  stars: "Stars",
+  sincePrevious: "vs. previous",
+  picked: "Picked",
+  pickedNote: "Level, constellation and weapon as of this snapshot",
+  build: (level, constellation) => `Lv. ${level} · C${constellation}`,
+  level: level => `Lv. ${level}`,
+  newPick: "New",
+  times: n => `${n} ${n === 1 ? "time" : "times"}`,
+  /** As the game's Challenge Summary names it, and the figures in it. */
+  stats: "Combat Stats",
+  figures: {
+    defeats: "Most Defeats",
+    strike: "Strongest Single Strike",
+    damageTaken: "Most Damage Taken",
+    skills: "Elemental Skills Unleashed",
+    bursts: "Elemental Bursts Unleashed",
+  },
+  /** On the small bars under each figure. */
+  barsHint: "Bars compare all periods",
+  /** Where a figure stands among the periods. */
+  best: "Best",
+  rank: (rank, of) => `#${rank} of ${of}`,
+  /** Under a period the record book lacks. */
+  runningNote:
+    "Once this period ends, open the Challenge Summary in the game to read how often characters were picked and the other figures.",
+  endedNote:
+    "Open the Challenge Summary in the game to read how often characters were picked and the other figures.",
+  /** Under a period the record book lists without picked characters or figures. */
+  noDetail: "This period's picked characters and figures were not read.",
+  /** Of the challenges whose periods are seasons. */
+  onRecord: n => (n === 1 ? "1 season on record" : `${n} seasons on record`),
+  unknownSeason: "Season not in Moongazer yet",
+  /** The tabs that switch between the challenges. */
+  viewLabel: "Challenge",
+  /** The Stygian Onslaught's seasons, from the game's Battle Records Review. */
+  stygian: {
+    updatedBy: "Updated by the Battle Records Review in the game",
+    emptyTitle: "No past seasons read",
+    emptyBody:
+      "With auto sync on, open Battle Records Review in Stygian Onslaught in the game. Moongazer then reads each season's difficulty, times, teams and figures.",
+    tiles: {
+      recorded: "On record",
+      cleared: "All cleared",
+      hardest: "Highest difficulty",
+      fastest: "Fastest total",
+    },
+    fastestHint: (difficulty: number) =>
+      `Shortest total time with every fight cleared at Difficulty ${difficulty}`,
+    chart: "Difficulty by season",
+    chartHint: "Total time or fights cleared below; select a bar to see the season",
+    ranking: "Most fielded",
+    rankingHint: "Counts every fight, Single Player and Co-Op",
+    fights: (n: number) => (n === 1 ? "1 fight" : `${n} fights`),
+    inSeasons: (n: number) => (n === 1 ? "In 1 season" : `In ${n} seasons`),
+    difficulty: "Difficulty",
+    constellation: (n: number) => `C${n}`,
+    solo: "Single Player",
+    coop: "Co-Op",
+    coopNote: "Your own team only",
+    setAt: (date: string) => `Set on ${date}`,
+    fight: (n: number) => `Fight ${n}`,
+    figures: { strike: "Strongest Single Strike", damage: "Highest Total Damage Dealt" },
+  },
+  /** The Imaginarium Theater's seasons, as the kept snapshots saw them. */
+  theater: {
+    source: "From Moongazer's snapshots, the last one of each season",
+    reading: "Reading the kept snapshots",
+    failed: "Could not read the kept snapshots",
+    emptyTitle: "No Imaginarium Theater seasons read",
+    emptyBody:
+      "The game tells only the running season of the Imaginarium Theater, so Moongazer gathers the seasons from its snapshots. With auto sync on, every season leaves a record.",
+    tiles: {
+      recorded: "On record",
+      full: "All Stellas",
+      level: "Highest difficulty",
+      stars: "Stellas in total",
+    },
+    chart: "Stellas by season",
+    chartHint: "Select a bar to see the season",
+    note: "The game tells only the running season. Each season here is from the last snapshot Moongazer kept of it; a season without a snapshot cannot be brought back. Each account keeps its newest 100 full snapshots, so older seasons leave with them.",
+    seenAt: (date: string) => `From the snapshot of ${date}`,
+    seasons: "Season records",
+    level: "Difficulty",
+    acts: "Acts cleared",
+    stella: "Star Challenge Stellas",
+    notPlayed: "Not attempted",
+    guests: "Special Guest Stars",
+    openers: "Opening Characters",
+  },
+}

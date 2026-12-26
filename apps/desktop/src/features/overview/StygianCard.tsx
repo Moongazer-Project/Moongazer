@@ -2,25 +2,30 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Skull } from "lucide-react"
+import { EnemyIcon } from "@/components/EnemyIcon"
+import { Faces } from "@/components/Faces"
 import { Tip } from "@/components/Tip"
 import type { Account } from "@/domain/account"
-import { currentStygian } from "@/domain/challenges"
+import {
+  currentStygian,
+  fightTime,
+  STYGIAN_DIFFICULTIES,
+  stygianDone,
+  stygianSummary,
+} from "@/domain/challenges"
 import { serverMonthDay, type Zone } from "@/domain/gameTime"
 import { type StygianEnemy, stygianSeasons } from "@/domain/overviewData"
+import { type ListedSeason, listedSeasons } from "@/domain/stygianBook"
 import { text } from "@/i18n"
+import { cn } from "@/lib/cn"
 import { formatDateTime } from "@/lib/format"
 import { useNow } from "@/lib/useNow"
-import {
-  ChallengeFrame,
-  ChallengeRow,
-  EnemyIcon,
-  Faces,
-  RecordNote,
-  RecordValue,
-} from "./ChallengeFrame"
-import { fightTime, stygianSummary, timeLeft, timeToOpen } from "./challenges"
+import { ChallengeFrame, ChallengeRow, PastLink, RecordNote, RecordValue } from "./ChallengeFrame"
+import { timeLeft, timeToOpen } from "./challenges"
 
 const t = text.challenges
+/** How many earlier seasons the card draws. */
+const PAST = 8
 
 type Props = { account: Account; takenAt: number; zone: Zone }
 
@@ -40,6 +45,18 @@ export function StygianCard({ account, takenAt, zone }: Props) {
   )
   const frame = { hue: "var(--purple-fg)", icon: Skull, name: t.stygian, zone }
   const enemies = season?.enemies.map(enemy => <EnemyRow key={enemy.name} enemy={enemy} />)
+  // The seasons before the one the card is of, the newest eight, the oldest first.
+  const earlier = listedSeasons(records, stygianSeasons(zone), takenAt)
+    .filter(listed => listed.id !== (season?.season ?? record?.season))
+    .slice(0, PAST)
+    .toReversed()
+  // With any record there is a season to open, the card's own at the least.
+  const past = records !== undefined && records.length > 0 && (
+    <ChallengeRow label={t.past}>
+      {earlier.length > 0 && <Past seasons={earlier} />}
+      <PastLink to="stygian" />
+    </ChallengeRow>
+  )
   if (opens !== undefined) {
     return (
       <ChallengeFrame
@@ -59,6 +76,7 @@ export function StygianCard({ account, takenAt, zone }: Props) {
           </ChallengeRow>
         )}
         {enemies}
+        {past}
       </ChallengeFrame>
     )
   }
@@ -81,6 +99,7 @@ export function StygianCard({ account, takenAt, zone }: Props) {
         record={<RecordNote>{note}</RecordNote>}
       >
         {enemies}
+        {past}
       </ChallengeFrame>
     )
   }
@@ -123,7 +142,34 @@ export function StygianCard({ account, takenAt, zone }: Props) {
           </ChallengeRow>
         )
       })}
+      {past}
     </ChallengeFrame>
+  )
+}
+
+/** Each earlier season's better record as a small bar by its difficulty, gold where the season is done. */
+function Past({ seasons }: { seasons: readonly ListedSeason[] }) {
+  return (
+    <span className="flex h-5 flex-none items-end gap-0.5">
+      {seasons.map(({ id, season, records }) => {
+        const difficulty = records[0]?.difficulty ?? 0
+        const label = t.stygianDifficulty(difficulty)
+        const tip = season ? `${season.name} · ${label}` : label
+        return (
+          <Tip
+            key={id}
+            role="img"
+            aria-label={tip}
+            content={tip}
+            className={cn(
+              "w-1.5 rounded-[2px]",
+              records.some(stygianDone) ? "bg-(--gold-fill)" : "bg-(--accent-hover)",
+            )}
+            style={{ height: Math.max(2, Math.round((difficulty / STYGIAN_DIFFICULTIES) * 20)) }}
+          />
+        )
+      })}
+    </span>
   )
 }
 

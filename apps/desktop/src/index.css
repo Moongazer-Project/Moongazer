@@ -180,6 +180,7 @@
   [data-theme="light"] {
     --accent-text: #3f67be;
     --gold-fg: #7d5a0f;
+    --gold-fill: #cfa14b;
     --gold-lit: #7d5a0f;
     --gold-bg: rgb(200 155 60 / 0.16);
     --c-mora: #9a6f12;
@@ -190,6 +191,7 @@
   [data-theme="dark"] {
     --accent-text: #a3b8e0;
     --gold-fg: #e5c07b;
+    --gold-fill: #e5c07b;
     --gold-lit: #ffe7a3;
     --gold-bg: rgb(200 155 60 / 0.18);
     --c-mora: #b88a2e;

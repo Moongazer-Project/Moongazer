@@ -1,22 +1,28 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-/** Which period of each challenge is running, and whether it is done. */
+/** Which period of each challenge is running, whether it is done, and what a record of it says. */
 
 import type { StygianRecord, Theater } from "@/domain/account"
 import type { GameEvent, Tasks } from "@/domain/accountTasks"
 import { activity } from "@/domain/activities"
 import type { Zone } from "@/domain/gameTime"
 import { abyssPeriodAt, type StygianSeason, theaterSeasonAt } from "@/domain/overviewData"
+import { text } from "@/i18n"
 
+/** The Stygian Onslaught's difficulties, 1 to this. */
+export const STYGIAN_DIFFICULTIES = 6
 /** A Stygian Onslaught season is done with every fight won at this difficulty or harder. */
 const STYGIAN_DONE = 5
 /** The Stygian Onslaught's event type in the game's data. */
 const STYGIAN_EVENT = "LEY_LINE_CHALLENGE"
 
-/** Every star the period offers is won: the Abyss's 36, or the chosen theater difficulty's. */
-export function allStars(stars: number, maxStars: number) {
-  return maxStars > 0 && stars >= maxStars
+/**
+ * Every star the period offers is won: the Abyss's 36, or the chosen theater difficulty's. Not so
+ * where either number is not known.
+ */
+export function allStars(stars: number | undefined, maxStars: number | undefined) {
+  return stars !== undefined && maxStars !== undefined && maxStars > 0 && stars >= maxStars
 }
 
 /**
@@ -44,6 +50,8 @@ export function currentTheater(theater: Theater | undefined, now: number, zone: 
 }
 
 export type StygianPeriod = {
+  /** The season running; missing between two, and past the table until a record tells it. */
+  id?: number
   begin?: number
   end?: number
   /** When the next season opens; given only between two, when none is running. */
@@ -65,7 +73,7 @@ export type StygianPeriod = {
  * season is the one at the event's middle and it ends with the event.
  */
 export function currentStygian(
-  records: StygianRecord[] | undefined,
+  records: readonly StygianRecord[] | undefined,
   seasons: readonly StygianSeason[],
   at: number,
   events: readonly GameEvent[] = [],
@@ -88,12 +96,18 @@ export function currentStygian(
     Math.max(...(records ?? []).map(r => r.season).filter(season => !known.has(season)))
   const played = (records ?? []).filter(r => r.season === id)
   return {
+    id: Number.isFinite(id) ? id : undefined,
     begin: running?.begin ?? event?.start ?? seasons.at(-1)?.next,
     end: event?.end ?? running?.end,
     season: running,
-    record: played.toSorted(byBest)[0],
+    record: rankedStygian(played)[0],
     cleared: played.some(stygianDone),
   }
+}
+
+/** A season's records, solo and co-op, the best first. */
+export function rankedStygian(records: readonly StygianRecord[]) {
+  return records.toSorted(byBest)
 }
 
 /**
@@ -114,11 +128,60 @@ function byBest(a: StygianRecord, b: StygianRecord) {
   )
 }
 
-function allWon(record: StygianRecord) {
+/** Every fight of the record is won. */
+export function allWon(record: StygianRecord) {
   return record.fights.length > 0 && record.fights.every(fight => fight.done)
 }
 
 /** Every fight won at `STYGIAN_DONE` or harder. */
-function stygianDone(record: StygianRecord) {
+export function stygianDone(record: StygianRecord) {
   return record.difficulty >= STYGIAN_DONE && allWon(record)
+}
+
+/** No difficulty has more acts. Lunar Mode's two Arcana Challenges add to maxStars only. */
+const MAX_ACTS = 10
+
+export type ActState = "starred" | "passed" | "ahead"
+
+/**
+ * Each act of the chosen difficulty: won a star, passed without one, or not
+ * reached. The export has no act count, so it is maxStars less Lunar Mode's
+ * Arcana Challenges. None when Capture could not tell the starred acts.
+ */
+export function theaterActs(record: Theater): ActState[] | undefined {
+  const { starredActs: starred, maxStars } = record
+  if (!starred || !maxStars) return undefined
+  return Array.from({ length: Math.min(maxStars, MAX_ACTS) }, (_, i) =>
+    starred.includes(i + 1) ? "starred" : i < record.acts ? "passed" : "ahead",
+  )
+}
+
+/**
+ * Lunar Mode's Arcana Challenges, each worth a star: whether it was won. The export only counts
+ * them, as the stars beyond the starred acts, so the won ones come first whichever they were.
+ * None for a difficulty without them, or when Capture could not tell the starred acts.
+ */
+export function theaterArcana(record: Theater): boolean[] {
+  const { starredActs: starred, stars, maxStars } = record
+  if (!starred || stars === undefined || maxStars === undefined) return []
+  const won = stars - starred.length
+  return Array.from({ length: Math.max(0, maxStars - MAX_ACTS) }, (_, i) => i < won)
+}
+
+/** A fight time in seconds: seconds under a minute, else minutes and seconds. */
+export function fightTime(seconds: number) {
+  const s = Math.round(seconds)
+  return s < 60
+    ? text.challenges.seconds(s)
+    : text.challenges.minutesSeconds(Math.floor(s / 60), s % 60)
+}
+
+/** How many fights were won, of how many, and the won fights' times added up. */
+export function stygianSummary(record: StygianRecord) {
+  const won = record.fights.filter(fight => fight.done)
+  return {
+    done: won.length,
+    total: record.fights.length,
+    totalTime: won.length > 0 ? won.reduce((sum, fight) => sum + fight.time, 0) : undefined,
+  }
 }

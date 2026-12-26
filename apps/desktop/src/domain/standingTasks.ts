@@ -61,7 +61,7 @@ export type StandingDetail =
   /** `perHour` and `comfort` when the time it is full is counted on at that rate. */
   | { task: "realm"; value: number; limit: number; perHour?: number; comfort?: number }
   | { task: "abyss"; stars: number; maxStars: number }
-  | { task: "theater"; level?: number; acts: number; stars: number; maxStars: number }
+  | { task: "theater"; level?: number; acts: number; stars?: number; maxStars?: number }
   /** The best record's difficulty and fights won; none while the season is not played. */
   | { task: "stygian"; best?: { difficulty: number; won: number; fights: number } }
   /** The Fates with a monthly limit. */
@@ -166,7 +166,7 @@ export function standing(
       if (!season) return undefined
       const span = { start: season.start, endsAt: season.end }
       if (!endgame?.theater) return { ...span, auto: "notRead" }
-      const { level, acts, stars, maxStars } = season.record ?? { acts: 0, stars: 0, maxStars: 0 }
+      const { level, acts, stars, maxStars } = season.record ?? { acts: 0 }
       return {
         ...span,
         ...judged(allStars(stars, maxStars), { task, level, acts, stars, maxStars }),

@@ -7,6 +7,7 @@
  * installer hooks, the READMEs and CHANGELOG.md.
  */
 
+import { challengePage } from "./challenges"
 import {
   achievementPage,
   anecdotePage,
@@ -102,6 +103,7 @@ export const zh = {
     weapons: "武器",
     artifacts: "圣遗物",
     materials: "背包",
+    challenges: "挑战",
     collection: "收集",
     toolGroup: "工具",
     planner: "规划",
@@ -412,6 +414,7 @@ export const zh = {
     moon: "月相",
     fielded: "出战",
     past: "往期",
+    pastLink: "往期记录",
     pastFull: (full: number, of: number) => `近 ${of} 期 ${full} 期满星`,
     pastPeriod: (date: string, stars: string) => `${date} 开始的一期 · ${stars}`,
     /** The Imaginarium Theater card's rows. */
@@ -430,6 +433,8 @@ export const zh = {
       passed: (n: number) => `第 ${n} 幕，未获得星章`,
       ahead: (n: number) => `第 ${n} 幕，未通过`,
     },
+    /** Lunar Mode's Arcana Challenges: the record counts their Stellas without telling which. */
+    arcanaStates: { starred: "圣牌挑战，已获得星章", missed: "圣牌挑战，未获得星章" },
   },
   regions: {
     title: "探索",
@@ -445,6 +450,7 @@ export const zh = {
     areasFull: (areas: number, full: number) => `${areas} 个区，${full} 个已满`,
     unknownPercent: "—",
   },
+  challengePage,
   collection,
   achievementPage,
   arcanaPage,

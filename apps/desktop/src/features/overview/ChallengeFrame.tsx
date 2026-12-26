@@ -5,13 +5,12 @@ import type { LucideIcon } from "lucide-react"
 import type { CSSProperties, ReactNode } from "react"
 import { Bar } from "@/components/Bar"
 import { DoneBadge } from "@/components/DoneBadge"
-import { GameIcon } from "@/components/GameIcon"
+import { LinkButton } from "@/components/LinkButton"
 import { Tip } from "@/components/Tip"
 import { serverMonthDay, type Zone } from "@/domain/gameTime"
-import { lookup } from "@/domain/names"
-import type { StygianEnemy } from "@/domain/overviewData"
 import { lang, text } from "@/i18n"
 import { cn } from "@/lib/cn"
+import { navigate } from "@/lib/route"
 import { useNow } from "@/lib/useNow"
 
 const t = text.challenges
@@ -142,35 +141,20 @@ export function ChallengeRow({ label, children }: { label?: string; children: Re
   )
 }
 
-/** Characters' faces, each over the edge of the one before; `gold` rings them as guests. */
-export function Faces({ keys, gold = false }: { keys: readonly string[]; gold?: boolean }) {
+/**
+ * At the right end of a card's last row: opens the Challenges page on the card's challenge (`to`;
+ * none for the first one there). Only the arrow where the words would push out what is before it.
+ */
+export function PastLink({ to }: { to?: string }) {
   return (
-    <span className="flex flex-none">
-      {keys.map(key => {
-        const entry = lookup("characters", key)
-        return (
-          <GameIcon
-            key={key}
-            icon={entry.icon}
-            label={entry.name}
-            className={cn(
-              "-ml-1.5 size-6 rounded-full border bg-surface-secondary text-[11px] first:ml-0",
-              gold ? "border-(--gold-fg)" : "border-border",
-            )}
-          />
-        )
-      })}
+    <span className="ml-auto flex flex-none">
+      <LinkButton
+        label={t.pastLink}
+        onPress={() => navigate("challenges", to)}
+        labelClassName={
+          lang === "en" ? "@max-[360px]/challenge:hidden" : "@max-[280px]/challenge:hidden"
+        }
+      />
     </span>
-  )
-}
-
-/** Square, to tell it from the round faces beside it. */
-export function EnemyIcon({ enemy }: { enemy: StygianEnemy }) {
-  return (
-    <GameIcon
-      icon={enemy.icon}
-      label={enemy.name}
-      className="size-6 rounded-[6px] border border-(--field-border) bg-(--accent-soft) text-[11px]"
-    />
   )
 }

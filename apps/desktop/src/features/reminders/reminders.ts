@@ -262,9 +262,11 @@ export function reminders(input: ReminderInput): Reminder[] {
           ? t.notDoneBody(when(season.end))
           : !record
             ? t.notReadBody(when(season.end))
-            : record.acts === 0 || record.maxStars === 0
+            : record.acts === 0
               ? t.notStartedBody(when(season.end))
-              : t.starsBody(record.stars, record.maxStars, when(season.end)),
+              : record.stars === undefined || !record.maxStars
+                ? t.notDoneBody(when(season.end))
+                : t.starsBody(record.stars, record.maxStars, when(season.end)),
       )
     }
   }

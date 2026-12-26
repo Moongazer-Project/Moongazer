@@ -163,6 +163,10 @@ describe("the to-do card's standing tasks", () => {
       endsAt: season.end,
     })
     expect(judge("theater", record(season.season, 9)).auto).toBe("notDone")
+    // A run whose Stellas were not read is not done, and its detail has no count of them.
+    const untold = account({ endgame: { theater: { season: season.season, acts: 3 } } })
+    expect(judge("theater", untold)).toMatchObject({ auto: "notDone", detail: { acts: 3 } })
+    expect(judge("theater", untold).detail).not.toHaveProperty("stars", 0)
     expect(judge("theater", record(season.season - 1, 10))).toMatchObject({
       auto: "notDone",
       detail: { acts: 0 },
@@ -182,6 +186,7 @@ describe("the to-do card's standing tasks", () => {
               season: season.season,
               difficulty,
               at: season.begin + HOUR,
+              coop: false,
               fights: [{ time: 60, done, team: [] }],
             },
           ],
