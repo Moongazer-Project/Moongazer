@@ -302,12 +302,8 @@ export const zh = {
     hideUid: "隐藏 UID",
     ar: "冒险等阶",
     wl: "世界等级",
-    achievements: "成就总数",
-    maxFriendship: "好感满级的角色",
-    abyss: "深境螺旋",
-    abyssStars: (stars: number) => `${stars}★`,
-    birthday: "生日",
-    birthdayValue: (month: number, day: number) => `${month} 月 ${day} 日`,
+    birthday: (month: number, day: number) =>
+      `生日 ${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
   },
   accounts: {
     title: "账号",

@@ -317,12 +317,7 @@ export const en: Text = {
     hideUid: "Hide UID",
     ar: "Adventure Rank",
     wl: "World Level",
-    achievements: "Achievements",
-    maxFriendship: "Max Friendship",
-    abyss: "Spiral Abyss",
-    abyssStars: (stars: number) => `${stars}★`,
-    birthday: "Birthday",
-    birthdayValue: (month: number, day: number) => `${MONTHS[month - 1] ?? ""} ${day}`,
+    birthday: (month: number, day: number) => `Birthday ${MONTHS[month - 1] ?? ""} ${day}`,
   },
   accounts: {
     title: "Accounts",

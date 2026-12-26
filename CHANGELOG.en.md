@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Commissions and the three challenges no longer remind you once ticked on the to-do.
 - On a wide window the home page has three columns, and the to-do lists its tasks in two.
 - The overview uses more of a wide window, and its trend chart, month table and recent snapshots stand side by side where they fit.
+- The overview's account card is now a head on your namecard, with your Primogems, Mora, Intertwined Fates and Acquaint Fates at its right; changes since the previous snapshot are no longer shown.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 

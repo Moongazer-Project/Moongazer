@@ -390,13 +390,17 @@
     --fate-line: rgb(186 168 226 / 0.21);
   }
 
-  /* Name card art behind the account card's white text; the same in both themes. */
+  /*
+   * Name card art behind the account head's white text, darkest under the name at the left and
+   * again under what the account holds at the right; the same in both themes.
+   */
   :root {
     --name-card-shade: linear-gradient(
       90deg,
-      rgb(10 15 30 / 0.62) 0%,
-      rgb(10 15 30 / 0.35) 55%,
-      rgb(10 15 30 / 0.1) 100%
+      rgb(13 19 38 / 0.94) 0%,
+      rgb(13 19 38 / 0.74) 32%,
+      rgb(13 19 38 / 0.16) 62%,
+      rgb(13 19 38 / 0.42) 100%
     );
     --name-card-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
     /* A name card behind a whole card's text, its left edge the darkest, and under its last row. */

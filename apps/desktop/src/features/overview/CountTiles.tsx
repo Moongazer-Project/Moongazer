@@ -21,11 +21,7 @@ export function CountTiles({ snapshot, older }: { snapshot: Snapshot; older: Sna
   const tiles = countTiles(snapshot, older)
   const fades = useFades(tiles.map(tile => tile.value))
   return (
-    // Full rows only: one row from the window width where every tile fits, else rows of half.
-    <section
-      aria-label={text.tiles.label}
-      className="grid grid-cols-3 gap-3 min-[1184px]:grid-cols-6"
-    >
+    <section aria-label={text.tiles.label} className="grid grid-cols-4 gap-3">
       {tiles.map((tile, i) => {
         const { page } = tile
         const look =

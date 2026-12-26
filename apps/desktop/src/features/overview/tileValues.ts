@@ -3,14 +3,7 @@
 
 import { text } from "@/i18n"
 import type { Snapshot } from "@/lib/backend"
-import {
-  formatAmountFine,
-  formatMonthDay,
-  formatNumber,
-  formatTime,
-  type Signed,
-  signedDelta,
-} from "@/lib/format"
+import { formatNumber, type Signed, signedDelta } from "@/lib/format"
 import type { PageKey } from "@/lib/route"
 
 /** The changes since the snapshot before, then a note on them; or a note alone. */
@@ -41,29 +34,12 @@ function since(deltas: [number] | [number, number]): Change {
 }
 
 /**
- * The six totals of a snapshot, each with its change since the snapshot
- * before (`older` is every older one, newest first). A snapshot without
- * materials knows no Mora or Primogems, so currencies compare with the last
- * snapshot that did, and show its values when it has none.
+ * The four counts of a snapshot, each with its change since the snapshot
+ * before (`older` is every older one, newest first).
  */
 export function countTiles(snapshot: Snapshot, older: Snapshot[]): Tile[] {
   const now = snapshot.summary
   const before = older[0]?.summary
-
-  function currency(label: string, key: "mora" | "primogems"): Tile {
-    // Mora runs to millions, written down to the ten thousand; Primogems stay exact.
-    const format = key === "mora" ? formatAmountFine : formatNumber
-    const known = older.find(s => s.summary[key] !== null)
-    const last = known?.summary[key] ?? null
-    const value = now[key]
-    if (value === null) {
-      if (!known || last === null) return { label, value: text.number.missing, change: null }
-      const when = `${formatMonthDay(known.takenAt)} ${formatTime(known.takenAt)}`
-      return { label, value: format(last), numbers: [last], change: noted(tiles.borrowed(when)) }
-    }
-    const change = older.length === 0 ? FIRST : last === null ? null : since([value - last])
-    return { label, value: format(value), numbers: [value], change }
-  }
 
   function count(label: string, key: "characters" | "weapons" | "artifacts"): Tile {
     const value = now[key]
@@ -94,8 +70,6 @@ export function countTiles(snapshot: Snapshot, older: Snapshot[]): Tile[] {
   }
 
   return [
-    currency(tiles.mora, "mora"),
-    currency(tiles.primogems, "primogems"),
     { ...count(tiles.characters, "characters"), page: "characters" },
     { ...count(tiles.weapons, "weapons"), page: "weapons" },
     { ...count(tiles.artifacts, "artifacts"), page: "artifacts" },

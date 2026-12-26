@@ -9,7 +9,7 @@ import { text } from "@/i18n"
 import { isHead, type Snapshot } from "@/lib/backend"
 import { useCurrentSnapshot } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
-import { AccountCard } from "./AccountCard"
+import { AccountHead } from "./AccountHead"
 import { AnecdoteCard } from "./AnecdoteCard"
 import { ChallengeCard } from "./ChallengeCard"
 import { CollectionGrid } from "./CollectionGrid"
@@ -69,18 +69,13 @@ export function OverviewPage() {
       {snapshots?.length === 0 && <Notice title={text.overview.emptyTitle} detail={emptyBody} />}
       {snapshot && list && (
         <>
-          {/*
-            Keyed by snapshot, so the eye's choice for one snapshot goes back to
-            the setting for the next; an auto sync login's snapshots and head
-            rows share one.
-          */}
-          {account && <AccountCard key={snapshot.session ?? snapshot.id} account={account} />}
           {(!snapshot.hasRaw || entry?.status === "summaryOnly") && (
             <Notice title={text.snapshot.summaryOnly} />
           )}
           {entry?.status === "failed" && (
             <Notice tone="err" title={text.snapshot.loadFailed} detail={entry.message} />
           )}
+          <AccountHead account={account} snapshot={snapshot} older={older ?? []} />
           <CountTiles snapshot={snapshot} older={older ?? []} />
           {account && <ChallengeCard account={account} takenAt={snapshot.takenAt} />}
           {account && <WorldBlocks account={account} />}
