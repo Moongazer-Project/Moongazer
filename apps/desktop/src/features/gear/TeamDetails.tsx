@@ -111,7 +111,7 @@ export function MemberDetails(props: MemberProps) {
           )}
         </div>
       </div>
-      <MatchNotes member={member} builds={builds} />
+      <MatchNotes member={member} builds={builds} five={five} />
       <IdlePins account={account} gear={gear} characterKey={key} />
       {boxed && (
         <ChoiceBox
@@ -134,6 +134,9 @@ export function MemberDetails(props: MemberProps) {
             const isSame = old === best
             const piece = best ?? old
             const isPinned = best && best === pinnedPiece(gear.pins, key, slot, account.artifacts)
+            const offMain = best && (isPinned || !isSame) && (
+              <OffMain build={builds.find(({ id }) => id === member.by)} piece={best} />
+            )
             return (
               <GearPieceMenu
                 key={slot}
@@ -148,16 +151,19 @@ export function MemberDetails(props: MemberProps) {
                   old={old}
                   next={best}
                   note={!isSame && <GoesTo piece={old} from={key} givenTo={givenTo} />}
-                  // One left to choose may go to a character after it.
-                  nextNote={<GoesTo piece={best} from={key} givenTo={givenTo} />}
+                  nextNote={
+                    <>
+                      <span className="flex">{offMain}</span>
+                      {/* One left to choose may go to a character after it. */}
+                      <GoesTo piece={best} from={key} givenTo={givenTo} />
+                    </>
+                  }
                 >
                   <span className={isSame ? "text-muted" : "font-semibold"}>
                     {isSame ? text.gear.pieces.stays : text.gear.pieces.swap}
                   </span>
                   {slot === "goblet" && isSame && member.unrated && <Unrated />}
-                  {isPinned && (
-                    <OffMain build={builds.find(({ id }) => id === member.by)} piece={best} />
-                  )}
+                  {isSame && offMain}
                 </SlotRow>
                 {!kept && (
                   <PinButton account={account} gear={gear} characterKey={key} piece={best} />

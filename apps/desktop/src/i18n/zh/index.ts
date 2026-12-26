@@ -865,6 +865,8 @@ export const zh = {
       shortOther: (sets: string, by: string, byPins: boolean) =>
         `${byPins ? "受固定的圣遗物限制，" : ""}无法组成“${sets}”，按“${by}”挑选。`,
       kinds: { damage: "伤害", heal: "治疗", shield: "护盾", other: "效果", weights: "有效词条" },
+      offMain: (slots: readonly string[]) =>
+        `无法按方案的主词条配齐，${slots.join("、")}改用其他主词条。`,
       noMatch: "无符合组合",
       noMatchLine: (closest: readonly string[], byPins: boolean, rest: boolean) =>
         `${byPins ? "受固定的圣遗物限制，" : ""}没有符合属性范围的组合，${rest ? "其余" : ""}保持现有圣遗物。最接近的一套：${closest.join("；")}。`,

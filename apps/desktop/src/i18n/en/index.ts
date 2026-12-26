@@ -911,6 +911,8 @@ export const en: Text = {
         other: "Effect",
         weights: "Effective rolls",
       },
+      offMain: (slots: readonly string[]) =>
+        `The build's main stats cannot all be met, so another one is used for: ${slots.join(", ")}.`,
       noMatch: "No match",
       noMatchLine: (closest: readonly string[], byPins: boolean, rest: boolean) =>
         `No combination${byPins ? " with the pinned artifacts" : ""} is within the stat ranges, so the ${rest ? "other " : ""}equipped artifacts are kept. The closest has ${new Intl.ListFormat("en").format(closest)}.`,

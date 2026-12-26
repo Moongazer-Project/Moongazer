@@ -61,11 +61,20 @@ export function SoloSlots(props: Props) {
           artifacts: account.artifacts,
           mark: piece && markOf(gear.marks, piece),
         }
+        const offMain = next && (next === pinned || next !== old) && (
+          <OffMain build={build} piece={next} />
+        )
         const row = (
-          <SlotRow slot={slot} characterKey={characterKey} old={old} next={next}>
+          <SlotRow
+            slot={slot}
+            characterKey={characterKey}
+            old={old}
+            next={next}
+            nextNote={<span className="flex">{offMain}</span>}
+          >
             <Worth solo={solo} slot={known} stays={old === next} own={own} />
             {slot === "goblet" && old === next && solo?.member.unrated && <Unrated />}
-            {next && next === pinned && <OffMain build={build} piece={next} />}
+            {old === next && offMain}
             {!isFixed && known && <OpenMark open={opened === slot} />}
           </SlotRow>
         )

@@ -166,7 +166,7 @@ function Solo(props: GearProps & { character: Character }) {
             own={tries.length}
             onRestore={() => setTried(null)}
           />
-          <MatchNotes member={member} builds={builds} />
+          <MatchNotes member={member} builds={builds} five={five} />
           <IdlePins account={account} gear={gear} characterKey={key} />
           {tries.length === 0 && (
             <ChoiceBox member={member} builds={builds} keptLine={t.keptLine} />
