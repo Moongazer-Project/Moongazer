@@ -96,8 +96,6 @@ export type Collections = {
   outfits?: number
   gliders?: number
   tcgCards?: number
-  recipes?: number
-  blueprints?: number
   hangouts?: { claimed: number; total: number }
   /** Each hangout act's endings, by chapter id. */
   hangoutEndings?: ReadonlyMap<number, { claimed: number; total: number }>
@@ -332,8 +330,6 @@ function collections(raw: Json): Collections | undefined {
     outfits: size(record(wardrobe?.outfits)?.owned),
     gliders: size(record(wardrobe?.gliders)?.owned),
     tcgCards: size(record(items?.tcg)?.cards),
-    recipes: size(items?.recipes),
-    blueprints: size(items?.blueprints),
     hangouts,
     hangoutEndings: hangouts && hangoutEndings,
     livingBeings: size(record(items?.archive)?.livingBeings),

@@ -307,8 +307,8 @@ describe("parseAccount on a Leyline export", () => {
     })
     expect(collections?.quests).toEqual(new Set([6020, 76117]))
     expect(collections?.tcgCards).toBe(3)
-    expect(collections?.recipes).toBe(2)
-    expect(collections?.blueprints).toBe(4)
+    expect(collections?.recipeLevels?.size).toBe(2)
+    expect(collections?.blueprintIds?.size).toBe(4)
     expect(collections?.activeQuests).toEqual(new Set([6021]))
     expect(collections?.hangouts).toEqual({ claimed: 3, total: 5 })
     expect(collections?.hangoutEndings?.get(101402)).toEqual({ claimed: 1, total: 2 })
@@ -325,7 +325,7 @@ describe("parseAccount on a Leyline export", () => {
     expect(collections?.activeQuests).toBeUndefined()
     expect(collections?.hangouts).toBeUndefined()
     expect(collections?.hangoutEndings).toBeUndefined()
-    expect(collections?.recipes).toBeUndefined()
+    expect(collections?.recipeLevels).toBeUndefined()
   })
 
   it("reads the parties set up in the game by slot, and the one in use", () => {

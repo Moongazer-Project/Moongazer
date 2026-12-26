@@ -4,13 +4,11 @@
 import { useState } from "react"
 import { Notice } from "@/components/Notice"
 import { PageHeader } from "@/components/PageHeader"
-import type { Account } from "@/domain/account"
 import { text } from "@/i18n"
 import { isHead, type Snapshot } from "@/lib/backend"
 import { useCurrentSnapshot } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { AccountHead } from "./AccountHead"
-import { AnecdoteCard } from "./AnecdoteCard"
 import { ChallengePanel } from "./ChallengePanel"
 import { CollectionGrid } from "./CollectionGrid"
 import { ConfirmImport } from "./ConfirmImport"
@@ -78,7 +76,8 @@ export function OverviewPage() {
           <AccountHead account={account} snapshot={snapshot} older={older ?? []} />
           <RosterCards account={account} snapshot={snapshot} />
           {account && <ChallengePanel account={account} takenAt={snapshot.takenAt} />}
-          {account && <WorldBlocks account={account} />}
+          {account && <RegionGrid account={account} />}
+          {account && <CollectionGrid account={account} />}
           <History snapshots={list} />
         </>
       )}
@@ -104,17 +103,6 @@ function Header({ snapshot, list }: { snapshot?: Snapshot; list?: Snapshot[] }) 
         </>
       }
     />
-  )
-}
-
-/** Exploration, anecdotes and collections. */
-function WorldBlocks({ account }: { account: Account }) {
-  return (
-    <>
-      <RegionGrid account={account} />
-      <AnecdoteCard account={account} />
-      <CollectionGrid account={account} />
-    </>
   )
 }
 

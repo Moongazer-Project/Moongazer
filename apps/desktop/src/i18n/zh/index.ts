@@ -436,21 +436,6 @@ export const zh = {
     areasFull: (areas: number, full: number) => `${areas} 个区，${full} 个已满`,
     unknownPercent: "—",
   },
-  anecdotes: {
-    title: "游逸旅闻",
-    open: "查看详情",
-    recorded: "已记录逸闻",
-    detail: (waiting: number) => (waiting > 0 ? `还有 ${waiting} 条待完成` : "暂无待完成"),
-    seals: "逸闻印签",
-    sealsDetail: (left: number, claimed: number, primogems: number) =>
-      left > 0
-        ? `再记录 ${left} 条可领取原石 ×${primogems} · 已领取 ${claimed} 次`
-        : `可领取原石 ×${primogems}，领取后才会出现新旅闻 · 已领取 ${claimed} 次`,
-    claimable: "可领取",
-    lastWish: "上次许愿",
-    lastWishNote: "快照时的记录",
-    never: "尚未许愿",
-  },
   collection,
   achievementPage,
   arcanaPage,
@@ -475,10 +460,9 @@ export const zh = {
     outfits: "衣装",
     gliders: "风之翼",
     tcgCards: "七圣召唤卡牌",
-    recipes: "食谱",
-    blueprints: "摆设图纸",
-    hangouts: "邀约结局",
     livingBeings: "生物志",
+    /** On the anecdotes' tile while the seals' reward waits. */
+    sealsFull: "印签可领取",
   },
   trend: {
     title: "摩拉与原石",

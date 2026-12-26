@@ -242,8 +242,9 @@ and text links in the accent color) and danger. `btn-pill` rounds one fully (the
 beside a page title, S outline). Set the size, never a height or radius at the call site;
 HeroUI's own text size and padding are overridden to these. Every control in a toolbar is 36
 high, filter chips included; chips in dialogs are 32 (`size="sm"`), those of a form in a card 28 with 12 px text (`size="s"`). Switches are 44 x 24.
-Progress bars are 6 high; a talent's and the Friendship card's are 4 and those on list cards are 3, the
-last and a talent's over a fainter track in the dark theme (`Bar` with `faint`).
+Progress bars are 6 high; a talent's, the Friendship card's and those of the overview's challenge
+cards and collection tiles are 4, and those on list cards are 3, the last and a talent's over a
+fainter track in the dark theme (`Bar` with `faint`).
 
 ### Spacing
 

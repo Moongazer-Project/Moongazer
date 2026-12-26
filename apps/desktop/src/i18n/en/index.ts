@@ -452,21 +452,6 @@ export const en: Text = {
       `${areas} ${plural(areas, "area", "areas")}, ${full} complete`,
     unknownPercent: "—",
   },
-  anecdotes: {
-    title: "Travelers' Tales",
-    open: "View details",
-    recorded: "Anecdotes recorded",
-    detail: (waiting: number) => (waiting > 0 ? `${waiting} more to complete` : "None to complete"),
-    seals: "Anecdote Stamps",
-    sealsDetail: (left: number, claimed: number, primogems: number) =>
-      left > 0
-        ? `Record ${left} more to claim Primogems ×${primogems} · Claimed ${claimed} ${plural(claimed, "time", "times")}`
-        : `Primogems ×${primogems} claimable; new anecdotes appear once claimed · Claimed ${claimed} ${plural(claimed, "time", "times")}`,
-    claimable: "Claimable",
-    lastWish: "Last wish",
-    lastWishNote: "As of the snapshot",
-    never: "No wish yet",
-  },
   collection,
   achievementPage,
   arcanaPage,
@@ -491,10 +476,9 @@ export const en: Text = {
     outfits: "Outfits",
     gliders: "Wind Gliders",
     tcgCards: "TCG cards",
-    recipes: "Recipes",
-    blueprints: "Furnishing Blueprints",
-    hangouts: "Hangout endings",
     livingBeings: "Living Beings",
+    /** On the anecdotes' tile while the seals' reward waits. */
+    sealsFull: "Stamps claimable",
   },
   trend: {
     title: "Mora and Primogems",

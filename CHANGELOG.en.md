@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The overview counts characters, weapons and artifacts on three cards, each by rarity, by level or enhancement, and by element, weapon type or slot; the change since the last snapshot is no longer shown for them.
 - The overview's challenges are three cards: the Spiral Abyss with the stars of recent periods, the Imaginarium Theater with each act's Stella and the season's cast, and the Stygian Onslaught with each fight's enemy, team and time.
 - The overview's exploration shows a card for each region; open one to see its Statue of The Seven, Reputation and offering levels and each area's exploration.
+- The overview's collection shows a tile for each part with its progress, which opens that page; Travelers' Tales is one of them, and the recipe, furnishing blueprint and hangout ending counts are on the collection pages.
 - On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 
