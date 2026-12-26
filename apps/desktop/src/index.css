@@ -228,6 +228,48 @@
   }
 
   /*
+   * What a character's stats make of its number (ShareBar). Stats of one family share a hue.
+   */
+  :root,
+  .light,
+  [data-theme="light"] {
+    --stat-base: rgb(68 108 197 / 0.12);
+    --stat-hp: #f2b18e;
+    --stat-atk: #d56b23;
+    --stat-def: #89502e;
+    --stat-mastery: #96e098;
+    --stat-crit-rate: #318bde;
+    --stat-crit-dmg: #8cbbed;
+    --stat-bonus: #26ab9e;
+    --stat-physical: #00544f;
+    --stat-heal: #b8527d;
+    --stat-heal-ink: #ffffff;
+    --stat-recharge: #c3a730;
+    --stat-sets: #704ea4;
+    --stat-ring: rgb(68 108 197 / 0.22);
+  }
+  .dark,
+  [data-theme="dark"] {
+    --stat-base: rgb(170 195 245 / 0.16);
+    --stat-hp: #f4c1a5;
+    --stat-atk: #e77f3e;
+    --stat-def: #a45c31;
+    --stat-mastery: #a8e3a9;
+    --stat-crit-rate: #3e96ea;
+    --stat-crit-dmg: #a6cffa;
+    --stat-bonus: #009f91;
+    --stat-physical: #00695f;
+    --stat-heal: #e095c7;
+    --stat-heal-ink: #141c30;
+    --stat-recharge: #d0b650;
+    --stat-sets: #825eb9;
+    --stat-ring: rgb(170 195 245 / 0.22);
+  }
+  :root {
+    --stat-ink: #141c30;
+  }
+
+  /*
    * The 4-star purple, and the elements: text colours per theme, and tinted
    * backgrounds and borders (the same in both) for avatars and filters. The
    * icons' glyphs and glows are the same in both, their edge colors are not;

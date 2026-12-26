@@ -14,6 +14,7 @@ import type { SoloMark } from "@/domain/gearSolo"
 import { suggestedFive, withPiece } from "@/domain/gearTeam"
 import { type Artifact, type Character, SLOTS } from "@/domain/good"
 import { text } from "@/i18n"
+import { cn } from "@/lib/cn"
 import { useGearViewStore } from "@/stores/gearViewStore"
 import { CharacterTab, useGearKeys } from "./CharacterTab"
 import { ChoiceBox } from "./ChoiceBox"
@@ -23,6 +24,7 @@ import { IdlePins } from "./Pins"
 import { buildOptions, pickBuild, pickedBy } from "./picking"
 import type { RailMark } from "./Rail"
 import { MatchNotes } from "./Readings"
+import { SoloShares } from "./SoloShares"
 import { SoloSlots } from "./SoloSlots"
 import { SoloVerdict } from "./SoloVerdict"
 import { StatsCompare } from "./StatsCompare"
@@ -108,7 +110,7 @@ function Solo(props: GearProps & { character: Character }) {
     const left = isTried ? tried?.pieces.filter(piece => !held.includes(piece)) : undefined
     return left && left.length > 0 ? left : NO_TRIES
   }, [isTried, tried, held])
-  const { solo, stale } = useSolo(props, key, tries)
+  const { solo, stale, isFirst } = useSolo(props, key, tries)
   const worn = useMemo(
     () => account.artifacts.filter(({ location }) => location === wielderKey(key)),
     [account, key],
@@ -167,9 +169,16 @@ function Solo(props: GearProps & { character: Character }) {
           {tries.length === 0 && (
             <ChoiceBox member={member} builds={builds} keptLine={t.keptLine} />
           )}
+          <SoloShares solo={solo} swaps={swaps} />
         </>
       )}
-      <div className="grid items-start gap-3 min-[1180px]:grid-cols-[minmax(0,1fr)_264px]">
+      {/* The blocks above arrive with the first result and would push these down in sight. */}
+      <div
+        className={cn(
+          "grid items-start gap-3 min-[1180px]:grid-cols-[minmax(0,1fr)_264px]",
+          isFirst && "invisible",
+        )}
+      >
         <SoloSlots
           account={account}
           gear={gear}

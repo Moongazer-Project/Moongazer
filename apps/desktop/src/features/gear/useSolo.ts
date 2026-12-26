@@ -22,7 +22,7 @@ export const NO_TRIES: readonly Artifact[] = []
 
 /**
  * A character geared alone as the page's options say, with these pieces tried: the last one worked
- * out, while the next is; none before the first.
+ * out, while the next is; none before the first, while `isFirst`.
  */
 export function useSolo(
   { account, gear, owner }: GearProps,
@@ -41,10 +41,8 @@ export function useSolo(
     useGearSoloStore.getState().work(owner, source, gear, characterKey, options, tries)
   }, [account, gear, owner, characterKey, lend, expected, tries])
   useWorking(working, error)
-  return {
-    solo: solo?.member.character.key === characterKey ? solo : null,
-    stale: working || error !== null,
-  }
+  const own = solo?.member.character.key === characterKey ? solo : null
+  return { solo: own, stale: working || error !== null, isFirst: working && !own }
 }
 
 /**

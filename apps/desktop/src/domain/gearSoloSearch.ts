@@ -20,6 +20,7 @@ import {
 import { better, type Judge, judgeOf, type Reading, readPieces } from "./gearJudge"
 import { heldPins } from "./gearPins"
 import { goalBuild } from "./gearSearch"
+import { makeupOf } from "./gearShares"
 import type { Candidate, SoloGear, SoloMark, SoloOptions, SoloSlot } from "./gearSolo"
 import {
   bearerOf,
@@ -121,6 +122,7 @@ export function soloGear(
         next: read(five),
       },
     }),
+    makeup: makeupOf(judge, worn, five),
     // Nothing to set beside a goblet whose worth the number cannot tell.
     slots: SLOTS.filter(slot => slot !== "goblet" || !member.unrated).map(slot =>
       slotOf(slot, search),

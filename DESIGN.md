@@ -121,6 +121,25 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   hydro, anemo, electro, dendro, cryo and geo. Their icons use `--el-<element>-glyph`, `-glow`
   and `-edge`.
 - Currencies: `--c-mora`, `--c-primo`.
+- What a stat makes of a number (`ShareBar`): `--stat-<stat>`, soft like the elements' colors. A
+  family shares a hue and differs in lightness: HP, ATK and DEF; CRIT Rate and CRIT DMG; Elemental
+  and Physical DMG Bonus. The color goes with the stat, never with its rank. Text on them is
+  `--stat-ink`, white on DEF, Physical DMG Bonus and set effects, and `--stat-heal-ink` on healing.
+
+  | Part                                  | Variable           | Dark                     | Light                   |
+  | ------------------------------------- | ------------------ | ------------------------ | ----------------------- |
+  | Base, what is there without any stats | `--stat-base`      | `rgb(170 195 245 / .16)` | `rgb(68 108 197 / .12)` |
+  | HP                                    | `--stat-hp`        | `#f4c1a5`                | `#f2b18e`               |
+  | ATK                                   | `--stat-atk`       | `#e77f3e`                | `#d56b23`               |
+  | DEF                                   | `--stat-def`       | `#a45c31`                | `#89502e`               |
+  | Elemental Mastery                     | `--stat-mastery`   | `#a8e3a9`                | `#96e098`               |
+  | CRIT Rate                             | `--stat-crit-rate` | `#3e96ea`                | `#318bde`               |
+  | CRIT DMG                              | `--stat-crit-dmg`  | `#a6cffa`                | `#8cbbed`               |
+  | Elemental DMG Bonus                   | `--stat-bonus`     | `#009f91`                | `#26ab9e`               |
+  | Physical DMG Bonus                    | `--stat-physical`  | `#00695f`                | `#00544f`               |
+  | Healing Bonus                         | `--stat-heal`      | `#e095c7`                | `#b8527d`               |
+  | Energy Recharge                       | `--stat-recharge`  | `#d0b650`                | `#c3a730`               |
+  | Set effects                           | `--stat-sets`      | `#825eb9`                | `#704ea4`               |
 - Friendship: a heart in `--err`, filled from the bottom as far into the level as the
   character is. The one red that does not mean an error, by the maintainer's choice.
 
@@ -307,6 +326,7 @@ Use these instead of writing the look at the call site.
 | An artifact's level in a tight row                                     | `features/gear/LevelPips.tsx`: one mark per upgrade, those done in accent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Actions on an artifact card                                            | `components/PieceMenu.tsx`: a right-click menu, the page's own actions first, then those done in the game, a line between. `features/gear/PieceTools.tsx` adds a small toolbar over the top right edge under the pointer or the focus                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Progress                                                               | `components/Bar.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| What makes up a number                                                 | `components/ShareBar.tsx`: `ShareBar`, one bar of parts 2 px apart in a fixed order, each telling its name, amount and share in a tip and to screen readers; the share is written in a part only where it fits. `ShareLegend` names the colors below it. Two bars are drawn on one scale                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Column headers (`components/ColumnHeader.tsx`): pressing the name sorts; the funnel beside it opens
 a menu of ticks that stays open while picking. "All" comes first, is ticked while nothing else is,

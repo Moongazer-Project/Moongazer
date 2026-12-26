@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest"
 import { ANY, EMPTY_GEAR, type GearBuild, type GearData, goalOf } from "./gear"
 import { judgeOf, readPieces } from "./gearJudge"
+import type { Share } from "./gearShares"
 import { aheadAlone, packSolo, type SoloGear, type SoloMark, unpackSolo } from "./gearSolo"
 import { soloGear, soloMarks } from "./gearSoloSearch"
 import { changeBy, groupOf, swaps } from "./gearTeam"
@@ -145,6 +146,19 @@ describe("soloGear", () => {
     expect(picksOf(solo)).toEqual(best)
     const flower = solo.slots[0]?.candidates.find(each => each.artifact === best[0])
     expect(flower?.reading.value).toBe(direct?.value)
+  })
+
+  it("tells what makes up the numbers of those worn and of those tried", () => {
+    const worn = five("NoblesseOblige", LOW, "HuTao")
+    const pieces = account([...worn, ...five("BloodstainedChivalry", HIGH)])
+    const total = (shares: readonly Share[] = []) =>
+      shares.reduce((sum, { amount }) => sum + amount, 0)
+    const suggested = known(soloGear(pieces, gear(), "HuTao", OWN))
+    expect(total(suggested.makeup.now)).toBeCloseTo(suggested.now.value, 6)
+    expect(total(suggested.makeup.next)).toBeCloseTo(suggested.next.value, 6)
+    const { makeup, tried } = known(soloGear(pieces, gear(), "HuTao", OWN, worn.slice(2)))
+    expect(total(makeup.next)).toBeCloseTo(tried?.next.value ?? 0, 6)
+    expect(soloGear(pieces, gear(), "HuTao", OWN, worn)?.makeup).toEqual({ now: makeup.now })
   })
 
   it("tells the candidates that do not go with the build apart", () => {

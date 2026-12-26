@@ -64,7 +64,7 @@ export const OTHER_STATS = [
 export type OtherStatKey = (typeof OTHER_STATS)[number]
 
 /** What every character starts with. */
-const STARTING: Record<OtherStatKey, number> = {
+export const STARTING: Record<OtherStatKey, number> = {
   eleMas: 0,
   critRate_: 5,
   critDMG_: 50,
