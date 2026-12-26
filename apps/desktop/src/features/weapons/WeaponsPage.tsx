@@ -4,7 +4,8 @@
 import { LayoutGrid, List, type LucideIcon } from "lucide-react"
 import { useMemo } from "react"
 import { ClearFilters, EmptyState } from "@/components/EmptyState"
-import { FilterBar, type FilterGroup } from "@/components/FilterBar"
+import { FilterBar } from "@/components/FilterBar"
+import type { FilterGroup } from "@/components/FilterGroups"
 import { filterOptions } from "@/components/filterOption"
 import { GlyphIcon } from "@/components/GlyphIcon"
 import { LabeledSelect } from "@/components/LabeledSelect"
@@ -149,7 +150,7 @@ function filterGroups(
   return [
     {
       label: t.columns.type,
-      quick: true,
+      quick: "size-5",
       options: WEAPON_TYPES.map(type => ({
         ...option("type", type, text.game.weaponTypes[type], null),
         icon: <GlyphIcon icon={WEAPON_TYPE_ICONS[type]} className="size-full" />,

@@ -277,9 +277,9 @@ horizontal padding of 20 is the one exception. Control padding follows the contr
   option with its done/total. A table page whose only controls would be search and the shown
   count has no toolbar: the name column's filter holds the search (`ColumnHeader`'s
   `searchBy`), and the first column's header the count ("No. · 31 / 214", `count`).
-- A list filtered by several things at once (the characters, the weapons) has a filter bar
-  (`FilterBar`) at the left end of its toolbar instead of chips, dropdowns and checkboxes; it
-  takes the width the search, sort and view leave, and holds the shown count.
+- A list filtered by several things at once (the characters, the weapons, the artifacts) has a
+  filter bar (`FilterBar`) at the left end of its toolbar instead of chips, dropdowns and
+  checkboxes; it takes the width the search, sort and view leave, and holds the shown count.
 - Data pages fill the window (characters, weapons, artifacts, the bag, wishes, the planner and the
   collection's tables); the others are centered at 1240 at most. Long lists load in batches as
   they scroll; paging is only for dialogs. The achievements and anecdotes pages have two panes that
@@ -351,6 +351,12 @@ every group in a block over the list, which does not move. Groups are single-cho
 pressable. Groups of a few options share a row; from 1400 wide they stand in a column right of the
 others. Under a line at the bottom are "N selected" and Clear. The line again, Esc (the focus goes
 back to it), or a press or the focus going elsewhere closes the block; picking does not.
+
+The artifacts' substats are the one group where several can be picked; a note beside "N selected"
+says that a piece must have them all. A group with a great many options (the artifact sets) keeps
+to one row: those that fit, the picked one in any case, then a dashed chip that opens the list of
+them all. On that page the groups go one under another, and the column on the right (the sets,
+equipped or not) starts at 1700 wide.
 
 Empty states have three wordings: nothing read ("... were not read in this snapshot.", always the dashed box, optionally with a hint line under it), filtered to
 nothing ("No matching ..."), and all done ("All ... are ...", only when the one active condition

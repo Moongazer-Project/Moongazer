@@ -7,23 +7,18 @@ import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
 import { FilterChip } from "./FilterChip"
-import type { FilterOption } from "./filterOption"
+import { type FilterGroup, FilterGroups, LongFilterGroups } from "./FilterGroups"
 import { PickedFilters } from "./PickedFilters"
 import { ShownCount } from "./ShownCount"
 
 const t = text.filters
 
-export type FilterGroup = {
-  label: string
-  options: readonly FilterOption[]
-  /** Its icons are on the bar itself in a wide window. One group at most. */
-  quick?: boolean
-  /** A few options: it shares a line with the others like it. */
-  short?: boolean
-}
-
 type Props = {
   groups: readonly FilterGroup[]
+  /** One of the groups is too long to have others beside it: see LongFilterGroups. */
+  long?: boolean
+  /** How the choices work, under them, where it is not as everywhere. */
+  hint?: string
   shown: number
   total: number
   /** Reads out the count, as in "Showing 3 / 20". */
@@ -40,13 +35,24 @@ type Props = {
  * the line opens every choice in a block over the list, which so stays where it is; the line
  * again, Esc, and the pointer or the focus going elsewhere close it, picking does not.
  */
-export function FilterBar({ groups, shown, total, format, searched, onClear, children }: Props) {
+export function FilterBar({
+  groups,
+  long = false,
+  hint,
+  shown,
+  total,
+  format,
+  searched,
+  onClear,
+  children,
+}: Props) {
   const [open, setOpen] = useState(false)
   const own = useRef<HTMLFieldSetElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
     const onPointerDown = (e: PointerEvent) => {
+      if (listOpen(own.current)) return
       if (e.target instanceof Node && !own.current?.contains(e.target)) setOpen(false)
     }
     const onKeyDown = (e: KeyboardEvent) => {
@@ -76,6 +82,7 @@ export function FilterBar({ groups, shown, total, format, searched, onClear, chi
         className="contents"
         onBlur={e => {
           const { currentTarget, relatedTarget } = e
+          if (listOpen(currentTarget)) return
           if (relatedTarget && !currentTarget.contains(relatedTarget)) setOpen(false)
         }}
       >
@@ -115,9 +122,17 @@ export function FilterBar({ groups, shown, total, format, searched, onClear, chi
             !open && "pointer-events-none invisible scale-95 opacity-0",
           )}
         >
-          <Groups groups={groups} />
-          <div className="flex items-center justify-between gap-3 border-(--separator) border-t pt-2 text-[12px] text-muted">
-            <span>{picked.length > 0 ? t.pickedCount(picked.length) : t.unfiltered}</span>
+          {long ? <LongFilterGroups groups={groups} /> : <FilterGroups groups={groups} />}
+          <div className="flex items-center gap-3 border-(--separator) border-t pt-2 text-[12px] text-muted">
+            <span
+              className={cn(
+                "flex-none",
+                hint && picked.length > 0 && "font-semibold text-foreground",
+              )}
+            >
+              {picked.length > 0 ? t.pickedCount(picked.length) : t.unfiltered}
+            </span>
+            <span className="min-w-0 flex-1">{hint}</span>
             <button
               type="button"
               // Out of reach, not gone: the focus it had would be lost.
@@ -141,68 +156,9 @@ export function FilterBar({ groups, shown, total, format, searched, onClear, chi
   )
 }
 
-/**
- * The groups in rows, those with a few options side by side; from 1400 px on these stand in a
- * column of their own, right of the others.
- */
-function Groups({ groups }: { groups: readonly FilterGroup[] }) {
-  return (
-    <div className="flex flex-col gap-2 min-[1400px]:flex-row min-[1400px]:gap-0">
-      <div className="flex flex-col gap-2 min-[1400px]:flex-none">
-        {groups
-          .filter(group => !group.short)
-          .map(group => (
-            <Group key={group.label} group={group} />
-          ))}
-      </div>
-      <div className="flex min-w-0 flex-wrap content-start gap-x-6 gap-y-2 border-(--separator) min-[1400px]:ml-6 min-[1400px]:border-l min-[1400px]:pl-6">
-        {groups
-          .filter(group => group.short)
-          .map(group => (
-            <Group key={group.label} group={group} />
-          ))}
-      </div>
-    </div>
-  )
-}
-
-function Group({ group }: { group: FilterGroup }) {
-  return (
-    <fieldset aria-label={group.label} className="flex min-w-0 gap-2">
-      <span aria-hidden className="min-w-16 flex-none text-[12px] text-muted leading-8">
-        {group.label}
-      </span>
-      <div className="flex min-w-0 flex-wrap gap-1.5">
-        {group.options.map(({ id, label, icon, count, picked, onPress }) => (
-          <FilterChip
-            key={id}
-            pressed={picked}
-            onPress={onPress}
-            size="sm"
-            className={cn(
-              "px-2 transition-[color,opacity]",
-              count === 0 && !picked && "opacity-45",
-            )}
-          >
-            {icon && (
-              <span aria-hidden className="flex size-[18px] flex-none">
-                {icon}
-              </span>
-            )}
-            {label}
-            <span
-              className={cn(
-                "tabular font-normal text-[11px]",
-                picked ? "text-accent-foreground/80" : "text-muted",
-              )}
-            >
-              {formatNumber(count)}
-            </span>
-          </FilterChip>
-        ))}
-      </div>
-    </fieldset>
-  )
+/** Whether a list of one of the groups is open: outside the block, though what happens there is not. */
+function listOpen(block: Element | null) {
+  return block?.querySelector('[aria-haspopup][aria-expanded="true"]') != null
 }
 
 /** A group's icons on the bar, from 1200 px on: a press filters without opening the block. */

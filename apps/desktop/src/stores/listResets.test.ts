@@ -59,16 +59,12 @@ describe("clearing a list's filters", () => {
 
   it("puts the artifacts', materials' and achievements' filters back", () => {
     useArtifactListStore.setState({
-      slot: "flower",
-      set: "x",
-      equip: "equipped",
+      filters: { slot: "flower", set: "x", main: "hp", subs: ["atk"], equip: "equipped" },
       sort: "substats",
     })
     useArtifactListStore.getState().reset()
     expect(useArtifactListStore.getState()).toMatchObject({
-      slot: null,
-      set: null,
-      equip: "all",
+      filters: { slot: null, set: null, main: null, subs: [], equip: "all" },
       sort: "substats",
     })
     useMaterialListStore.setState({ onlyChanged: true, query: "x", tab: "food" })

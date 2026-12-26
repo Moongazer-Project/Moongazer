@@ -10,19 +10,19 @@ import type { FilterOption } from "./filterOption"
 const t = text.filters
 
 /** Between two picked ones on the bar, and what "+N" after them takes. */
-const GAP = 6
+export const GAP = 6
 const MORE = 36
 
 /**
- * How many of the picked ones fit in a line `room` wide, "+N" included when some do not. One with
- * no width is not drawn at all and takes no part.
+ * How many of the picked ones fit in a line `room` wide, "+N", `more` wide, included when some do
+ * not. One with no width is not drawn at all and takes no part.
  */
-export function fitting(widths: readonly number[], room: number) {
+export function fitting(widths: readonly number[], room: number, more = MORE) {
   const drawn = widths.filter(width => width > 0)
   const span = (count: number) =>
     drawn.slice(0, count).reduce((sum, width) => sum + width + GAP, 0) - GAP
   let shown = drawn.length
-  if (span(shown) > room) while (shown > 0 && span(shown) + GAP + MORE > room) shown--
+  if (span(shown) > room) while (shown > 0 && span(shown) + GAP + more > room) shown--
   return { shown, more: drawn.length - shown }
 }
 

@@ -5,7 +5,8 @@ import { Heart, LayoutGrid, List, type LucideIcon } from "lucide-react"
 import { useMemo } from "react"
 import { ElementIcon } from "@/components/ElementIcon"
 import { ClearFilters, EmptyState } from "@/components/EmptyState"
-import { FilterBar, type FilterGroup } from "@/components/FilterBar"
+import { FilterBar } from "@/components/FilterBar"
+import type { FilterGroup } from "@/components/FilterGroups"
 import { filterOptions } from "@/components/filterOption"
 import { GlyphIcon } from "@/components/GlyphIcon"
 import { LabeledSelect } from "@/components/LabeledSelect"
@@ -171,7 +172,7 @@ function filterGroups(
   return [
     {
       label: t.groups.element,
-      quick: true,
+      quick: "size-5",
       options: ELEMENTS.map(element => ({
         ...option("element", element, text.game.elements[element], null),
         icon: <ElementIcon element={element} className="size-full text-[10px]" />,

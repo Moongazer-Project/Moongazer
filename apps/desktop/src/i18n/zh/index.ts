@@ -211,7 +211,7 @@ export const zh = {
       artifacts: "圣遗物",
     },
   },
-  equip: { label: "装备", all: "全部", equipped: "已装备", free: "未装备" },
+  equip: { label: "装备", equipped: "已装备", free: "未装备" },
   views: {
     label: "显示方式",
     cards: "卡片",
@@ -601,10 +601,15 @@ export const zh = {
   artifacts: {
     title: "圣遗物",
     summary: (equipped: string, total: string) => `已装备 ${equipped} / ${total}`,
-    bySlot: "按部位筛选",
-    all: "全部",
+    /** The filter bar's groups that have no name elsewhere. */
+    groups: { slot: "部位", main: "主词条", subs: "副词条" },
     set: "套装",
     allSets: "全部",
+    allSetsCount: (count: string) => `全部 ${count} 套`,
+    /** Those picked, on the filter bar. */
+    mainIs: (name: string) => `主词条 ${name}`,
+    hasSub: (name: string) => `含 ${name}`,
+    subsHint: "副词条可多选，须同时含有",
     sort: "排序",
     sorts: { level: "等级", substats: "词条数", acquired: "获得时间" },
     shown: (shown: string, total: string) => `显示 ${shown} / ${total}`,
@@ -613,6 +618,7 @@ export const zh = {
     astralMark: "星标",
     locked: "已锁定",
     pending: "（待激活）",
+    unactivated: "待激活",
     wielder: (name: string) => `装备于 ${name}`,
     unequipped: "未装备",
     elixir: "祝圣之霜定制",
