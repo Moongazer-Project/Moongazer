@@ -139,7 +139,11 @@ function Detail({ account, uid, owner, character, previous }: Props) {
           style={zoomed(zoom.page)}
           className="grid min-w-0 flex-1 items-start gap-2.5 min-[1200px]:grid-cols-[240px_minmax(0,1fr)] min-[1400px]:grid-cols-[minmax(300px,1fr)_minmax(0,900px)]"
         >
-          <CharacterHero character={character} friendship={friendship} />
+          <CharacterHero
+            character={character}
+            quests={account.collections?.quests}
+            friendship={friendship}
+          />
           <TabFrame
             value={view}
             order={DETAIL_VIEWS}

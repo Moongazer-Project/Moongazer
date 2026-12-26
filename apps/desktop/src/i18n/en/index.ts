@@ -1283,6 +1283,17 @@ export const en: Text = {
     unlockAt: (phase: number) => `Unlocks at Ascension ${phase}`,
     unlockDefault: "Unlocked by default",
     passiveLocked: "Locked",
+    unlockByQuest: "Unlocked by a quest",
+    unlockAfter: (quest: string) => `Unlocks after completing "${quest}"`,
+    enhancedWhole: "After enhancement",
+    enhancedOn: "In effect",
+    /** For an effect not activated (a constellation) or unlocked (a passive talent) itself. */
+    enhancedOnce: { activated: "In effect once activated", unlocked: "In effect once unlocked" },
+    enhancedAfter: (quest: string) => `In effect after completing "${quest}"`,
+    enhancedAfterBoth: {
+      activated: (quest: string) => `In effect once activated and after completing "${quest}"`,
+      unlocked: (quest: string) => `In effect once unlocked and after completing "${quest}"`,
+    },
     panel: "Stats",
     statsHint: "Calculated from game data; excludes bonuses that work only in battle",
     noStats: "No stat data for this character",

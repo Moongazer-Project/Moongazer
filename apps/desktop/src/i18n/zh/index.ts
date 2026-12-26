@@ -1222,6 +1222,17 @@ export const zh = {
     unlockAt: (phase: number) => `${phase} 阶突破解锁`,
     unlockDefault: "默认解锁",
     passiveLocked: "未解锁",
+    unlockByQuest: "任务解锁",
+    unlockAfter: (quest: string) => `完成任务“${quest}”后解锁`,
+    enhancedWhole: "强化后",
+    enhancedOn: "已生效",
+    /** For an effect not activated (a constellation) or unlocked (a passive talent) itself. */
+    enhancedOnce: { activated: "激活后生效", unlocked: "解锁后生效" },
+    enhancedAfter: (quest: string) => `完成任务“${quest}”后生效`,
+    enhancedAfterBoth: {
+      activated: (quest: string) => `激活并完成任务“${quest}”后生效`,
+      unlocked: (quest: string) => `解锁并完成任务“${quest}”后生效`,
+    },
     panel: "面板",
     statsHint: "按游戏数据推算，不含战斗中才生效的加成",
     noStats: "暂无该角色的属性数据",

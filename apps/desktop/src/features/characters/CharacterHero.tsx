@@ -8,7 +8,6 @@ import { HoverPreview } from "@/components/HoverPreview"
 import { RarityChip } from "@/components/RarityChip"
 import { Tip } from "@/components/Tip"
 import { levelCap, talentLevels } from "@/domain/builds"
-import type { Character } from "@/domain/good"
 import { characterData, characterTalents, constellations, splashArt } from "@/domain/names"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
@@ -18,24 +17,25 @@ import { ELEMENT_TEXT, ELEMENT_TINT } from "./elementStyles"
 import { FriendshipHeart } from "./FriendshipHeart"
 import type { Friendship } from "./friendship"
 import {
-  CELL_PREVIEW,
   CONSTELLATIONS,
   ConstellationPreview,
-  TALENT_PREVIEW,
+  cellPreview,
+  type EffectsProps,
   TALENTS,
   TalentPreview,
+  talentPreview,
 } from "./TalentCards"
 
 const t = text.characterDetail
 
-type Props = { character: Character; friendship?: Friendship }
+type Props = EffectsProps & { friendship?: Friendship }
 
 /**
  * The character on their splash art: a banner over the cards, or from 1200 px a column beside
  * them, as tall as the window, with the name on top and the levels at the bottom. The art is dark
  * at its edges in both themes, so everything on it takes the dark theme's colors.
  */
-export function CharacterHero({ character, friendship }: Props) {
+export function CharacterHero({ character, quests, friendship }: Props) {
   const { name, element, rarity } = characterData(character.key)
   return (
     <section
@@ -63,7 +63,7 @@ export function CharacterHero({ character, friendship }: Props) {
       {/* No box of its own in the banner, where its parts take their places in the grid. */}
       <div className="contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-2.5 min-[1200px]:bg-(image:--art-shade) min-[1200px]:p-3 min-[1200px]:pt-12 min-[1400px]:p-4 min-[1400px]:pt-16">
         <Levels character={character} friendship={friendship} />
-        <Glyphs character={character} />
+        <Glyphs character={character} quests={quests} />
       </div>
     </section>
   )
@@ -73,7 +73,7 @@ export function CharacterHero({ character, friendship }: Props) {
  * The level out of its cap with the constellation and the friendship; in the banner, which has the
  * constellation beside the name, a line of text that ends in the weapon type.
  */
-function Levels({ character, friendship }: Props) {
+function Levels({ character, friendship }: Omit<Props, "quests">) {
   const { level, ascension, constellation } = character
   const { weapon } = characterData(character.key)
   const cap = t.levelCap(levelCap(ascension, level))
@@ -116,7 +116,7 @@ function Levels({ character, friendship }: Props) {
  * The talents with their levels, then the constellations, the activated ones lit; resting the
  * pointer on one tells what it does, as on the growth tab.
  */
-function Glyphs({ character }: { character: Character }) {
+function Glyphs({ character, quests }: EffectsProps) {
   const element = characterData(character.key).element
   const { talents } = characterTalents(character.key)
   const list = constellations(character.key)
@@ -131,8 +131,8 @@ function Glyphs({ character }: { character: Character }) {
           {TALENTS.map(talent => (
             <HoverPreview
               key={talent}
-              preview={<TalentPreview character={character} talent={talent} />}
-              previewClassName={TALENT_PREVIEW}
+              preview={<TalentPreview character={character} quests={quests} talent={talent} />}
+              previewClassName={talentPreview(talents[talent])}
               className="relative"
             >
               <GameIcon
@@ -158,8 +158,10 @@ function Glyphs({ character }: { character: Character }) {
           CONSTELLATIONS.map(n => (
             <HoverPreview
               key={n}
-              preview={list[n - 1] && <ConstellationPreview character={character} n={n} />}
-              previewClassName={CELL_PREVIEW}
+              preview={
+                list[n - 1] && <ConstellationPreview character={character} quests={quests} n={n} />
+              }
+              previewClassName={cellPreview(list[n - 1])}
             >
               <GameIcon
                 icon={list[n - 1]?.icon}

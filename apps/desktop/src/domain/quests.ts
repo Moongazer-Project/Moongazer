@@ -65,6 +65,12 @@ export const QUESTS: QuestInfo[] = data.quests.flatMap(q =>
   isKind(q.kind) ? [{ ...q, kind: q.kind }] : [],
 )
 
+/** What a main quest goes by in the game's journal: its act, or its title where it has none. */
+export function questName(id: number): string | undefined {
+  const info = QUESTS.find(({ quests }) => quests.includes(id))
+  return info?.act ?? info?.title
+}
+
 export type QuestStatus = "done" | "progress" | "todo" | "missed"
 
 /** One of an entry's main quests. */

@@ -37,6 +37,7 @@ export function GrowthView(props: Props) {
   const { account, uid, character, weapon, friendship, changes, zoom } = props
   const { key } = character
   const need = useMemo(() => needOf(account, key), [account, key])
+  const quests = account.collections?.quests
   return (
     <div
       // A list of materials needs the height; without one, the cards are as large as the other tabs'.
@@ -46,12 +47,12 @@ export function GrowthView(props: Props) {
       <IdentityCard characterKey={key} obtainedAt={account.characterInfo.get(key)?.obtainedAt} />
       <div className="grid flex-1 grid-cols-2 gap-2.5">
         <div className={COLUMN}>
-          <TalentsCard character={character} />
+          <TalentsCard character={character} quests={quests} />
           <NeedCard account={account} uid={uid} characterKey={key} need={need} />
           {changes !== undefined && <ChangesCard changes={changes} />}
         </div>
         <div className={COLUMN}>
-          <ConstellationCard character={character} />
+          <ConstellationCard character={character} quests={quests} />
           <WeaponCard weapon={weapon} />
           {friendship && <FriendshipCard characterKey={key} friendship={friendship} />}
           {uid !== undefined && <WishesCard uid={uid} characterKey={key} />}
