@@ -1675,6 +1675,7 @@ export const en: Text = {
       hoyolab: "HoYoLAB",
     },
     title: "Settings",
+    groups: "Settings groups",
     sync: "Auto sync",
     autoStart: "Turn on when Moongazer opens",
     autoStartHint: "Starts syncing when Moongazer opens.",

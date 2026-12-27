@@ -1594,6 +1594,7 @@ export const zh = {
       hoyolab: "HoYoLAB",
     },
     title: "设置",
+    groups: "设置分组",
     sync: "自动同步",
     autoStart: "打开望月时自动开启",
     autoStartHint: "打开望月后自动开始同步。",

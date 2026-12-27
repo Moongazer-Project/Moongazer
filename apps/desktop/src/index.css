@@ -1012,8 +1012,9 @@ button#decorum-tb-close:hover {
 }
 
 /*
- * A planner card the upgrade panel jumps to shows its outline a moment
- * (PlannerPage's FLASH_MS): fading in and out, or just there with motion off.
+ * A card jumped to shows its outline a moment: a planner card from the upgrade
+ * panel (PlannerPage's FLASH_MS), a settings group (SettingsNav's). It fades in
+ * and out, or is just there with motion off.
  * An animation, as the page's rise transition takes over the card's own.
  */
 [data-flash] {
