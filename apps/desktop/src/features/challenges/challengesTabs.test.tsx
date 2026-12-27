@@ -8,6 +8,7 @@ import { text } from "@/i18n"
 import { useRoute } from "@/lib/route"
 import { useCurrentAccount } from "@/stores/accountStore"
 import { ChallengesPage } from "./ChallengesPage"
+import { useTheaterHistory } from "./theaterHistory"
 
 // The hash it reads as it loads is the browser's.
 vi.mock("@/lib/route", () => ({ navigate: () => {}, useRoute: vi.fn() }))
@@ -15,6 +16,7 @@ vi.mock("@/stores/accountStore", async importOriginal => ({
   ...(await importOriginal<object>()),
   useCurrentAccount: vi.fn(),
 }))
+vi.mock("./theaterHistory", () => ({ useTheaterHistory: vi.fn() }))
 
 const t = text.challengePage
 const DAY = 86_400_000
@@ -46,7 +48,10 @@ const selected = (html: string) =>
   html.match(/<[^>]*role="tab"[^>]*aria-selected="true"[^>]*>.*?<\/button>/)?.[0] ?? ""
 
 describe("the challenges page's views", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    // The hook itself, but for the one test that gives the page seasons read already.
+    const real = await vi.importActual<typeof import("./theaterHistory")>("./theaterHistory")
+    vi.mocked(useTheaterHistory).mockImplementation(real.useTheaterHistory)
     vi.mocked(useCurrentAccount).mockReturnValue({
       snapshot,
       selected: null,
@@ -100,6 +105,29 @@ describe("the challenges page's views", () => {
     const html = page("theater")
     expect(html).toContain('role="tabpanel"')
     expect(html).not.toContain(t.theater.reading)
+  })
+
+  it("lists the theater's seasons under a snapshot that is a summary only", () => {
+    const summary = { ...snapshot, hasRaw: false }
+    vi.mocked(useCurrentAccount).mockReturnValue({
+      snapshot: summary,
+      selected: null,
+      list: [summary],
+      older: [],
+    } as unknown as ReturnType<typeof useCurrentAccount>)
+    // Kept of an export that is gone.
+    const kept = {
+      sights: [{ takenAt: DAY, theater: { season: 9_001, acts: 8, stars: 7, maxStars: 8 } }],
+    }
+    vi.mocked(useTheaterHistory).mockReturnValue(kept)
+    const html = page("theater")
+    expect(html).toContain(text.snapshot.summaryOnly)
+    expect(html).toContain(`>${t.theater.seasons}<`)
+    expect(html).not.toContain(t.theater.reading)
+    // The other two are in the export alone.
+    const abyss = page()
+    expect(abyss).toContain(text.snapshot.summaryOnly)
+    expect(abyss).not.toContain(t.emptyTitle)
   })
 
   it("says the kept snapshots are being read before it lists the theater's seasons", () => {

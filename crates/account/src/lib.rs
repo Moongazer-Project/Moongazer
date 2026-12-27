@@ -8,6 +8,7 @@ mod canonical;
 pub mod delta;
 mod good;
 mod good_file;
+pub mod theater;
 
 use std::collections::BTreeSet;
 

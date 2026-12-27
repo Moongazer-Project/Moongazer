@@ -112,7 +112,7 @@ export const challengePage: Text["challengePage"] = {
     },
     chart: "Stellas by season",
     chartHint: "Select a bar to see the season",
-    note: "The game tells only the running season. Each season here is from the last snapshot Moongazer kept of it; a season without a snapshot cannot be brought back. Each account keeps its newest 100 full snapshots, so older seasons leave with them.",
+    note: "The game tells only the running season, so each season here is from the last snapshot Moongazer kept of it. When older snapshots are trimmed to a summary, their seasons stay. A season without a snapshot, or trimmed by an earlier version of Moongazer, cannot be brought back.",
     seenAt: (date: string) => `From the snapshot of ${date}`,
     seasons: "Season records",
     level: "Difficulty",

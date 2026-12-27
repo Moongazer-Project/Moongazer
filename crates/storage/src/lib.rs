@@ -7,7 +7,9 @@
 //! A snapshot is one row: when the data was read, where it came from, a
 //! summary, and the original export compressed. The newest
 //! [`FULL_SNAPSHOTS`] of each account keep the export; older rows keep their
-//! summary for good, so the Mora and Primogem history never runs out.
+//! summary for good, so the Mora and Primogem history never runs out, and
+//! what their exports said of the Imaginarium Theater's seasons stays in a
+//! setting of the account ([`theater_key`]).
 //!
 //! Auto sync also keeps, for good, what changed during a login, in batches
 //! (see `account::delta`). A login is a session, named by the id of its
@@ -38,6 +40,12 @@ pub use live_wishes::{LiveItem, LiveWish, RadianceMark};
 pub use wishes::{UgcWish, Wish, wish_read_at_key};
 
 pub const FULL_SNAPSHOTS: u32 = 100;
+
+/// Where an account's Imaginarium Theater seasons are kept once the exports
+/// that told them are gone: a setting, `account::theater`'s text.
+pub fn theater_key(uid: u64) -> String {
+    format!("theater:{uid}")
+}
 
 type Migration = fn(&Transaction<'_>) -> Result<()>;
 
@@ -499,6 +507,9 @@ impl Db {
         if session == Some(Session::New) {
             tx.execute("UPDATE snapshots SET session = id WHERE id = ?1", [id])?;
         }
+        if let Some(uid) = uid {
+            keep_theater(&tx, uid)?;
+        }
         // Free pages are reused by later inserts, so the file stops growing
         // once it holds the newest exports. Only this account gained a row;
         // `IS` makes the rows without a UID one group.
@@ -721,6 +732,14 @@ impl Db {
         Ok(kept)
     }
 
+    /// What the exports of `uid` that are gone said of the Imaginarium
+    /// Theater: a sight a season, the oldest season first.
+    pub fn kept_theater(&self, uid: u64) -> Result<Vec<account::theater::Sight>> {
+        Ok(kept_theater_text(&self.conn, uid)?
+            .map(|text| account::theater::kept(&text))
+            .unwrap_or_default())
+    }
+
     /// Keeps a snapshot marked for review: the mark goes.
     pub fn keep(&self, id: i64) -> Result<()> {
         self.conn
@@ -755,8 +774,9 @@ impl Db {
 
     /// Deletes an account: every snapshot of `uid` (of no account when
     /// `None`), and `snapshots`, those without a UID the list shows under it;
-    /// the batches of their sessions, the wishes and challenge records of
-    /// `uid`, and the settings `settings` names. How many snapshots went.
+    /// the batches of their sessions, the wishes, challenge records and kept
+    /// theater seasons of `uid`, and the settings `settings` names. How many
+    /// snapshots went.
     pub fn delete_account(
         &mut self,
         uid: Option<u64>,
@@ -780,6 +800,9 @@ impl Db {
             "DELETE FROM challenge_seasons WHERE uid IS ?1",
             params![uid],
         )?;
+        if let Some(uid) = uid {
+            tx.execute("DELETE FROM settings WHERE key = ?1", [theater_key(uid)])?;
+        }
         for key in settings {
             tx.execute("DELETE FROM settings WHERE key = ?1", [key])?;
         }
@@ -822,6 +845,60 @@ impl Db {
             )
             .optional()?)
     }
+}
+
+/// The text kept under [`theater_key`] for `uid`. A value that is not text
+/// reads as none, as text that does not parse does: the seasons are gathered
+/// again, where an error would stop every later import of the account.
+fn kept_theater_text(conn: &Connection, uid: u64) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT value FROM settings WHERE key = ?1",
+            [theater_key(uid)],
+            |row| Ok(row.get_ref(0)?.as_str().ok().map(str::to_owned)),
+        )
+        .optional()?
+        .flatten())
+}
+
+/// Before the exports of `uid` beyond the newest [`FULL_SNAPSHOTS`] go: what
+/// they say of the Imaginarium Theater joins the account's kept seasons. An
+/// export that does not inflate or parse, or tells no season, just goes.
+fn keep_theater(tx: &Transaction<'_>, uid: u64) -> Result<()> {
+    let stored = kept_theater_text(tx, uid)?;
+    let mut kept = stored.clone();
+    let mut going = tx.prepare(
+        "SELECT taken_at, raw FROM snapshots WHERE raw IS NOT NULL AND uid IS ?2 AND id NOT IN
+             (SELECT id FROM snapshots WHERE uid IS ?2 ORDER BY taken_at DESC, id DESC
+              LIMIT ?1)
+         ORDER BY taken_at, id",
+    )?;
+    let exports = going.query_map(params![FULL_SNAPSHOTS, uid], |row| {
+        Ok((row.get::<_, i64>(0)?, row.get::<_, Vec<u8>>(1)?))
+    })?;
+    for export in exports {
+        let (taken_at, deflated) = export?;
+        let Some(theater) = decompress(&deflated)
+            .ok()
+            .and_then(|raw| account::theater::state(&raw))
+        else {
+            continue;
+        };
+        let sight = account::theater::Sight { taken_at, theater };
+        if let Some(next) = account::theater::keep(kept.as_deref(), sight) {
+            kept = Some(next);
+        }
+    }
+    if kept != stored
+        && let Some(value) = kept
+    {
+        tx.execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [theater_key(uid), value],
+        )?;
+    }
+    Ok(())
 }
 
 fn migrate(conn: &mut Connection) -> Result<()> {

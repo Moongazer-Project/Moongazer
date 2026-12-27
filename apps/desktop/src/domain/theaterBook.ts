@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Capybara_sea
 
 /**
- * The Imaginarium Theater's seasons as the kept snapshots saw them. The game tells the running
- * season only, so a past one is known as far as a snapshot taken in it tells.
+ * The Imaginarium Theater's seasons as the account's snapshots saw them. The game tells the
+ * running season only, so a past one is known as far as a snapshot taken in it tells: one whose
+ * export is still kept, or what was kept of one whose export is gone.
  */
 
 import { type Theater, theaterOf } from "@/domain/account"
@@ -33,8 +34,8 @@ export function theaterPlayed({ acts }: Theater) {
 }
 
 /**
- * What the kept exports say (`rows`, each an export's unparsed theater state) and, after them,
- * what the shown snapshot does: no kept export may have that yet.
+ * What the account's exports say (`rows`, each an export's unparsed theater state) and, after
+ * them, what the shown snapshot does: no kept export may have that yet.
  */
 export function theaterSights(
   rows: readonly { takenAt: number; theater: unknown }[],

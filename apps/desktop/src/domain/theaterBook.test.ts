@@ -119,6 +119,21 @@ describe("what the kept exports say of the theater", () => {
     ).toEqual([30, 31])
     expect(theaterSights([], { takenAt: 5 * DAY, theater: undefined })).toEqual([])
   })
+
+  it("lists a season kept of an export that is gone, by a later snapshot where one tells it", () => {
+    const sights = theaterSights([
+      // Kept of exports that are gone: one whose Stellas were not told, and one a kept export
+      // tells too.
+      { takenAt: DAY, theater: { season: 29, level: 3, acts: 3, maxStars: 8 } },
+      { takenAt: 5 * DAY, theater: raw },
+      { takenAt: 20 * DAY, theater: { ...raw, acts: 8, stars: 7 } },
+    ])
+    const listed = listedTheater(sights, 30 * DAY, CHINA)
+    expect(listed.map(season => [season.id, season.seenAt, season.record.stars])).toEqual([
+      [30, 20 * DAY, 7],
+      [29, DAY, undefined],
+    ])
+  })
 })
 
 describe("the theater's seasons as a whole", () => {

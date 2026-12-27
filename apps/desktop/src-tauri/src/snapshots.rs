@@ -249,8 +249,8 @@ pub async fn delete_snapshot(storage: State<'_, Storage>, id: i64) -> Result<(),
 
 /// Deletes an account: all its snapshots and `snapshots`, those without a UID
 /// the list shows under it, with their sessions' batches; its wishes, challenge
-/// records and wish key; and its planner, tasks, reminder settings, followed items and
-/// artifact builds. `uid`
+/// records, kept theater seasons and wish key; and its planner, tasks, reminder settings,
+/// followed items and artifact builds. `uid`
 /// `None` is the snapshots of no account. False, deleting nothing, while wishes
 /// are read or imported: they could write some of the account's back.
 #[tauri::command]

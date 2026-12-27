@@ -53,7 +53,9 @@ export function ChallengesPage() {
   // account, which another snapshot of it does not change.
   const owner = useAccountStore(s => shownGroup(s)?.uid ?? null)
   const pickHere = useEntryScroll(view, owner)
-  const zone = serverZone(account?.player?.uid)
+  // A snapshot that is a summary only has no account to tell its server: the theater's seasons
+  // kept of the exports that are gone still show, on the server of the UID it is listed under.
+  const zone = serverZone(account ? account.player?.uid : owner)
   const takenAt = snapshot?.takenAt
   const abyss = useMemo(
     () => (account && takenAt !== undefined ? listedPeriods(account, takenAt, zone) : undefined),
@@ -70,10 +72,10 @@ export function ChallengesPage() {
   const history = useTheaterHistory(view === "theater")
   const theater = useMemo(
     () =>
-      account && takenAt !== undefined && history.sights
+      takenAt !== undefined && history.sights
         ? listedTheater(history.sights, takenAt, zone)
         : undefined,
-    [account, takenAt, history, zone],
+    [takenAt, history, zone],
   )
   const recorded = abyss?.filter(period => period.record).length ?? 0
   const lines: Record<View, readonly string[]> = {
@@ -156,10 +158,11 @@ export function ChallengesPage() {
         keep={VIEWS}
         panelClassName="flex flex-col gap-4"
         render={shown =>
-          // Without an account the notices above say why the panels are empty.
-          account && (
+          // Without an account the notices above say why the Abyss and the Onslaught are empty.
+          // The theater needs only a snapshot: its seasons are read apart from the account.
+          snapshot && (
             <>
-              {shown === "abyss" && abyss && (
+              {account && shown === "abyss" && abyss && (
                 <AbyssView key={owner} periods={abyss} account={account} zone={zone} />
               )}
               {shown === "stygian" && stygian && (
