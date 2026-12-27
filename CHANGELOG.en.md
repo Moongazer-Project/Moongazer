@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed wrong or missing Reputation levels on some accounts; your next login to the game corrects them.
 - Fixed finished quests with some of their parts still shown as incomplete.
 - Fixed character icons covering the text beside them in the details on the Optimizer's Tidy up tab.
+- Fixed the wrong icon and rarity of Delicious Golden Crab in the Inventory.
 
 ## [0.8.4] - 2026-12-24
 
