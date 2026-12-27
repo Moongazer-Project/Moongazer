@@ -12,8 +12,10 @@ import {
   fishingPage,
   furnishingCodexPage,
   furnishingPage,
+  offeringPanel,
   questPage,
   spincrystalPage,
+  statuePanel,
 } from "./collection"
 import { faq } from "./faq"
 import { ingame } from "./ingame"
@@ -472,6 +474,8 @@ export const en: Text = {
   },
   challengePage,
   collection,
+  offeringPanel,
+  statuePanel,
   achievementPage,
   arcanaPage,
   anecdotePage,
