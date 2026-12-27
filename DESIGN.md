@@ -163,8 +163,10 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   lightest spot of every card; tags keep their own colors.
 - A card tinted by one color (the overview's challenge cards) sets it as `--hue` and mixes it into
   its ground: 20% at the top left running out into `--surface-secondary`, with an inner line of the
-  color at 36%. Its icon box, its bar and the lines between its rows take the same color. The
-  colors are the app's own: the accent, gold and purple.
+  color at 36%. Its icon box (the color at 24%), its bar and the lines between its rows (16%) take
+  the same color. The colors are the app's own: `--accent-hover`, `--gold-fg` and `--purple-fg`.
+  The overview's collection tiles set a `--hue` each as well, for their bar alone: gold for the
+  achievements, purple for the Lunar Arcana, an element's color for each of the others.
 - A region's card on the overview is dark in both themes, with or without its art: the region's
   color (`--hue`: an element's, or `--region-nod-krai`) mixed into `--art-ground`, the region's
   name card over that once it has loaded, and on top the color mixed into `--region-shade-top`
@@ -197,7 +199,8 @@ each frame, even when the window is minimized, and games running beside the app 
   "Microsoft YaHei", sans-serif. Moongazer Sarasa is the bundled Sarasa UI SC (regular up to
   500, semibold from 600; there is no 700 in the app). Moongazer Digits is the system's Segoe UI,
   used only for `0-9` and `-`, which Sarasa spaces wide.
-- Sizes are only 10, 11, 12, 13, 14, 16, 20, 24, 32 and 44; weights only 400 and 600 (the
+- Sizes are only 10, 11, 12, 13, 14, 15, 16, 20, 22, 24, 32 and 44, with 15 only on list cards and
+  in a character's details and 22 only in a character's details; weights only 400 and 600 (the
   bundled fonts render 500 as 400, so it is never written).
 - Counts, pagers and secondary lines use tabular figures (the `tabular` class).
 
@@ -206,7 +209,8 @@ each frame, even when the window is minimized, and games running beside the app 
 | Page title (`h1`)           | 20 / 600      | Outside the cards; the first-run home and the About card use 24 with 0.04em tracking; a character's name on their splash art is 20, and 24 from 1400 px |
 | Dialog title                | 16 / 400      | The sync panel's title is 16 / 600                                                                                                                      |
 | Section title               | 16 / 600      | Inside a card, via `CardHeader`; 13 / 600 on the cards of a character's details (`DetailCard`) and the home page's latest snapshot strip                |
-| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards                                                                                      |
+| Lead number                 | 32 / 600      | The count on the overview's character, weapon and artifact cards; 24 / 600 in the resin block and on the challenge cards                                |
+| List card headline          | 15 / 600      | A character's name and an artifact's main stat on their list cards; a weapon's name on its card is 14 / 600                                             |
 | Settings row title, sidebar | 14 / 400      |                                                                                                                                                         |
 | Body, controls              | 13            | Default, dialog body included                                                                                                                           |
 | Hints, counts               | 12            | Also group headings in select lists (gray)                                                                                                              |
@@ -217,14 +221,16 @@ each frame, even when the window is minimized, and games running beside the app 
 
 ### Corner radius
 
-| Radius | Use                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| 6      | Tags, menu items, sidebar items, check boxes, segment items and the selected block, view toggle buttons                  |
-| 8      | Buttons, inputs, selects, segmented track, pager buttons, small icon boxes                                               |
-| 12     | Popovers, menus, tips, toasts, pager bar, inset boxes, stat tiles, the cards of the character, weapon and artifact lists |
-| 14     | The cards of a character's details (`DetailCard`) and the splash art beside them                                         |
-| 16     | Cards, dialogs, notices, the empty-state dashed box                                                                      |
-| Full   | Filter chips, switches, status dots, avatars, progress bars, info pills beside a title                                   |
+| Radius | Use                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 4      | The banded bar on the overview's character, weapon and artifact cards                                                                            |
+| 6      | Tags, menu items, sidebar items, check boxes, segment items and the selected block, view toggle buttons, the icon box of a card's header         |
+| 8      | Buttons, inputs, selects, segmented track, pager buttons, small icon boxes, dashed rows inside a card                                            |
+| 10     | A character's square icon and the frame around the picked one in the details' column, a material's icon in the details                           |
+| 12     | Popovers, menus, tips, toasts, pager bar, inset boxes, stat tiles, the cards of the character, weapon and artifact lists                         |
+| 14     | The cards of a character's details (`DetailCard`, and the tiles, link rows, pieces and total score drawn like it) and the splash art beside them |
+| 16     | Cards, dialogs, notices, the empty-state dashed box                                                                                              |
+| Full   | Filter chips, switches, status dots, avatars, progress bars, info pills beside a title                                                           |
 
 Chart marks (bars, the wish history cells) are pictures and keep their own small radii.
 
@@ -242,40 +248,49 @@ and text links in the accent color) and danger. `btn-pill` rounds one fully (the
 beside a page title, S outline). Set the size, never a height or radius at the call site;
 HeroUI's own text size and padding are overridden to these. Every control in a toolbar is 36
 high, filter chips included; chips in dialogs are 32 (`size="sm"`), those of a form in a card 28 with 12 px text (`size="s"`). Switches are 44 x 24.
-Progress bars are 6 high; a talent's, the Friendship card's and those of the overview's challenge
-cards and collection tiles are 4, and those on list cards are 3, the last and a talent's over a
-fainter track in the dark theme (`Bar` with `faint`).
+Progress bars are 6 high; a talent's, the Friendship card's, a to-do row's and those of the
+overview's challenge cards and collection tiles are 4, and those on list cards are 3. Those on list
+cards, a talent's and those of the tiles on a character's overview tab run over a fainter track in
+the dark theme (`Bar` with `faint`). The overview's character, weapon and artifact cards show what
+their number is made of as one bar of four bands, 12 high, over a legend; Condensed Resin is five
+pieces, 6 high.
 
 ### Spacing
 
-Spacing uses only 2, 4, 6, 8, 12, 16, 24 and 32 (2 and 6 only inside small elements). A card's
-horizontal padding of 20 is the one exception. Control padding follows the control sizes above.
+Spacing uses 2, 4, 6, 8, 12, 16, 24 and 32 (2 and 6 only inside small elements), and 20 for a
+card's horizontal padding. Dense cards add 10 and 14: a character's card and details, the filter
+bar's block, the challenge cards. Small pictures (pips, marks, the gaps of a legend) are spaced by
+their own few pixels. Control padding follows the control sizes above.
 
-| Where                                                                                       | Value                                |
-| ------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Page padding / gap between blocks                                                           | 24 / 16                              |
-| Card padding / gap / header min height                                                      | 16 vertical, 20 horizontal / 12 / 36 |
-| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows          | 6 / 12 / 12                          |
-| Sidebar sync block padding, inset boxes, stat tiles                                         | 8 x 12                               |
-| Settings row: vertical padding / text to switch                                             | 12 / 24                              |
-| Table cells                                                                                 | 8 x 12; dense tables 6 x 12          |
-| Dialog: padding / icon to title / title to body / body to buttons / between buttons         | 24 / 12 / 8 / 24 / 8                 |
-| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too) | 4 / 12, 8 / 6                        |
-| Toast: padding / column gap / between toasts / window edge / width                          | 12 12 12 16 / 12 / 8 / 16 / 360      |
-| Tip: padding / gap to trigger / window edge / max width                                     | 8 x 12 / 8 / 8 / 300                 |
+| Where                                                                                       | Value                                                               |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Page padding / gap between blocks                                                           | 24 / 16                                                             |
+| Card padding / gap / header min height                                                      | 16 vertical, 20 horizontal / 12 / 36                                |
+| The home page's cards: padding / gap                                                        | 12 above, 16 at the sides, 8 or 12 below / none                     |
+| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows          | 6 / 12 / 12                                                         |
+| Sidebar sync block padding, inset boxes, stat tiles                                         | 8 x 12                                                              |
+| Tinted blocks in a card: challenge cards / a region's details                               | 14 above, 16 at the sides, 8 below / 12 x 16                        |
+| Settings row: vertical padding / text to switch                                             | 12 / 24                                                             |
+| Table cells                                                                                 | 8 x 12; dense tables 6 x 12; the character and weapon tables 8 x 16 |
+| Dialog: padding / icon to title / title to body / body to buttons / between buttons         | 24 / 12 / 8 / 24 / 8                                                |
+| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too) | 4 / 12, 8 / 6                                                       |
+| Toast: padding / column gap / between toasts / window edge / width                          | 12 12 12 16 / 12 / 8 / 16 / 360                                     |
+| Tip: padding / gap to trigger / window edge / max width                                     | 8 x 12 / 8 / 8 / 300                                                |
 
 A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
 between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14
 and a header of 24. The column of avatars, the splash art and the last cards of the tab all end
 24 above the window's lower edge. In a larger window the art and the cards are drawn larger as a
 whole (`detailZoom.ts`, up to 1.7 times, by whichever of the window's width and height has less
-room) instead of having their lines pulled apart; the sizes here are those at 1. The overview
-opens with four tiles, each a button with an arrow to where its number comes from or is set: 104
-high (112 from 1400 px), a 12 px label with its icon, the number in 20 / 600
-(22 from 1400 px) or a word in 16 / 600, a progress bar, and one 12 px line that is cut short and
-told in full by a tip. On the artifacts tab a piece the optimizer would change has a green border
-(`--ok` at 55%) and, across its top edge, a green pill with how much more the change does. A table's
-bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for what counts less.
+room) instead of having their lines pulled apart; the sizes here are those at 1. The details'
+overview tab opens with four tiles, each a button with an arrow to where its number comes from or
+is set: 104 high (112 in a window from 1400 px wide), a 12 px label with its icon, the number in
+20 / 600 (22 from 1400 px) or a word in 16 / 600, a progress bar, and one 12 px line that is cut
+short and told in full by a tip. The small cards of the details (these tiles, the link rows, the
+five pieces, the total score) have a padding of 10 x 12. On the artifacts tab a piece the optimizer
+would change has a green border (`--ok` at 55%) and, across its top edge, a green pill with how
+much more the change does. A table's bars (`RollsCard`) are 8 high with a radius of 2: longer for
+more, fainter for what counts less.
 
 ### Shadows and layers
 
@@ -319,21 +334,26 @@ bars (`RollsCard`) are 8 high with a radius of 2: longer for more, fainter for w
 - A list filtered by several things at once (the characters, the weapons, the artifacts) has a
   filter bar (`FilterBar`) at the left end of its toolbar instead of chips, dropdowns and
   checkboxes; it takes the width the search, sort and view leave, and holds the shown count.
-- Data pages fill the window (characters and their details, weapons, artifacts, the bag, wishes,
-  the planner and the collection's tables); the others are centered at 1240 at most, margins
-  included, and the home page with an account and the overview at 1768 (1720 of content: one
+- The cards of such a list are all of one height and fill a grid of as many columns as fit
+  (`auto-fill`): a character's card at least 290 wide, a weapon's and an artifact's 250, 12 apart.
+- Data pages fill the window (characters and their details, weapons, artifacts, the optimizer, the
+  bag, wishes, the planner and the collection's tables); the others are centered at 1240 at most,
+  margins included, and the home page with an account and the overview at 1768 (1720 of content: one
   column, two from 760 of content, three from 1280, and on the overview a widest from 1560; a
   card moved by `order` sits in a `reading-flow` grid). Their blocks size themselves by the
-  page's content width (a container query on the page's root), not the window's. Long lists
-  load in batches as they scroll; paging is only for dialogs. The achievements and anecdotes pages
-  have two panes that scroll on their own from 1060 wide.
+  page's content width (a container query on the page's root), not the window's; a card may size
+  its own insides by a container query on itself in the same way. Long lists load in batches as
+  they scroll; paging is only for dialogs. The achievements and anecdotes pages have two panes that
+  scroll on their own from 1060 wide.
 - After the header come blocks. A block is one card (`Panel`) with its title
   inside, top left, through `CardHeader`: one line, title on the left, a gray note or buttons on
   the right, nothing on a line of its own under the title save the to-do card's tabs, a track as
   wide as the card (from 800 of card they sit beside the title, and its rows run in two columns).
   A block made of many small tiles (collections, achievement
   categories) is one card whose tiles are inset boxes (`glass-inset rounded-[12px]
-  bg-surface-secondary`), not glass cards of their own.
+  bg-surface-secondary`), not glass cards of their own. A tile with a ground of its own (the
+  challenge cards, a region's card and details, a wish tile on the home page) has the same corners
+  without `glass-inset`, and draws its own line.
 - Inside an inset box, a card to click (a recommended party in its lead's box) has a `--separator`
   border, 8 px corners and no fill, and takes `--surface-secondary` under the pointer in place of
   `CARD_CLICK`'s fill; a frame that sets a part apart (the build in a recommended party's slot) has
@@ -351,7 +371,7 @@ Use these instead of writing the look at the call site.
 
 | Need                                                                   | Use                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A block                                                                | `components/Panel.tsx`; a whole-card click target uses `CARD_CLICK` (brighter on hover, border `--field-hover`, focus ring, no press scale)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| A block                                                                | `components/Panel.tsx`; a whole-card click target uses `CARD_CLICK` (brighter on hover, border `--field-hover`, focus ring, no press scale). A tile to press inside a card answers the pointer in its own colors instead: a collection tile's ground takes 6% of the text color, a region's card draws its line in the region's full color                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Page header, back row, stat tiles                                      | `components/PageHeader.tsx`, `BackRow.tsx`, `StatTile.tsx` (see Layout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | A "More ›" link                                                        | `components/LinkButton.tsx` (S ghost, accent text, chevron)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Display settings of a list                                             | `components/ShowSettings.tsx` with `ShowOption` rows; sort direction `components/SortDirection.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -369,7 +389,7 @@ Use these instead of writing the look at the call site.
 | Filter bar                                                             | `components/FilterBar.tsx`, a list's filters in one line that opens into a block over the list; see below the table. In the block 30 high chips with how many each would leave; on the line what is picked as 24 high pills (`--accent-soft`) with an ×                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Kinds beside a long list in a popover                                  | The optimizer's set picker (`Kinds` in `features/gear/SetsPicker.tsx`): a column left of the list, a line between them; rows 28 high with radius 6, "All" first, each with how many of the list are its own in 12 px gray, as the search leaves them. Picking a row lists only its own and gives it the soft fill (`--accent-soft`); it ticks nothing. The popover is 680 wide and keeps one height whatever is listed                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Segments and tabs                                                      | `components/Segmented.tsx`; tab content in `components/TabFrame.tsx` (`mode="tab"`, `idBase`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Collapsible rows                                                       | `components/Fold.tsx`; the row's arrow is a right chevron with `mg-fold-arrow` that turns 90 degrees when open; padding and text size follow the list's density; no glass inside                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Collapsible rows                                                       | `components/Fold.tsx`; the row's arrow is a right chevron with `mg-fold-arrow` that turns 90 degrees when open; padding and text size follow the list's density; no glass inside. A card that opens what is below it (a region's card on the overview, the filter bar's line) has a down chevron at its right end, which turns half round                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | A list that scrolls in its card                                        | `features/tasks/ScrollList.tsx`: while rows are left below, the last 44 px fade out and a pill at the bottom says how many ("13 more"); pressing it scrolls a page. The scrollbar takes the card's padding, not the rows' width                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Live numbers                                                           | `components/RollingNumber.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Key parts in text                                                      | `components/MarkedText.tsx`: in the i18n text `**bold**` is semibold and `[name]colored[/]` takes a named color (ok, warn, err, accent, gold, purple, muted, as `Tag`'s tones), apart or together                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -406,7 +426,7 @@ to one row: those that fit, the picked one in any case, then a dashed chip that 
 them all. On that page the groups go one under another, and the column on the right (the sets,
 equipped or not) starts at 1700 wide.
 
-Empty states have three wordings: nothing read ("... were not read in this snapshot.", always the dashed box, optionally with a hint line under it), filtered to
+Empty states have three wordings: nothing read ("... were not read in this snapshot.", on a page always the dashed box, optionally with a hint line under it; inside a card one gray line), filtered to
 nothing ("No matching ..."), and all done ("All ... are ...", only when the one active condition
 is "only unfinished / unequipped / claimable"). Every new filter is added to its store's
 `reset`: category, search, status and checkboxes go back to default; sort, view and display
