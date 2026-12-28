@@ -1454,9 +1454,9 @@ impl Supervisor {
         self.app.state::<snapshots::Storage>().forget_old_causes();
     }
 
-    /// The account's last challenge records and shop, from its newest kept exports.
-    /// Exports carry them on once they are found, so only the first few
-    /// are read: an account that never had them costs no more.
+    /// The account's last challenge records and shop, from its newest kept exports:
+    /// each from the newest that has it. All of them are read, since one saved
+    /// outside a session lacks the Theater seasons the others carry.
     fn carry_for(&self, uid: Option<u32>) -> Carry {
         const LOOKBACK: usize = 10;
         let mut carry = Carry::new();
@@ -1468,9 +1468,7 @@ impl Supervisor {
             let Ok(export) = serde_json::from_slice::<Value>(&raw) else {
                 continue;
             };
-            if carry::gather(&mut carry, &export) {
-                break;
-            }
+            carry::gather(&mut carry, &export);
         }
         carry
     }

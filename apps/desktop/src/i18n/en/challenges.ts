@@ -129,7 +129,7 @@ export const challengePage: Text["challengePage"] = {
     chartHint: "Select a bar to see the season",
     note: "A login tells only the running season, so each season here is from the last snapshot Moongazer kept of it. With auto sync on, open the Imaginarium Theater's Past Performances in the game to read the seasons the game keeps, with their casts.",
     noteReviewed:
-      "The seasons are from the game's Past Performances, which keeps the best performance of each, and update when it is opened again. A season the game does not list, or one with a better performance since, is from the last snapshot Moongazer kept of it and has no cast.",
+      "The seasons are from the game's Past Performances, which keeps the best performance of each, and update when it is opened again; a season it no longer lists stays as it was last read. A season never read from it, or one with a better performance since, is from the last snapshot Moongazer kept of it and has no cast.",
     seenAt: (date: string) => `From the snapshot of ${date}`,
     fromReview: "From the game's Past Performances",
     seasons: "Season records",
