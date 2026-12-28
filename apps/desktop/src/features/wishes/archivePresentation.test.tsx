@@ -67,19 +67,29 @@ describe("the pool cards' presentation", () => {
       guaranteed: undefined,
       chance: undefined,
     })
-    for (const count of [0, 1, 2, 3]) {
+    const sure = (count: number): number[] =>
+      Array.from({ length: 10 }, (_, at) => (at === count ? 1 : 0))
+    // The counter known, and left open between 6 and 3.
+    const cases = [0, 5, 6, 7, 8, 9].map(count => ({ count, odds: sure(count) }))
+    cases.push({ count: 6, odds: [0, 0, 0, 0.4, 0, 0, 0.6, 0, 0, 0] })
+    for (const { count, odds } of cases) {
       for (const guaranteed of [false, true]) {
         // At the hard pity the next pull is a five-star, so its CDF is the conditional UP rate.
-        const forecast = characterArrivals({ pity: 89, guaranteed, radiance: count }, 1)
-        const badge = presentRadiance({ ...empty, total: 1, radiance: count, guaranteed })
+        const forecast = characterArrivals({ pity: 89, guaranteed, radiance: odds }, 1)
+        const summary = { ...empty, total: 1, radiance: count, radianceOdds: odds, guaranteed }
+        const badge = presentRadiance(summary)
         expect(badge.chance).toBeCloseTo(forecast.cdf[0]?.[1] ?? Number.NaN, 12)
-        expect(badge).toEqual({
-          counter: count,
-          guaranteed,
-          chance: guaranteed || count === 3 ? 1 : 0.5,
-        })
+        expect([badge.counter, badge.guaranteed]).toEqual([count, guaranteed])
       }
     }
+    const at = (count: number) =>
+      presentRadiance({ ...empty, total: 1, radiance: count, radianceOdds: sure(count) }).chance
+    expect([0, 6, 8, 9].map(count => at(count)?.toFixed(3))).toEqual([
+      "0.500",
+      "0.505",
+      "0.625",
+      "1.000",
+    ])
   })
 
   it("has the same text in both languages", () => {

@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
 - With "Only quests whose characters you have" on, a series on the Quests page counts only the quests listed.
 - "Hidden achievements" on the Achievements page is now "Show hidden".
+- Capturing Radiance follows a newer counter model: the counter runs from 0 to 9, the higher it is the likelier Capturing Radiance is, and at 9 it always comes; its counter, the marks on your records and the wish forecast change with it.
 
 ### Fixed
 

@@ -16,12 +16,14 @@ import type { Account } from "@/domain/account"
 import { lastMonthlyReset, serverZone, type Zone } from "@/domain/gameTime"
 import { lookup } from "@/domain/names"
 import { budgetWishes, wishBudget } from "@/domain/wishBudget"
-import { type PoolSummary, RADIANCE_START } from "@/domain/wishes"
+import type { PoolSummary } from "@/domain/wishes"
 import {
   type CharacterState,
   chanceWithin,
   characterArrivals,
   meanWishes,
+  RADIANCE_MAX,
+  RADIANCE_START,
   refundPerWish,
   STRATEGIES,
   type Strategy,
@@ -60,7 +62,7 @@ export function WishCalc({ pools, account, fate }: Props) {
     character: {
       pity: character?.pity ?? 0,
       guaranteed: character?.guaranteed ?? false,
-      radiance: character?.radiance ?? RADIANCE_START,
+      radiance: character?.radianceOdds ?? RADIANCE_START,
     },
     weapon: { pity: weapon?.pity ?? 0, guaranteed: weapon?.guaranteed ?? false, fate },
   }
@@ -268,7 +270,7 @@ export function WishCalc({ pools, account, fate }: Props) {
             pity={c.pity}
             of={90}
             guaranteed={c.guaranteed}
-            third={{ label: t.fields.radiance, value: c.radiance, of: 3 }}
+            third={{ label: t.fields.radiance, value: counterOf(c.radiance), of: RADIANCE_MAX }}
             onPity={pity => edit(s => ({ ...s, character: { ...s.character, pity } }))}
             onGuaranteed={g => edit(s => ({ ...s, character: { ...s.character, guaranteed: g } }))}
             onThird={radiance => edit(s => ({ ...s, character: { ...s.character, radiance } }))}
@@ -347,6 +349,10 @@ function CountButton({ on, label, wishes, onToggle }: CountProps) {
     </span>
   )
 }
+
+/** The counter to show: the likeliest, where the records leave it open. */
+const counterOf = (radiance: CharacterState["radiance"]) =>
+  typeof radiance === "number" ? radiance : radiance.indexOf(Math.max(...radiance))
 
 const clamp = (value: number, max: number) =>
   Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0

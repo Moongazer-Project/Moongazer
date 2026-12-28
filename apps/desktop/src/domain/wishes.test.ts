@@ -56,6 +56,19 @@ function wishes(filler: number, rank: number, itemId: number, gachaType = 301): 
   return list
 }
 
+/** A 50/50 won; and one lost, with the guaranteed five-star after it. */
+const win = () => wishes(0, 5, featured)
+const lose = () => [...wishes(0, 5, standard), ...wishes(0, 5, featured)]
+/** The 50/50s that take the counter from 3 to 8, none of them won at 6 or above. */
+const toEight = [...win(), ...lose(), ...win(), ...lose(), ...lose()]
+const tagsOf = (records: WishRecord[]) =>
+  pullsByPool(records).character.flatMap(pull => (pull.tag ? [pull.tag] : []))
+/** The counter's likeliest value after the records, and its chance. */
+function counter(records: WishRecord[]) {
+  const summary = summarize("character", pullsByPool(records).character)
+  return [summary.radiance, Number(summary.radianceOdds[summary.radiance]?.toFixed(4))]
+}
+
 describe("item ranks", () => {
   it("come from the item id, and 0 for an id the data does not know", () => {
     expect(rankOf(10_000_002)).toBe(5)
@@ -85,42 +98,98 @@ describe("wish pools", () => {
     expect(summary.total).toBe(92)
     expect(summary.pity).toBe(0)
     expect(summary.guaranteed).toBe(false)
-    expect(summary.radiance).toBe(2)
+    expect(summary.radiance).toBe(6)
     expect(summary.average).toBe(46)
     expect(summary.averageUp).toBe(92)
   })
 
-  it("wins the 50/50 by Capturing Radiance once the counter, starting at 1, reaches 3", () => {
-    const records = [
-      ...wishes(0, 5, standard),
-      ...wishes(0, 5, featured),
-      ...wishes(0, 5, standard),
-      ...wishes(0, 5, featured),
-    ]
-    let summary = summarize("character", pullsByPool(records).character)
-    expect(summary.radiance).toBe(3)
-    expect(summary.guaranteed).toBe(false)
-    const tags = pullsByPool([...records, ...wishes(10, 5, featured)]).character.flatMap(p =>
-      p.tag ? [p.tag] : [],
-    )
-    expect(tags).toEqual(["lost", "guaranteed", "lost", "guaranteed", "radiance"])
-    summary = summarize("character", pullsByPool([...records, ...wishes(0, 5, featured)]).character)
-    expect(summary.radiance).toBe(1)
+  it("starts the counter at 3 with 5.0: 2 off for a 50/50 won, not below 0, 3 on for one lost", () => {
+    expect(counter([])).toEqual([3, 1])
+    expect(counter(win())).toEqual([1, 1])
+    expect(counter([...win(), ...win(), ...win()])).toEqual([0, 1])
+    expect(counter([...win(), ...lose()])).toEqual([4, 1])
+    expect(counter([...lose(), ...lose()])).toEqual([9, 1])
+    const old = [...lose(), ...lose()].map(r => ({ ...r, time: RADIANCE_FROM - 1 }))
+    expect(counter([...old, ...win()])).toEqual([1, 1])
   })
 
-  it("goes by the game on Capturing Radiance, over the counter and a guarantee", () => {
+  it("wins the 50/50 by Capturing Radiance at 9, and goes back to 3", () => {
+    const records = [...lose(), ...lose(), ...wishes(10, 5, featured)]
+    expect(tagsOf(records)).toEqual(["lost", "guaranteed", "lost", "guaranteed", "radiance"])
+    expect(pullsByPool(records).character.at(-1)?.maybe).toBeUndefined()
+    expect(counter(records)).toEqual([3, 1])
+  })
+
+  it("leaves a 50/50 won at 6 to 8 open: Radiance or not, each with its chance", () => {
+    // At 6: 1% outright, against 49.5% won without.
+    const six = [...lose(), ...win()]
+    const last = pullsByPool(six).character.at(-1)
+    expect([last?.tag, last?.maybe?.toFixed(4)]).toEqual(["won", "0.0198"])
+    const summary = summarize("character", pullsByPool(six).character)
+    expect(summary.radiance).toBe(4)
+    expect(summary.radianceOdds.map(odds => odds.toFixed(4))).toEqual(
+      [0, 0, 0, 0.0198, 0.9802, 0, 0, 0, 0, 0].map(odds => odds.toFixed(4)),
+    )
+    // At 8: 25% against 37.5%.
+    const open = pullsByPool([...toEight, ...win()]).character.at(-1)
+    expect([open?.tag, open?.maybe?.toFixed(2)]).toEqual(["won", "0.40"])
+    expect(counter([...toEight, ...win()])).toEqual([6, 0.6])
+    // Below 6 there is nothing to leave open.
+    expect(pullsByPool(toEight).character.some(pull => pull.maybe !== undefined)).toBe(false)
+    expect(counter(toEight)).toEqual([8, 1])
+  })
+
+  it("settles an open 50/50 by the records after it", () => {
+    // Won at 8 without Radiance, the counter is at 6, then 9, where a 50/50 is not lost: it was Radiance.
+    const records = [...toEight, ...win(), ...lose(), ...lose()]
+    const settled = pullsByPool(records).character.filter(pull => pull.rank === 5)[8]
+    expect([settled?.tag, settled?.maybe]).toEqual(["radiance", undefined])
+    expect(counter(records)).toEqual([9, 1])
+    // Radiance the game saw next comes only above 5: the one before was won without it.
+    const seen = [...toEight, ...win(), ...win().map(r => ({ ...r, radiance: "game" as const }))]
+    const before = pullsByPool(seen).character.at(-2)
+    expect([before?.tag, before?.maybe]).toEqual(["won", undefined])
+    expect(counter(seen)).toEqual([3, 1])
+  })
+
+  it("goes by the game and the user on Capturing Radiance, over the counter and a guarantee", () => {
     for (const by of ["game", "marked"] as const) {
       const radiant = wishes(0, 5, featured).map(r => ({ ...r, radiance: by }))
       for (const before of [[], wishes(0, 5, standard)]) {
         const pulls = pullsByPool([...before, ...radiant]).character
         expect(pulls.at(-1)?.tag).toBe("radiance")
         const summary = summarize("character", pulls)
-        expect([summary.radiance, summary.guaranteed]).toEqual([1, false])
+        expect([summary.radiance, summary.guaranteed]).toEqual([3, false])
         expect(
           pullsByPool([...before, ...radiant, ...wishes(0, 5, standard)]).character.at(-1)?.tag,
         ).toBe("lost")
       }
     }
+    // An open one the user spoke for is open no more.
+    for (const [radiance, tag, count] of [
+      ["marked", "radiance", 3],
+      ["unmarked", "won", 6],
+    ] as const) {
+      const said = [...toEight, ...win().map(r => ({ ...r, radiance }))]
+      const last = pullsByPool(said).character.at(-1)
+      expect([last?.tag, last?.maybe]).toEqual([tag, undefined])
+      expect(counter(said)).toEqual([count, 1])
+    }
+  })
+
+  it("takes a record or a word the counter rules out as it is", () => {
+    // A 50/50 lost at 9.
+    const lost = [...lose(), ...lose(), ...lose()]
+    expect(tagsOf(lost).at(-2)).toBe("lost")
+    expect(counter(lost)).toEqual([9, 1])
+    // One at 9 the user says was won without Capturing Radiance.
+    const records = [...lose(), ...lose(), ...win()]
+    const counted = pullsByPool(records).character.at(-1)
+    if (!counted) throw new Error("no pull")
+    expect([counted.tag, radianceEdit(counted)]).toEqual(["radiance", "unmark"])
+    const unmarked = records.map((r, i) => (i === 4 ? { ...r, radiance: "unmarked" as const } : r))
+    expect(pullsByPool(unmarked).character.at(-1)?.tag).toBe("won")
+    expect(counter(unmarked)).toEqual([7, 1])
   })
 
   it("lets the user change Capturing Radiance on a character five-star since 5.0, and take it back", () => {
@@ -172,37 +241,6 @@ describe("wish pools", () => {
     expect([...locks(old), ...locks(live)]).toEqual(["early", "live"])
     const game = records.map((r, i) => (i === 1 ? { ...r, radiance: "game" as const } : r))
     expect(locks(game)[1]).toBeUndefined()
-  })
-
-  it("lets the user say the counter's Capturing Radiance was a plain won 50/50", () => {
-    const records = [
-      ...wishes(0, 5, standard),
-      ...wishes(0, 5, featured),
-      ...wishes(0, 5, standard),
-      ...wishes(0, 5, featured),
-      ...wishes(0, 5, featured),
-    ]
-    const last = (list: WishRecord[]) => pullsByPool(list).character.at(-1)
-    const counted = last(records)
-    if (!counted) throw new Error("no pull")
-    expect([counted.tag, radianceEdit(counted)]).toEqual(["radiance", "unmark"])
-    const unmarked = records.map((r, i) => (i === 4 ? { ...r, radiance: "unmarked" as const } : r))
-    expect(last(unmarked)?.tag).toBe("won")
-    expect(summarize("character", pullsByPool(unmarked).character).radiance).toBe(2)
-  })
-
-  it("a won 50/50 takes 1 off the counter, not below 0", () => {
-    const records = [
-      ...wishes(0, 5, standard),
-      ...wishes(0, 5, featured),
-      ...wishes(0, 5, featured),
-      ...wishes(0, 5, standard),
-    ]
-    const summary = summarize("character", pullsByPool(records).character)
-    expect(summary.radiance).toBe(2)
-    expect(summary.guaranteed).toBe(true)
-    const wins = [...wishes(0, 5, featured), ...wishes(0, 5, featured)]
-    expect(summarize("character", pullsByPool(wins).character).radiance).toBe(0)
   })
 
   it("tags a standard five-star after a lost one as lost, not guaranteed (records missing)", () => {

@@ -9,6 +9,13 @@
  */
 
 import { wishes as data, names } from "@/domain/gameData"
+import {
+  RADIANCE_MAX,
+  RADIANCE_START,
+  radianceAfterLoss,
+  radianceAfterWin,
+  radianceRate,
+} from "@/domain/wishOdds"
 
 export type WishRecord = {
   /** The game's record id, as text: it does not fit a number. */
@@ -64,24 +71,94 @@ export const HARD_PITY: Record<PoolKey, number> = {
 
 /** Capturing Radiance starts with 5.0 (2024-08-28): records before it do not count. */
 export const RADIANCE_FROM = Date.UTC(2024, 7, 27, 22)
-/**
- * Capturing Radiance's counter, after the community's counter model
- * (BV13XBiYZErT): it starts at 1 with 5.0, a lost 50/50 adds 1, a won one
- * takes 1 off (not below 0), and at 3 the next 50/50 is won by Capturing
- * Radiance and the counter goes back to 1.
- */
-export const RADIANCE_LIMIT = 3
-export const RADIANCE_START = 1
-
-/** The counter after a 50/50 that went `tag`. */
-export function nextRadiance(count: number, tag: "won" | "lost" | "radiance"): number {
-  if (tag === "radiance") return RADIANCE_START
-  if (tag === "won") return Math.max(0, count - 1)
-  return Math.min(RADIANCE_LIMIT, count + 1)
-}
 
 /** What a five-star of an event banner was: a 50/50 won, the featured one after a lost 50/50, a 50/50 lost, or won by Capturing Radiance. */
 export type Tag = "won" | "guaranteed" | "lost" | "radiance"
+
+/**
+ * What a 50/50's five-star shows of Capturing Radiance: lost; featured, with
+ * nobody's word on how; or featured and said to be won by it or not.
+ */
+type Seen = "lost" | "up" | "radiant" | "plain"
+type Move = { from: number; to: number; weight: number; radiant: boolean }
+
+const COUNTS = Array.from({ length: RADIANCE_MAX + 1 }, (_, count) => count)
+
+/** Where a 50/50 seen as `seen` takes the counter from each value, and how likely (wishOdds.ts). */
+function movesOf(seen: Seen): Move[] {
+  const moves: Move[] = []
+  for (const from of COUNTS) {
+    const rate = radianceRate(from)
+    const half = (1 - rate) / 2
+    if (seen === "lost") {
+      moves.push({ from, to: radianceAfterLoss(from), weight: half, radiant: false })
+    }
+    if (seen === "up" || seen === "plain") {
+      moves.push({ from, to: radianceAfterWin(from), weight: half, radiant: false })
+    }
+    if (seen === "up" || seen === "radiant") {
+      moves.push({ from, to: RADIANCE_START, weight: rate, radiant: true })
+    }
+  }
+  return moves
+}
+
+const shares = (list: number[]) => {
+  const sum = list.reduce((a, b) => a + b, 0)
+  return list.map(value => value / sum)
+}
+
+/**
+ * Follows Capturing Radiance's counter through the 50/50s since 5.0, oldest
+ * first. The records do not hold the counter, and a 50/50 won with it at 6
+ * to 8 was won by Capturing Radiance or was not, which leave it at different
+ * values: so every value is followed with its chance. Gives each value's
+ * chance after the last 50/50, and for each one seen as "up" the chance it
+ * was won by Capturing Radiance, the 50/50s after it counted in (a path that
+ * runs into a record it cannot give is out). A record or a word the counter
+ * rules out altogether stands, and moves the counter as it would.
+ */
+function followRadiance(seen: readonly Seen[]): { odds: number[]; chances: number[] } {
+  let odds: number[] = COUNTS.map(count => (count === RADIANCE_START ? 1 : 0))
+  const steps = seen.map(kind => {
+    const before = odds
+    const at = (count: number) => before[count] ?? 0
+    let moves = movesOf(kind)
+    if (!moves.some(move => at(move.from) * move.weight > 0)) {
+      moves = moves.map(move => ({ ...move, weight: 1 }))
+    }
+    const next = COUNTS.map(() => 0)
+    for (const move of moves) next[move.to] = (next[move.to] ?? 0) + at(move.from) * move.weight
+    odds = shares(next)
+    return { before, moves }
+  })
+  // How well each value before a 50/50 fits the records from it on.
+  let fit = COUNTS.map(() => 1)
+  const chances = seen.map(() => 0)
+  for (const [index, { before, moves }] of [...steps.entries()].reverse()) {
+    let radiant = 0
+    let all = 0
+    const back = COUNTS.map(() => 0)
+    for (const move of moves) {
+      const weight = move.weight * (fit[move.to] ?? 0)
+      back[move.from] = (back[move.from] ?? 0) + weight
+      all += (before[move.from] ?? 0) * weight
+      if (move.radiant) radiant += (before[move.from] ?? 0) * weight
+    }
+    chances[index] = radiant / all
+    fit = shares(back)
+  }
+  return { odds, chances }
+}
+
+/** How a five-star counts for Capturing Radiance's counter; not at all off the character banner, before 5.0, or guaranteed. */
+function seenOf(pull: Pull): Seen | undefined {
+  if (pull.pool !== "character" || pull.time < RADIANCE_FROM) return undefined
+  if (pull.tag === undefined || pull.tag === "guaranteed") return undefined
+  if (pull.tag === "lost") return "lost"
+  if (pull.radiance === "game" || pull.radiance === "marked") return "radiant"
+  return pull.radiance === "unmarked" ? "plain" : "up"
+}
 
 export type Banner = {
   name: string
@@ -174,7 +251,10 @@ export type Pull = WishRecord & {
   pity: number
   /** For a four-star: the wishes since the pool's previous five-star, itself included. */
   run?: number
+  /** A 50/50 won that may or may not have been won by Capturing Radiance is tagged the likelier of the two. */
   tag?: Tag
+  /** For such a one: the chance it was won by Capturing Radiance, above 0 and below 1. */
+  maybe?: number
 }
 
 export type PoolSummary = {
@@ -187,8 +267,9 @@ export type PoolSummary = {
   pity4: number
   /** The next five-star is the featured one: the last was not. */
   guaranteed: boolean
-  /** Capturing Radiance's counter, 0 to 3 (character event only). */
+  /** Capturing Radiance's counter (character event only): its likeliest value, and the chance of each, 0 to 9. */
   radiance: number
+  radianceOdds: readonly number[]
   /** Newest first. */
   fives: Pull[]
   fours: Pull[]
@@ -220,7 +301,6 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
     standard: false,
     novice: false,
   }
-  let radiance = RADIANCE_START
   for (const record of records) {
     const pool = poolOf(record.gachaType)
     if (pool === undefined) continue
@@ -240,27 +320,29 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
         // whatever banner the record's time falls in: some exports fill old
         // history in at one made-up time.
         const up = !isStandard(record.itemId) || !!bannerOf(record)?.up5.includes(record.itemId)
-        const counted = pool === "character" && record.time >= RADIANCE_FROM
-        // What the game or the user said goes over what the records before add up to.
+        // What the game or the user said goes over what the records add up to, a guarantee too.
         const said = pool === "character" && up ? record.radiance : undefined
         const radiant = said === "game" || said === "marked"
         // A standard one after a guarantee means records are missing in between: it was lost.
-        if (guaranteed[pool] && up && !radiant) {
-          pull.tag = "guaranteed"
-          guaranteed[pool] = false
-        } else if (up) {
-          const byCounter = counted && radiance >= RADIANCE_LIMIT && said !== "unmarked"
-          pull.tag = radiant || byCounter ? "radiance" : "won"
-          guaranteed[pool] = false
-          if (counted) radiance = nextRadiance(radiance, pull.tag)
-        } else {
-          pull.tag = "lost"
-          guaranteed[pool] = true
-          if (counted) radiance = nextRadiance(radiance, pull.tag)
-        }
+        if (guaranteed[pool] && up && !radiant) pull.tag = "guaranteed"
+        else if (up) pull.tag = radiant ? "radiance" : "won"
+        else pull.tag = "lost"
+        guaranteed[pool] = !up
       }
     }
     pulls[pool].push(pull)
+  }
+  // The 50/50s won that nobody spoke for: by the counter.
+  const counted = pulls.character.flatMap(pull => {
+    const seen = seenOf(pull)
+    return seen ? [{ pull, seen }] : []
+  })
+  const { chances } = followRadiance(counted.map(one => one.seen))
+  for (const [index, { pull, seen }] of counted.entries()) {
+    const chance = chances[index] ?? 0
+    if (seen !== "up") continue
+    if (chance >= 0.5) pull.tag = "radiance"
+    if (chance > 0 && chance < 1) pull.maybe = chance
   }
   return pulls
 }
@@ -310,13 +392,7 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
   const ups = fives.filter(pull => pull.tag !== "lost")
   const lastUp = pulls.findLastIndex(pull => pull.rank === 5 && pull.tag !== "lost")
   const last5 = fives.at(-1)
-  let radiance = RADIANCE_START
-  if (key === "character") {
-    for (const pull of fives) {
-      if (pull.time < RADIANCE_FROM || pull.tag === undefined || pull.tag === "guaranteed") continue
-      radiance = nextRadiance(radiance, pull.tag)
-    }
-  }
+  const { odds } = followRadiance(fives.flatMap(pull => seenOf(pull) ?? []))
   return {
     key,
     total: pulls.length,
@@ -325,7 +401,8 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
     pity,
     pity4,
     guaranteed: last5?.tag === "lost",
-    radiance,
+    radiance: odds.indexOf(Math.max(...odds)),
+    radianceOdds: odds,
     fives: fives.toReversed(),
     fours: pulls.filter(pull => pull.rank === 4).toReversed(),
     average:

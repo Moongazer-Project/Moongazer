@@ -231,9 +231,6 @@ export const wishes: Text["wishes"] = {
     small: "50/50",
     smallTip: "The next 5-star is featured with a 50% chance",
     smallWeaponTip: "The next 5-star is a featured weapon with a 75% chance",
-    radiance: (count: number) => `Radiance ${count} / 3`,
-    radianceTip: (_count: number) =>
-      `Counter calculated from the records (1 at 5.0, +1 for a lost 50/50, −1 for a won one). At 3, the next 50/50 is won by Capturing Radiance`,
     noFive: "No 5-star yet",
     noviceDone: "Completed",
     rate: pct,
@@ -459,7 +456,7 @@ export const wishes: Text["wishes"] = {
     noTargets: "No targets yet; add one below",
     stepLabel: (label: string) => `Target ${label}`,
     model:
-      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, Capturing Radiance by the counter model (+1 lost, −1 won, the next is won at 3); weapons by the Epitomized Path; returned Starglitter is counted as an average.",
+      "Estimated with the public model of the rates: the 5-star chance rises with each wish from the 74th (characters) and 63rd (weapons), certain at 90 and 80; a character 50/50 is 50%, Capturing Radiance by the counter model (a counter from 0 to 9, +3 lost, −2 won; at 6, 7 and 8 a 50/50 is won outright with a 1%, 5% and 25% chance, at 9 always, and the counter then goes back to 3); weapons by the Epitomized Path; returned Starglitter is counted as an average.",
     percent: (share: number) =>
       share >= 0.9995 ? "100%" : share < 0.001 ? "< 0.1%" : `${(share * 100).toFixed(1)}%`,
   },

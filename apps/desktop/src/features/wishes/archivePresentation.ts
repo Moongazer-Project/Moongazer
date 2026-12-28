@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Capybara_sea
 
-import { type PoolSummary, RADIANCE_LIMIT } from "@/domain/wishes"
-import { LOSE } from "@/domain/wishOdds"
+import type { PoolSummary } from "@/domain/wishes"
+import { featuredRate, RADIANCE_MAX } from "@/domain/wishOdds"
 
 /** The runs the sequence and the bars show at a time. */
 export const PAGE_SIZE = 12
@@ -38,15 +38,20 @@ export type PoolPresentation<T> = { fragments: Fragment<T>[]; scale: number }
 
 /** The character banner's Radiance as the wish forecast models it; nothing before any record. */
 export function presentRadiance(pool: PoolSummary) {
-  const counter = pool.total ? pool.radiance : undefined
-  const guaranteed = pool.total ? pool.guaranteed : undefined
-  const chance =
-    counter === undefined ? undefined : guaranteed || counter >= RADIANCE_LIMIT ? 1 : 1 - LOSE
-  return { counter, guaranteed, chance }
+  if (!pool.total) return { counter: undefined, guaranteed: undefined, chance: undefined }
+  const featured = pool.radianceOdds.reduce(
+    (sum, odds, count) => sum + odds * featuredRate(count),
+    0,
+  )
+  return {
+    counter: pool.radiance,
+    guaranteed: pool.guaranteed,
+    chance: pool.guaranteed ? 1 : featured,
+  }
 }
 export type Radiance = ReturnType<typeof presentRadiance>
 
 /** Radiance's counter out of its limit; nothing while it is not known. */
 export function radianceCount(value: Radiance) {
-  return value.counter === undefined ? undefined : `${value.counter}/${RADIANCE_LIMIT}`
+  return value.counter === undefined ? undefined : `${value.counter}/${RADIANCE_MAX}`
 }
