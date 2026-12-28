@@ -15,6 +15,7 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+mod abyss;
 mod anecdotes;
 #[expect(
     unsafe_code,

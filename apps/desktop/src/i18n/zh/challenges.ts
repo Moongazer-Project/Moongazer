@@ -47,6 +47,12 @@ export const challengePage = {
   /** Where a figure stands among the periods. */
   best: "最高",
   rank: (rank: number, of: number) => `第 ${rank} / ${of}`,
+  /** The running period's stars, floor by floor and chamber by chamber. */
+  chambers: "各间星数",
+  chambersHint: "仅本期可读取各间星数",
+  floor: (n: number) => `第 ${n} 层`,
+  /** A chamber, as "12-3", with its stars. */
+  chamberStars: (chamber: string, stars: number, of: number) => `${chamber} · ${stars} / ${of} 星`,
   /** Under a period the record book lacks. */
   runningNote: "本期结束后，在游戏中打开「挑战回顾」即可读取出战次数和各项数据。",
   endedNote: "在游戏中打开「挑战回顾」后，即可读取出战次数和各项数据。",

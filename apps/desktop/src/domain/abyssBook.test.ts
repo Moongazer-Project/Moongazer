@@ -119,6 +119,26 @@ describe("the periods the Challenges page lists", () => {
     expect(later[0]?.stars).toBe(36)
   })
 
+  it("gives the running one its stars by chamber, when they are its own and add up", () => {
+    const floors = [
+      [3, 3, 3],
+      [3, 3, 3],
+      [3, 3, 2],
+      [3, 1, 0],
+    ]
+    const chambers = (start: number) => ({ abyssChambers: { start, floors } })
+    const rows = (book: AbyssPeriod[], stars: number, start = opened(11)) =>
+      listedPeriods({ ...account(book, stars), ...chambers(start) }, NOVEMBER, CHINA)
+    // Whether the book has the period or not, and never an earlier period.
+    expect(rows([period(124)], 30).map(row => row.floors)).toEqual([floors, undefined])
+    expect(rows([period(124), period(125, 27)], 30)[0]?.floors).toBe(floors)
+    // The book knows of more stars than the chambers tell.
+    expect(rows([period(124), period(125, 33)], 30)[0]?.floors).toBeUndefined()
+    // Another period's chambers.
+    expect(rows([period(124)], 30, opened(10))[0]?.floors).toBeUndefined()
+    expect(listedPeriods(account([period(124)], 30), NOVEMBER, CHINA)[0]?.floors).toBeUndefined()
+  })
+
   it("shows the running one where the book has no other", () => {
     const rows = listedPeriods(account([period(125, 27)], 27), NOVEMBER, CHINA)
     expect(rows).toHaveLength(1)

@@ -51,12 +51,16 @@ const EMPTY: Account = {
 
 /** The record book alone, of a snapshot that says no period of its own. */
 const booked = (...book: AbyssPeriod[]) => listedPeriods({ endgame: { abyss: book } }, 0, CHINA)
-/** The periods of a snapshot taken in the November period, every value made up. */
-const listed = (book: AbyssPeriod[], stars = 30) =>
+/**
+ * The periods of a snapshot taken in the November period, every value made up; `floors` are that
+ * period's stars by chamber.
+ */
+const listed = (book: AbyssPeriod[], stars = 30, floors?: number[][]) =>
   listedPeriods(
     {
       endgame: { abyss: book },
       tasks: { abyss: { start: NOVEMBER, end: DECEMBER - 1000, stars, maxStars: 36 } },
+      abyssChambers: floors && { start: NOVEMBER, floors },
     },
     NOVEMBER + DAY,
     CHINA,
@@ -98,6 +102,37 @@ describe("a period's details", () => {
     expect(html).toContain(t.noDetail)
     expect(html).not.toContain(`>${t.picked}<`)
     expect(card(first(booked(period(124))))).not.toContain(t.noDetail)
+  })
+
+  it("shows the running period's stars chamber by chamber, where the snapshot has them", () => {
+    vi.useFakeTimers({ now: NOVEMBER + DAY })
+    const floors = [
+      [3, 3, 3],
+      [3, 3, 3],
+      [3, 3, 2],
+      [3, 1, 0],
+    ]
+    const rows = listed([period(124)], 30, floors)
+    const running = card(first(rows), rows)
+    expect(running).toContain(`>${t.chambers}<`)
+    expect(running).toContain(`>${t.floor(9)}<`)
+    expect(running).toContain(`>${t.floor(12)}<`)
+    for (const [chamber, stars] of [
+      ["9-1", 3],
+      ["11-3", 2],
+      ["12-2", 1],
+      ["12-3", 0],
+    ] as const) {
+      expect(running).toContain(`aria-label="${t.chamberStars(chamber, stars, 3)}"`)
+    }
+    // A floor's stars of its nine.
+    expect(running).toContain(">4 / 9<")
+    // The running period still lacks what the record book tells.
+    expect(running).toContain(t.runningNote)
+    // Not for a period the snapshot was not taken in, nor without them.
+    expect(card(rows[1] ?? first(rows), rows)).not.toContain(`>${t.chambers}<`)
+    const without = listed([period(124)], 30)
+    expect(card(first(without), without)).not.toContain(`>${t.chambers}<`)
   })
 
   it("says when the running period can be read, and how once it is over", () => {

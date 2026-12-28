@@ -15,9 +15,13 @@ import {
 
 /** Every star of a Spiral Abyss period: four floors of three chambers, three stars each. */
 export const ABYSS_STARS = 36
+/** The first of a period's floors. */
+export const ABYSS_FIRST_FLOOR = 9
+/** A chamber's stars. */
+export const CHAMBER_STARS = 3
 
 /** What of an account says which periods it has. */
-type Source = Pick<Account, "tasks" | "endgame">
+type Source = Pick<Account, "tasks" | "endgame" | "abyssChambers">
 
 /**
  * The record book's entry for the period the snapshot was taken in. The book usually holds older
@@ -57,6 +61,18 @@ export type ListedPeriod = {
   record?: AbyssPeriod
   /** The period the snapshot was taken in, whose stars may not be the last word. */
   current: boolean
+  /** That period's stars by chamber, a floor a row from the first, where the snapshot has them. */
+  floors?: number[][]
+}
+
+/**
+ * The stars by chamber of the period that began at `start`, when they are that period's and add
+ * up to `stars`: the record book may know of more stars than the snapshot's own period does.
+ */
+function floorsOf({ abyssChambers }: Source, start: number | undefined, stars: number) {
+  if (!abyssChambers || abyssChambers.start !== start) return undefined
+  const sum = abyssChambers.floors.flat().reduce((total, won) => total + won, 0)
+  return sum === stars ? abyssChambers.floors : undefined
 }
 
 /**
@@ -73,15 +89,17 @@ export function listedPeriods(account: Source, takenAt: number, zone: Zone): Lis
     // The table may lack the running period, whose dates the export has.
     const start = abyssStart(record.season, zone) ?? (current ? running?.start : undefined)
     const end = start === undefined ? undefined : abyssPeriodAt(start, zone)?.end
+    // Stars never drop within a period, and either the tasks or the book may be the older.
+    const stars = current && running ? Math.max(running.stars, record.stars) : record.stars
     return {
       id: record.season,
       start,
       end: end ?? (current ? running?.end : undefined),
       blessing: start === undefined ? undefined : abyssBlessing(start, zone),
-      // Stars never drop within a period, and either the tasks or the book may be the older.
-      stars: current && running ? Math.max(running.stars, record.stars) : record.stars,
+      stars,
       record,
       current,
+      floors: current ? floorsOf(account, running?.start, stars) : undefined,
     }
   })
   if (running && !held) {
@@ -89,7 +107,8 @@ export function listedPeriods(account: Source, takenAt: number, zone: Zone): Lis
     const blessing = abyssBlessing(start, zone)
     // By its season, so that it is the same row once the book has the period.
     const id = abyssSeasonOf(start, zone) ?? start
-    rows.push({ id, start, end, blessing, stars, current: true })
+    const floors = floorsOf(account, start, stars)
+    rows.push({ id, start, end, blessing, stars, current: true, floors })
   }
   return rows.toSorted((a, b) => Number(b.current) - Number(a.current) || b.id - a.id)
 }

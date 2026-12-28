@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn"
 import { signedDelta } from "@/lib/format"
 import { navigate } from "@/lib/route"
 import { useNow } from "@/lib/useNow"
+import { AbyssChambers } from "./AbyssChambers"
 import { AbyssFigures } from "./AbyssFigures"
 import { datesOf, hueOf, isRunning, Large, Section, TINTED } from "./period"
 
@@ -39,7 +40,10 @@ type Props = {
   zone: Zone
 }
 
-/** One period: its stars, deepest chamber and Abyssal Moon, who was picked and the figures. */
+/**
+ * One period: its stars, deepest chamber and Abyssal Moon, the stars by chamber where the snapshot
+ * has them, who was picked and the figures.
+ */
 export function AbyssPeriodCard({ period, book, roster, zone }: Props) {
   const running = isRunning(period, useNow())
   const { record } = period
@@ -50,6 +54,7 @@ export function AbyssPeriodCard({ period, book, roster, zone }: Props) {
       {/* Fades in anew for each period. */}
       <div key={period.id} data-rise className="flex flex-col gap-4">
         <Result period={period} before={periodBefore(book, period.id)} />
+        {period.floors && <AbyssChambers floors={period.floors} />}
         {record ? (
           <>
             {record.picked.length > 0 && (

@@ -55,6 +55,13 @@ export const challengePage: Text["challengePage"] = {
   /** Where a figure stands among the periods. */
   best: "Best",
   rank: (rank, of) => `#${rank} of ${of}`,
+  /** The running period's stars, floor by floor and chamber by chamber. */
+  chambers: "Stars by chamber",
+  chambersHint: "Only the current period tells its chambers",
+  floor: (n: number) => `Floor ${n}`,
+  /** A chamber, as "12-3", with its stars. */
+  chamberStars: (chamber: string, stars: number, of: number) =>
+    `${chamber} · ${stars} / ${of} stars`,
   /** Under a period the record book lacks. */
   runningNote:
     "Once this period ends, open the Challenge Summary in the game to read how often characters were picked and the other figures.",

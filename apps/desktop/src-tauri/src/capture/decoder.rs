@@ -35,7 +35,7 @@ use super::pack::Pack;
 use super::reputation::Reputation;
 use super::stall::{self, Held, Stall};
 use super::takeoff::{self, TakeOffs};
-use super::{commissions, events, expeditions};
+use super::{abyss, commissions, events, expeditions};
 
 /// What the export names as its source, in place of upstream's own name.
 const SOURCE: &str = "Moongazer";
@@ -61,6 +61,9 @@ pub(super) const TRAVELER_KEY: &str = "mg_traveler";
 /// Where the export carries the bag's furnishings: `Export`'s name for them.
 #[cfg(test)]
 pub(super) const FURNISHINGS_KEY: &str = "mg_furnishings";
+/// Where the export carries the Abyss period's stars by chamber: `Export`'s name for them.
+#[cfg(test)]
+pub(super) const ABYSS_KEY: &str = "mg_abyss";
 
 /// Upstream's export with Moongazer's own fields beside its own. Serialized as it is, so
 /// upstream's numbers keep their form (a round trip through a JSON value would widen its f32s).
@@ -76,6 +79,9 @@ struct Export<'a> {
     /// The bag's furnishings, count by furnishing id.
     #[serde(rename = "mg_furnishings", skip_serializing_if = "Option::is_none")]
     furnishings: Option<BTreeMap<u32, u32>>,
+    /// The running Spiral Abyss period's stars by chamber, where upstream has their sum.
+    #[serde(rename = "mg_abyss", skip_serializing_if = "Option::is_none")]
+    abyss: Option<&'a abyss::Chambers>,
 }
 
 pub struct Decoder {
@@ -100,6 +106,8 @@ pub struct Decoder {
     traveler: Option<u32>,
     /// The login's events, which a one-event update is merged into.
     events: events::Events,
+    /// The stars of the Abyss period the login is in, by chamber.
+    abyss: Option<abyss::Chambers>,
     /// The login's recipes and Pot music, kept up to date while playing.
     collections: Collections,
     /// The login's crafting formulas, likewise.
@@ -365,6 +373,7 @@ impl Decoder {
             progress: commissions::Progress::new(pack.commission_rewards),
             traveler: None,
             events: events::Events::default(),
+            abyss: None,
             collections,
             formulas: Formulas::new(pack.formula_items),
             furnishings: Furnishings::default(),
@@ -570,6 +579,7 @@ impl Decoder {
                     self.progress.new_login();
                     self.traveler = None;
                     self.events.new_login();
+                    self.abyss = None;
                     self.collections.new_login();
                     self.formulas.new_login();
                     self.furnishings.new_login();
@@ -592,6 +602,11 @@ impl Decoder {
                     && let Some(twin) = twin_of(avatars)
                 {
                     self.traveler = Some(twin);
+                }
+                if let CommandMatch::Abyss(period) = found
+                    && let Some(command) = commands.iter().find(|c| !c.sent && c.command_id == *id)
+                {
+                    self.abyss = abyss::read(&command.proto_data, period);
                 }
             }
             self.furnishings.note(&classified);
@@ -813,6 +828,7 @@ impl Decoder {
             good: &good,
             traveler: self.traveler,
             furnishings: uid.and_then(|uid| self.furnishings.counts(uid)),
+            abyss: self.abyss.as_ref(),
         };
         Ok(Some(Exported {
             json: serde_json::to_string(&export)?,

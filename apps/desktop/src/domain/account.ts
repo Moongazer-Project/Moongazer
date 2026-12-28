@@ -177,7 +177,15 @@ export type Account = {
   traveler?: number
   /** The bag's furnishings, count by id; only Moongazer's own sync writes them. */
   furnishings?: Map<number, number>
+  /** The running Spiral Abyss period's stars by chamber; only Moongazer's own sync writes them. */
+  abyssChambers?: AbyssChambers
 }
+
+/**
+ * The stars of the Spiral Abyss period that began at `start`: a floor a row from floor 9 up, a
+ * chamber a number from 0 to 3.
+ */
+export type AbyssChambers = { start: number; floors: number[][] }
 
 function player(value: unknown): Player | undefined {
   const raw = record(value)
@@ -485,5 +493,20 @@ export function parseAccount(value: unknown): Account {
     characterInfo: info,
     traveler: num(raw.mg_traveler),
     furnishings: record(raw.mg_furnishings) && idMap(raw.mg_furnishings),
+    abyssChambers: abyssChambers(raw.mg_abyss),
   }
+}
+
+/** Four floors of three chambers, each with its stars, or none: a part of them says nothing. */
+function abyssChambers(value: unknown): AbyssChambers | undefined {
+  const raw = record(value)
+  const start = ms(raw?.start)
+  const floors = list(raw?.floors)?.map(floor =>
+    (list(floor) ?? []).flatMap(stars => {
+      const n = num(stars)
+      return n !== undefined && Number.isInteger(n) && n >= 0 && n <= 3 ? [n] : []
+    }),
+  )
+  if (start === undefined || floors?.length !== 4) return undefined
+  return floors.every(floor => floor.length === 3) ? { start, floors } : undefined
 }

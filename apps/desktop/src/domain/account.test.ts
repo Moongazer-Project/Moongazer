@@ -125,6 +125,26 @@ describe("parseAccount on a Leyline export", () => {
     expect(leyline({ mg_traveler: "10000007" }).traveler).toBeUndefined()
   })
 
+  it("reads the Abyss period's stars by chamber, which only Moongazer's sync writes", () => {
+    const floors = [
+      [3, 3, 3],
+      [3, 2, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ]
+    expect(leyline({ mg_abyss: { start: 6_000, floors } }).abyssChambers).toEqual({
+      start: 6_000_000,
+      floors,
+    })
+    expect(leyline({}).abyssChambers).toBeUndefined()
+    // A part of them says nothing: a floor short, a chamber short, more stars than a chamber has.
+    const broken = [floors.slice(1), [[3, 3], ...floors.slice(1)], [[3, 3, 4], ...floors.slice(1)]]
+    for (const floors of broken) {
+      expect(leyline({ mg_abyss: { start: 6_000, floors } }).abyssChambers).toBeUndefined()
+    }
+    expect(leyline({ mg_abyss: { floors } }).abyssChambers).toBeUndefined()
+  })
+
   it("gives realm currency the highest Adeptal Energy among the realm layouts", () => {
     const { tasks } = leyline({
       gi_tasks: { realm: { value: 1_200, limit: 2_400 } },

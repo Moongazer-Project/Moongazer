@@ -32,7 +32,7 @@ use teyvatme_core::recording::{self, Recording};
 use teyvatme_protocol::KeyState;
 use tracing_subscriber::fmt::MakeWriter;
 
-use super::decoder::{Decoder, FURNISHINGS_KEY, GameEvent, TRAVELER_KEY};
+use super::decoder::{ABYSS_KEY, Decoder, FURNISHINGS_KEY, GameEvent, TRAVELER_KEY};
 use super::pack::Pack;
 use super::service::LOGIN_BURST_FRAMES;
 use super::worker::Burst;
@@ -243,6 +243,38 @@ fn matches_the_reference(dir: &Path) -> bool {
     );
     if !furnishings.is_null() {
         reference[FURNISHINGS_KEY] = furnishings.clone();
+    }
+    // The Abyss period's stars by chamber, likewise: read wherever upstream read the period,
+    // of the same period and adding up to its stars.
+    let chambers = &ours[ABYSS_KEY];
+    let period = &ours["gi_tasks"]["abyss"];
+    let stars = |floors: &Value| -> u64 {
+        let floors = floors.as_array().into_iter().flatten();
+        floors
+            .flat_map(|floor| floor.as_array().into_iter().flatten())
+            .filter_map(Value::as_u64)
+            .sum()
+    };
+    println!(
+        "Abyss period read: {}, its chambers: {}",
+        if period.is_object() { "yes" } else { "no" },
+        if chambers.is_object() { "yes" } else { "no" }
+    );
+    assert_eq!(
+        period.is_object(),
+        chambers.is_object(),
+        "the Abyss chambers"
+    );
+    if chambers.is_object() {
+        assert!(
+            chambers["start"] == period["start"],
+            "another period's chambers"
+        );
+        assert!(
+            Some(stars(&chambers["floors"])) == period["stars"].as_u64(),
+            "the chambers' stars do not add up"
+        );
+        reference[ABYSS_KEY] = chambers.clone();
     }
     let taken_off = take_off(&ours, &mut reference);
     println!("artifacts taken off while playing: {taken_off}");
