@@ -436,7 +436,7 @@ export const zh = {
       passed: (n: number) => `第 ${n} 幕，未获得星章`,
       ahead: (n: number) => `第 ${n} 幕，未通过`,
     },
-    /** Lunar Mode's Arcana Challenges: the record counts their Stellas without telling which. */
+    /** Lunar Mode's Arcana Challenges, each with its Stella won or not. */
     arcanaStates: { starred: "圣牌挑战，已获得星章", missed: "圣牌挑战，未获得星章" },
   },
   regions: {

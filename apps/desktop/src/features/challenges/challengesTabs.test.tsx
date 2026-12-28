@@ -130,6 +130,38 @@ describe("the challenges page's views", () => {
     expect(abyss).not.toContain(t.emptyTitle)
   })
 
+  it("lists the seasons the game's Past Performances told, and says what updates them", () => {
+    const past = [
+      { season: 9_001, level: 4, acts: 10, stars: 9, maxStars: 10 },
+      { season: 9_002, level: 4, acts: 10, stars: 10, maxStars: 10 },
+    ]
+    const told = { ...account, theaterPast: past }
+    vi.mocked(useCurrentAccount).mockReturnValue({
+      snapshot,
+      selected: null,
+      list: [snapshot],
+      older: [],
+      entry: { status: "ready", account: told },
+      account: told,
+    } as unknown as ReturnType<typeof useCurrentAccount>)
+    // No kept snapshot has a season.
+    vi.mocked(useTheaterHistory).mockReturnValue({ sights: [] })
+    const html = page("theater")
+    expect(html).toContain(t.onRecord(2))
+    expect(html).toContain(t.theater.updatedBy)
+    expect(html).not.toContain(t.theater.source)
+    expect(html).toContain(`>${t.theater.seasons}<`)
+  })
+
+  it("names the snapshots as the theater's source where the game's screen told nothing", () => {
+    vi.mocked(useTheaterHistory).mockReturnValue({
+      sights: [{ takenAt: DAY, theater: { season: 9_001, acts: 8, stars: 7, maxStars: 8 } }],
+    })
+    const html = page("theater")
+    expect(html).toContain(t.theater.source)
+    expect(html).not.toContain(t.theater.updatedBy)
+  })
+
   it("says the kept snapshots are being read before it lists the theater's seasons", () => {
     const html = page("theater")
     expect(selected(html)).toContain(text.challenges.theater)

@@ -98,6 +98,67 @@ describe("the Imaginarium Theater's seasons in the kept snapshots", () => {
   })
 })
 
+describe("the seasons the game's Past Performances told", () => {
+  const cast = { own: ["FakeOne"], trial: [], supporting: [] }
+  const told = (season: number, acts: number, stars: number, level = 4): Theater => ({
+    ...state(season, acts, stars, level),
+    cast,
+  })
+  const start = (season: number) => {
+    const at = theaterEnd(season - 1, CHINA)
+    if (at === undefined) throw new Error(`the table lacks theater season ${season - 1}`)
+    return at
+  }
+
+  it("lists the ones no snapshot has, by no snapshot, the newest first", () => {
+    const listed = listedTheater([], start(31) + DAY, CHINA, [told(29, 10, 10), told(31, 10, 9)])
+    expect(listed.map(season => [season.id, season.record.stars, season.seenAt])).toEqual([
+      [31, 9, undefined],
+      [29, 10, undefined],
+    ])
+    // The season the shown snapshot was taken in is the running one, though no snapshot saw it.
+    expect(listed.map(season => season.current)).toEqual([true, false])
+    expect(listedTheater([], start(32) + DAY, CHINA, [told(31, 10, 9)])[0]?.current).toBe(false)
+  })
+
+  it("lets the screen's run stand where a snapshot's is no better", () => {
+    const at = start(31)
+    const listed = (theater: Theater, run = told(31, 8, 6)) =>
+      listedTheater([{ takenAt: at + DAY, theater }], at + 2 * DAY, CHINA, [run])[0]
+    // A run started over, one under way, and the very run the screen told: with its cast.
+    for (const theater of [state(31, 0, undefined), state(31, 5, 4), state(31, 8, 6)]) {
+      expect(listed(theater)).toMatchObject({ seenAt: undefined, record: { stars: 6, cast } })
+    }
+    // Fewer acts at a harder difficulty, and as many with fewer Stellas, are no better either.
+    expect(listed(state(31, 7, 7, 5))?.record.cast).toBe(cast)
+    expect(listed(state(31, 8, 5))?.record.cast).toBe(cast)
+    // Stellas the snapshot does not tell are not more.
+    expect(listed(state(31, 8, undefined))?.record.cast).toBe(cast)
+  })
+
+  it("takes a snapshot's better run, played after the screen was opened", () => {
+    const at = start(31)
+    const listed = (theater: Theater) =>
+      listedTheater([{ takenAt: at + DAY, theater }], at + 2 * DAY, CHINA, [told(31, 8, 6)])[0]
+    // By the acts passed, then the difficulty, then the Stellas.
+    for (const better of [state(31, 9, 3), state(31, 8, 2, 5), state(31, 8, 7)]) {
+      const season = listed(better)
+      expect(season?.record).toBe(better)
+      expect(season?.seenAt).toBe(at + DAY)
+    }
+  })
+
+  it("keeps the seasons only snapshots have beside the ones the screen told", () => {
+    const listed = listedTheater([sight(1, state(7, 6, 5))], start(31) + DAY, CHINA, [
+      told(30, 10, 10),
+    ])
+    expect(listed.map(season => [season.id, season.seenAt])).toEqual([
+      [30, undefined],
+      [7, DAY],
+    ])
+  })
+})
+
 describe("what the kept exports say of the theater", () => {
   const raw = { season: 30, level: 4, acts: 3, stars: 2, maxStars: 10 }
 

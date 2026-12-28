@@ -32,7 +32,7 @@ use teyvatme_core::recording::{self, Recording};
 use teyvatme_protocol::KeyState;
 use tracing_subscriber::fmt::MakeWriter;
 
-use super::decoder::{ABYSS_KEY, Decoder, FURNISHINGS_KEY, GameEvent, TRAVELER_KEY};
+use super::decoder::{ABYSS_KEY, Decoder, FURNISHINGS_KEY, GameEvent, THEATER_KEY, TRAVELER_KEY};
 use super::pack::Pack;
 use super::service::LOGIN_BURST_FRAMES;
 use super::worker::Burst;
@@ -275,6 +275,15 @@ fn matches_the_reference(dir: &Path) -> bool {
             "the chambers' stars do not add up"
         );
         reference[ABYSS_KEY] = chambers.clone();
+    }
+    // The Theater's past seasons, likewise: only a recording that opens their screen has them.
+    let past = &ours[THEATER_KEY];
+    println!(
+        "theater seasons read: {}",
+        past["seasons"].as_array().map_or(0, Vec::len)
+    );
+    if !past.is_null() {
+        reference[THEATER_KEY] = past.clone();
     }
     let taken_off = take_off(&ours, &mut reference);
     println!("artifacts taken off while playing: {taken_off}");

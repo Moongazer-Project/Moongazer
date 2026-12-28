@@ -188,15 +188,18 @@ export function theaterActs(record: Theater): ActState[] | undefined {
 }
 
 /**
- * Lunar Mode's Arcana Challenges, each worth a star: whether it was won. The export only counts
- * them, as the stars beyond the starred acts, so the won ones come first whichever they were.
- * None for a difficulty without them, or when Capture could not tell the starred acts.
+ * Lunar Mode's Arcana Challenges, each worth a star: whether it was won. In their own order
+ * where the record tells each challenge; else the export only counts them, as the stars beyond
+ * the starred acts, so the won ones come first whichever they were. None for a difficulty
+ * without them, or when Capture could not tell the starred acts.
  */
 export function theaterArcana(record: Theater): boolean[] {
-  const { starredActs: starred, stars, maxStars } = record
+  const { starredActs: starred, stars, maxStars, challenges } = record
   if (!starred || stars === undefined || maxStars === undefined) return []
   const won = stars - starred.length
-  return Array.from({ length: Math.max(0, maxStars - MAX_ACTS) }, (_, i) => i < won)
+  return Array.from({ length: Math.max(0, maxStars - MAX_ACTS) }, (_, i) =>
+    challenges?.length ? challenges[i]?.won === true : i < won,
+  )
 }
 
 /** A fight time in seconds: seconds under a minute, else minutes and seconds. */

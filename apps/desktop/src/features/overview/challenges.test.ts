@@ -94,6 +94,25 @@ describe("theater acts", () => {
     expect(lunar(11, null)).toEqual([])
   })
 
+  it("keeps the Arcana Challenges in their own order where the record tells each", () => {
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    const told = (...won: boolean[]) =>
+      theaterArcana(
+        record({
+          acts: 10,
+          stars: 10 + won.filter(Boolean).length,
+          maxStars: 12,
+          starredActs: all,
+          challenges: won.map(won => ({ won, team: [] })),
+        }),
+      )
+    expect(told(false, true)).toEqual([false, true])
+    expect(told(true, false)).toEqual([true, false])
+    // One challenge played: the other has no star.
+    expect(told(true)).toEqual([true, false])
+    expect(told(false)).toEqual([false, false])
+  })
+
   it("has none when the starred acts or the act count are unknown", () => {
     expect(theaterActs(record({ starredActs: undefined }))).toBeUndefined()
     expect(theaterActs(record({ maxStars: 0 }))).toBeUndefined()

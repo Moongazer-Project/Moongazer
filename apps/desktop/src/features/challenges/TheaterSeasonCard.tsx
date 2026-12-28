@@ -6,35 +6,36 @@ import type { CSSProperties } from "react"
 import { ActStars } from "@/components/ActStars"
 import { CardHeader } from "@/components/CardHeader"
 import { ElementIcon } from "@/components/ElementIcon"
-import { Face } from "@/components/Faces"
 import { Panel } from "@/components/Panel"
 import { Tag } from "@/components/Tag"
-import { Tip } from "@/components/Tip"
 import { allStars, theaterActs, theaterArcana } from "@/domain/challenges"
 import type { Zone } from "@/domain/gameTime"
-import { lookup } from "@/domain/names"
 import { theaterCast } from "@/domain/overviewData"
 import { type ListedTheater, theaterPlayed } from "@/domain/theaterBook"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatDate } from "@/lib/format"
 import { useNow } from "@/lib/useNow"
-import { datesOf, isRunning, Large, Section, TINTED } from "./period"
-import { levelOf } from "./theater"
+import { datesOf, isRunning, Large, TINTED } from "./period"
+import { ArcanaTeams, Cast } from "./TheaterCast"
+import { castGroups, levelOf, seasonGroups } from "./theater"
 
 const t = text.challengePage.theater
 
 type Props = { season: ListedTheater; zone: Zone }
 
 /**
- * One season as its last snapshot saw it: the difficulty, the acts passed and each act's Stella,
- * then the season's cast. The game tells no theater team.
+ * One season: the difficulty, the acts passed and each act's Stella, the Arcana Challenges' teams,
+ * then who played the run, where the game's Past Performances screen told it, else the season's
+ * own cast. The game tells no act's team.
  */
 export function TheaterSeasonCard({ season, zone }: Props) {
   const running = isRunning(season, useNow())
   // Without its end the table lacks the season, whenever the one before it ended.
   const dates = season.end === undefined ? text.challengePage.unknownSeason : datesOf(season, zone)
-  const cast = theaterCast(season.id)
+  const { cast, challenges } = season.record
+  const own = theaterCast(season.id)
+  const groups = cast ? castGroups(cast, own) : own ? seasonGroups(own) : []
   return (
     <Panel aria-label={dates} className="@container/detail min-w-0 gap-1">
       <CardHeader
@@ -42,18 +43,16 @@ export function TheaterSeasonCard({ season, zone }: Props) {
         lead={running && <Tag tone="accent">{text.challengePage.current}</Tag>}
       >
         <span className="tabular text-[12px] text-muted">
-          {t.seenAt(formatDate(season.seenAt))}
+          {season.seenAt === undefined ? t.fromReview : t.seenAt(formatDate(season.seenAt))}
         </span>
       </CardHeader>
       {/* Fades in anew for each season. */}
       <div key={season.id} data-rise className="flex flex-col gap-4">
         <Result season={season} />
-        {cast && (
-          <>
-            <Cast title={t.guests} keys={cast.guests} gold />
-            <Cast title={t.openers} keys={cast.openers} />
-          </>
-        )}
+        {challenges && challenges.length > 0 && <ArcanaTeams challenges={challenges} />}
+        {groups.map(group => (
+          <Cast key={group.title} {...group} />
+        ))}
       </div>
     </Panel>
   )
@@ -124,34 +123,5 @@ function Result({ season }: { season: ListedTheater }) {
         </div>
       )}
     </div>
-  )
-}
-
-type CastProps = { title: string; keys: readonly string[]; gold?: boolean }
-
-/** Some of the season's cast by face and name; `gold` rings them as guests. */
-function Cast({ title, keys, gold = false }: CastProps) {
-  return (
-    <Section title={title}>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
-        {keys.map(key => {
-          const { name } = lookup("characters", key)
-          return (
-            <li key={key} className="flex min-w-0 flex-col items-center gap-1 text-[12px]">
-              {/* Hidden: the name under it says the same. */}
-              <span aria-hidden className="contents">
-                <Face
-                  of={key}
-                  className={cn("size-12 text-[16px]", gold && "border-(--gold-fg)")}
-                />
-              </span>
-              <Tip whenCut content={name} className="max-w-full truncate">
-                {name}
-              </Tip>
-            </li>
-          )
-        })}
-      </ul>
-    </Section>
   )
 }

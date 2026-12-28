@@ -79,7 +79,19 @@ export type Theater = {
   maxStars?: number
   /** Lunar Arcana held, by number (1-22) to copies; empty when none is held, missing when not read. */
   arcana?: ReadonlyMap<number, number>
+  /**
+   * Who the run was played with, and Lunar Mode's Arcana Challenges played in it. Only the game's
+   * Past Performances screen tells them: the running season's state has neither.
+   */
+  cast?: RunCast
+  challenges?: ArcanaChallenge[]
 }
+
+/** A run's cast by character key: the account's own characters, trial ones, a friend's. */
+export type RunCast = { own: string[]; trial: string[]; supporting: string[] }
+
+/** An Arcana Challenge: whether its Stella was won, and its team by character key. */
+export type ArcanaChallenge = { won: boolean; team: string[] }
 /** A figure of a fight or a period, with the character it is of, where the game leaves no doubt. */
 export type Figure = { value: number; by?: string }
 export type StygianFight = {
@@ -179,6 +191,11 @@ export type Account = {
   furnishings?: Map<number, number>
   /** The running Spiral Abyss period's stars by chamber; only Moongazer's own sync writes them. */
   abyssChambers?: AbyssChambers
+  /**
+   * The Imaginarium Theater's seasons as the game's Past Performances screen told them, each by
+   * its best run; only Moongazer's own sync writes them.
+   */
+  theaterPast?: Theater[]
 }
 
 /**
@@ -302,11 +319,15 @@ function figure(value: unknown): Figure | undefined {
   return amount === undefined ? undefined : { value: amount, by: str(raw?.by) }
 }
 
-/** The Imaginarium Theater's season state as an export's `gi_endgame.theater` has it. */
+/**
+ * The Imaginarium Theater's season state as an export's `gi_endgame.theater` has it, or a season
+ * of its `mg_theater`, which has the cast as well.
+ */
 export function theaterOf(value: unknown): Theater | undefined {
   const theater = record(value)
   const season = num(theater?.season)
   if (!theater || season === undefined) return undefined
+  const cast = list(theater.cast)
   return {
     season,
     level: num(theater.level),
@@ -315,6 +336,17 @@ export function theaterOf(value: unknown): Theater | undefined {
     maxStars: num(theater.maxStars),
     starredActs: list(theater.starredActs)?.flatMap(act => num(act) ?? []),
     arcana: record(theater.arcana) ? idMap(theater.arcana) : undefined,
+    cast: cast && {
+      own: strings(cast),
+      trial: strings(theater.trial),
+      supporting: strings(theater.supporting),
+    },
+    challenges:
+      cast &&
+      (list(theater.challenges) ?? []).flatMap(challenge => {
+        const raw = record(challenge)
+        return raw ? [{ won: raw.won === true, team: strings(raw.team) }] : []
+      }),
   }
 }
 
@@ -494,6 +526,7 @@ export function parseAccount(value: unknown): Account {
     traveler: num(raw.mg_traveler),
     furnishings: record(raw.mg_furnishings) && idMap(raw.mg_furnishings),
     abyssChambers: abyssChambers(raw.mg_abyss),
+    theaterPast: list(record(raw.mg_theater)?.seasons)?.flatMap(run => theaterOf(run) ?? []),
   }
 }
 

@@ -351,7 +351,7 @@ fn varints(bytes: &[u8]) -> Option<BTreeMap<u64, u64>> {
     Some(values)
 }
 
-fn read_varint(bytes: &[u8], at: &mut usize) -> Option<u64> {
+pub(super) fn read_varint(bytes: &[u8], at: &mut usize) -> Option<u64> {
     let mut value = 0u64;
     for shift in (0..64).step_by(7) {
         let byte = *bytes.get(*at)?;

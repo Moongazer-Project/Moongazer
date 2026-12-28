@@ -2,9 +2,10 @@
 // Copyright (c) 2026 Capybara_sea
 
 /**
- * The Imaginarium Theater's seasons as the account's snapshots saw them. The game tells the
- * running season only, so a past one is known as far as a snapshot taken in it tells: one whose
- * export is still kept, or what was kept of one whose export is gone.
+ * The Imaginarium Theater's seasons. A login tells the running season only; the game's Past
+ * Performances screen, once opened, the best run of each season with its cast. A season the
+ * screen did not tell is known as far as a snapshot taken in it does: one whose export is still
+ * kept, or what was kept of one whose export is gone.
  */
 
 import { type Theater, theaterOf } from "@/domain/account"
@@ -22,8 +23,8 @@ export type ListedTheater = {
   start?: number
   end?: number
   record: Theater
-  /** When the snapshot the record is from was taken. */
-  seenAt: number
+  /** When the snapshot the record is from was taken; missing for a run the game's screen told. */
+  seenAt?: number
   /** The season the shown snapshot was taken in, whose record may not be the last word. */
   current: boolean
 }
@@ -50,14 +51,31 @@ export function theaterSights(
 }
 
 /**
- * Each season in the last snapshot that has it, up to the one taken at `takenAt`; the newest
- * season first. A run started over shows nothing until it ends, so a snapshot without a run does
- * not take the place of one with.
+ * Whether the run `a` stands before `b` as the game keeps a season's best: by the acts passed,
+ * then the difficulty, then the Stellas. Alike, it does.
+ */
+function standsBefore(a: Theater, b: Theater) {
+  const marks = (run: Theater) => [run.acts, run.level ?? 0, run.stars ?? -1]
+  const others = marks(b)
+  for (const [i, mark] of marks(a).entries()) {
+    const other = others[i] ?? 0
+    if (mark !== other) return mark > other
+  }
+  return true
+}
+
+/**
+ * Each season in the last snapshot that has it, up to the one taken at `takenAt`, and each the
+ * game's screen told that snapshot (`past`); the newest season first. A run started over shows
+ * nothing until it ends, so a snapshot without a run does not take the place of one with. The
+ * screen's run of a season stands unless a snapshot saw a better one: the screen may have been
+ * opened before it.
  */
 export function listedTheater(
   sights: readonly TheaterSight[],
   takenAt: number,
   zone: Zone,
+  past: readonly Theater[] = [],
 ): ListedTheater[] {
   const last = new Map<number, TheaterSight>()
   let newest: TheaterSight | undefined
@@ -69,20 +87,29 @@ export function listedTheater(
       last.set(sight.theater.season, sight)
     }
   }
-  return [...last.values()]
-    .map(({ takenAt: seenAt, theater }) => {
-      const end = theaterEnd(theater.season, zone)
-      return {
-        id: theater.season,
-        // Seasons follow one another, so one began when the one before it ended.
-        start: theaterEnd(theater.season - 1, zone),
-        end,
-        record: theater,
-        seenAt,
-        // A shown snapshot without the theater's state may be of a later season than the newest.
-        current:
-          theater.season === newest?.theater.season && !(end !== undefined && takenAt >= end),
-      }
+  const told = new Map(past.map(run => [run.season, run]))
+  return [...new Set([...last.keys(), ...told.keys()])]
+    .flatMap((id): ListedTheater[] => {
+      const sight = last.get(id)
+      const run = told.get(id)
+      const record = run && (!sight || standsBefore(run, sight.theater)) ? run : sight?.theater
+      if (!record) return []
+      const end = theaterEnd(id, zone)
+      // Seasons follow one another, so one began when the one before it ended.
+      const start = theaterEnd(id - 1, zone)
+      // A shown snapshot without the theater's state may be of a later season than the newest.
+      const newestSeen = id === newest?.theater.season && !(end !== undefined && takenAt >= end)
+      const running = start !== undefined && end !== undefined && takenAt >= start && takenAt < end
+      return [
+        {
+          id,
+          start,
+          end,
+          record,
+          seenAt: record === run ? undefined : sight?.takenAt,
+          current: newestSeen || running,
+        },
+      ]
     })
     .toSorted((a, b) => b.id - a.id)
 }

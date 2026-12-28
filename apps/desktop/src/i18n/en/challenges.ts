@@ -110,14 +110,15 @@ export const challengePage: Text["challengePage"] = {
     fight: (n: number) => `Fight ${n}`,
     figures: { strike: "Strongest Single Strike", damage: "Highest Total Damage Dealt" },
   },
-  /** The Imaginarium Theater's seasons, as the kept snapshots saw them. */
+  /** The Imaginarium Theater's seasons, as Past Performances and the kept snapshots tell them. */
   theater: {
     source: "From Moongazer's snapshots, the last one of each season",
+    updatedBy: "Updated by the Imaginarium Theater's Past Performances in the game",
     reading: "Reading the kept snapshots",
     failed: "Could not read the kept snapshots",
     emptyTitle: "No Imaginarium Theater seasons read",
     emptyBody:
-      "The game tells only the running season of the Imaginarium Theater, so Moongazer gathers the seasons from its snapshots. With auto sync on, every season leaves a record.",
+      "With auto sync on, open the Imaginarium Theater's Past Performances in the game to read the seasons the game keeps, with their casts. From then on every season leaves a record in the snapshots as well.",
     tiles: {
       recorded: "On record",
       full: "All Stellas",
@@ -126,8 +127,11 @@ export const challengePage: Text["challengePage"] = {
     },
     chart: "Stellas by season",
     chartHint: "Select a bar to see the season",
-    note: "The game tells only the running season, so each season here is from the last snapshot Moongazer kept of it. When older snapshots are trimmed to a summary, their seasons stay. A season without a snapshot, or trimmed by an earlier version of Moongazer, cannot be brought back.",
+    note: "A login tells only the running season, so each season here is from the last snapshot Moongazer kept of it. With auto sync on, open the Imaginarium Theater's Past Performances in the game to read the seasons the game keeps, with their casts.",
+    noteReviewed:
+      "The seasons are from the game's Past Performances, which keeps the best performance of each, and update when it is opened again. A season the game does not list, or one with a better performance since, is from the last snapshot Moongazer kept of it and has no cast.",
     seenAt: (date: string) => `From the snapshot of ${date}`,
+    fromReview: "From the game's Past Performances",
     seasons: "Season records",
     level: "Difficulty",
     acts: "Acts cleared",
@@ -135,5 +139,11 @@ export const challengePage: Text["challengePage"] = {
     notPlayed: "Not attempted",
     guests: "Special Guest Stars",
     openers: "Opening Characters",
+    alternates: "Alternate Cast",
+    guestRing: "A gold ring marks the season's Special Guest Stars",
+    cast: "Cast",
+    arcana: "Arcana Challenges",
+    marks: { supporting: "Supporting", trial: "Trial" },
+    markTips: { supporting: "A friend's Supporting Cast character", trial: "Trial character" },
   },
 }

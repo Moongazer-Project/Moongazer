@@ -146,6 +146,14 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   16%, the shown period's `--accent-hover`. A character's bar, box or line-up cell takes their
   element's color (`--el-*`), a cell from 30% to full by how often they were picked. `--gold-fg`
   is for text: as a large fill it turns brown in the light theme.
+- A Theater season's cast (`features/challenges/TheaterCast.tsx`): round faces of 48 with the
+  name below. The ring is `--gold-fg` for the season's Special Guest Stars and `--accent-text`
+  for a friend's Supporting Cast character. The friend's character and a trial one carry a pill
+  over the face's bottom edge, 15 px high with 10 px text, on `--overlay` with a 1 px ring in
+  `--border`: "Supporting" in `--accent-text`, "Trial" in `--muted`. An Arcana Challenge is
+  an inset box (`glass-inset` on `--surface-secondary`, radius 12) with a 20 px star and its
+  team's faces of 40: the star is filled `--gold-fg` where the challenge won its Stella, an
+  outline in `--muted` at 60% where it did not.
 - Currencies: `--c-mora`, `--c-primo`.
 - Time played on a day (`features/home/PlayHeat.tsx`), five steps: the foreground at 8% for none,
   `--accent-hover` at 26%, 50% and 82%, and `--heat-top`, which stands out most from the page in
@@ -288,21 +296,21 @@ bar's block, the challenge cards, the boxes of the challenges page. Small pictur
 the gaps of a legend) are spaced by their own few pixels. Control padding follows the control
 sizes above.
 
-| Where                                                                                              | Value                                                               |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Page padding / gap between blocks                                                                  | 24 / 16                                                             |
-| Card padding / gap / header min height                                                             | 16 vertical, 20 horizontal / 12 / 36                                |
-| The home page's cards: padding / gap                                                               | 12 above, 16 at the sides, 8 or 12 below / none                     |
-| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows                 | 6 / 12 / 12                                                         |
-| Sidebar sync block padding, inset boxes, stat tiles                                                | 8 x 12                                                              |
-| Tinted blocks in a card: challenge cards / a region's details                                      | 14 above, 16 at the sides, 8 below / 12 x 16                        |
-| The challenges page's boxes: number tiles / figure and fight tiles / a result / a picked character | 10 x 14 / 12 x 14 / 14 x 16 / 10 x 12                               |
-| Settings row: vertical padding / text to switch                                                    | 12 / 24                                                             |
-| Table cells                                                                                        | 8 x 12; dense tables 6 x 12; the character and weapon tables 8 x 16 |
-| Dialog: padding / icon to title / title to body / body to buttons / between buttons                | 24 / 12 / 8 / 24 / 8                                                |
-| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too)        | 4 / 12, 8 / 6                                                       |
-| Toast: padding / column gap / between toasts / window edge / width                                 | 12 12 12 16 / 12 / 8 / 16 / 360                                     |
-| Tip: padding / gap to trigger / window edge / max width                                            | 8 x 12 / 8 / 8 / 300                                                |
+| Where                                                                                                                   | Value                                                               |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Page padding / gap between blocks                                                                                       | 24 / 16                                                             |
+| Card padding / gap / header min height                                                                                  | 16 vertical, 20 horizontal / 12 / 36                                |
+| The home page's cards: padding / gap                                                                                    | 12 above, 16 at the sides, 8 or 12 below / none                     |
+| Toolbar: between chips / between controls (right of a filter bar 8) / wrapped rows                                      | 6 / 12 / 12                                                         |
+| Sidebar sync block padding, inset boxes, stat tiles                                                                     | 8 x 12                                                              |
+| Tinted blocks in a card: challenge cards / a region's details                                                           | 14 above, 16 at the sides, 8 below / 12 x 16                        |
+| The challenges page's boxes: number tiles / figure and fight tiles / a result / a picked character, an Arcana Challenge | 10 x 14 / 12 x 14 / 14 x 16 / 10 x 12                               |
+| Settings row: vertical padding / text to switch                                                                         | 12 / 24                                                             |
+| Table cells                                                                                                             | 8 x 12; dense tables 6 x 12; the character and weapon tables 8 x 16 |
+| Dialog: padding / icon to title / title to body / body to buttons / between buttons                                     | 24 / 12 / 8 / 24 / 8                                                |
+| Menu padding / content popover padding and row gap / gap to trigger (menus and selects too)                             | 4 / 12, 8 / 6                                                       |
+| Toast: padding / column gap / between toasts / window edge / width                                                      | 12 12 12 16 / 12 / 8 / 16 / 360                                     |
+| Tip: padding / gap to trigger / window edge / max width                                                                 | 8 x 12 / 8 / 8 / 300                                                |
 
 A character's details are denser, so that a tab fits a window of 1280 x 800 without scrolling: 12
 between the page's blocks, 10 between the cards, and cards (`DetailCard`) with a padding of 10 x 14

@@ -94,19 +94,23 @@ export const challengePage = {
     fight: (n: number) => `第 ${n} 场`,
     figures: { strike: "最强一击", damage: "最高总伤害" },
   },
-  /** The Imaginarium Theater's seasons, as the kept snapshots saw them. */
+  /** The Imaginarium Theater's seasons, as Past Performances and the kept snapshots tell them. */
   theater: {
     source: "取自望月保存的快照，每期取最后一份",
+    updatedBy: "在游戏中打开幻想真境剧诗的「演出回顾」后更新",
     reading: "正在读取保存的快照",
     failed: "读取保存的快照失败",
     emptyTitle: "未读取到剧诗记录",
     emptyBody:
-      "游戏只提供本期的幻想真境剧诗进度，望月从保存的快照里按期整理。开启自动同步后，每一期都会留下记录。",
+      "开启自动同步后，在游戏中打开幻想真境剧诗的「演出回顾」，即可读取游戏保留的各期记录和出演阵容；此后每一期也会随快照留下记录。",
     tiles: { recorded: "有记录", full: "星章全满", level: "最高难度", stars: "累计星章" },
     chart: "各期星章",
     chartHint: "点击柱子查看该期",
-    note: "游戏只提供本期的进度，这里每一期取自望月保存的最后一份快照。更早的快照清理为摘要时，其中的剧诗记录仍会保留；望月没有快照的期次，以及早期版本已清理的期次，无法补回。",
+    note: "游戏登录时只提供本期的进度，这里每一期取自望月保存的最后一份快照。开启自动同步后，在游戏中打开幻想真境剧诗的「演出回顾」，即可读取游戏保留的各期记录和出演阵容。",
+    noteReviewed:
+      "各期取自游戏的「演出回顾」，记录的是该期最好的一次演出，再次打开「演出回顾」后更新。游戏未列出的期次，以及此后打出更好成绩的期次，取自望月保存的最后一份快照，没有出演阵容。",
     seenAt: (date: string) => `取自 ${date} 的快照`,
+    fromReview: "取自游戏的「演出回顾」",
     seasons: "各期记录",
     level: "难度",
     acts: "通过幕数",
@@ -114,5 +118,11 @@ export const challengePage = {
     notPlayed: "未挑战",
     guests: "特邀角色",
     openers: "开幕角色",
+    alternates: "待命角色",
+    guestRing: "金色边框为本期的特邀角色",
+    cast: "出演角色",
+    arcana: "圣牌挑战",
+    marks: { supporting: "助演", trial: "试用" },
+    markTips: { supporting: "好友的助演角色", trial: "试用角色" },
   },
 }

@@ -2,18 +2,21 @@
 // Copyright (c) 2026 Capybara_sea
 
 //! What the game sends only when its screen is opened: the Stygian Onslaught
-//! records, the Spiral Abyss record book and Paimon's Bargains. A new login
-//! has none until then, so the account's last ones are carried into its
-//! exports. The pages count a record or the shop's buys for the period
-//! running, so one carried past the end of its period reads as not started.
+//! records, the Spiral Abyss record book, Paimon's Bargains and the Imaginarium
+//! Theater's past seasons. A new login has none until then, so the account's
+//! last ones are carried into its exports. The pages count a record or the
+//! shop's buys for the period running, so one carried past the end of its
+//! period reads as not started.
 
 use serde_json::{Map, Value};
 
-/// The carried parts, by key, and the export section each sits in.
-const CARRIED: [(&str, &str); 3] = [
-    ("stygian", "gi_endgame"),
-    ("abyss", "gi_endgame"),
-    ("bargains", "gi_tasks"),
+/// The carried parts, by key, and the export section each sits in: none for
+/// one of the export's own fields.
+const CARRIED: [(&str, Option<&str>); 4] = [
+    ("stygian", Some("gi_endgame")),
+    ("abyss", Some("gi_endgame")),
+    ("bargains", Some("gi_tasks")),
+    ("mg_theater", None),
 ];
 
 pub type Carry = Map<String, Value>;
@@ -22,7 +25,8 @@ pub type Carry = Map<String, Value>;
 pub fn held(export: &Value) -> Carry {
     let mut held = Carry::new();
     for (key, section) in CARRIED {
-        if let Some(part) = export.get(section).and_then(|section| section.get(key)) {
+        let within = section.map_or(Some(export), |section| export.get(section));
+        if let Some(part) = within.and_then(|within| within.get(key)) {
             held.insert(key.to_owned(), part.clone());
         }
     }
@@ -45,16 +49,20 @@ pub fn fill(export: &mut Value, carry: &Carry) -> bool {
         let Some(part) = carry.get(key).filter(|_| !present.contains_key(key)) else {
             continue;
         };
-        let Some(section) = export.as_object_mut().map(|root| {
-            root.entry(section)
-                .or_insert_with(|| Value::Object(Map::new()))
-        }) else {
+        let Some(root) = export.as_object_mut() else {
             return filled;
         };
-        let Some(section) = section.as_object_mut() else {
+        let within = match section {
+            Some(section) => root
+                .entry(section)
+                .or_insert_with(|| Value::Object(Map::new()))
+                .as_object_mut(),
+            None => Some(root),
+        };
+        let Some(within) = within else {
             continue;
         };
-        section.insert(key.to_owned(), part.clone());
+        within.insert(key.to_owned(), part.clone());
         filled = true;
     }
     filled
@@ -89,10 +97,14 @@ mod tests {
             &mut carry,
             &json!({ "gi_endgame": { "stygian": { "records": [0] }, "abyss": { "periods": [2] } } })
         ));
+        assert!(!gather(
+            &mut carry,
+            &json!({ "gi_tasks": { "bargains": { "at": 0, "fates": [] } } })
+        ));
         // Gathered once every part is in.
         assert!(gather(
             &mut carry,
-            &json!({ "gi_tasks": { "bargains": { "at": 0, "fates": [] } } })
+            &json!({ "mg_theater": { "seasons": [4] } })
         ));
         // The newer record stays: gathering goes from the newest export back.
         assert_eq!(carry["stygian"], json!({ "records": [1] }));
@@ -108,6 +120,7 @@ mod tests {
                     "stygian": { "records": [1] },
                 },
                 "gi_tasks": { "bargains": { "at": 0, "fates": [] } },
+                "mg_theater": { "seasons": [4] },
             })
         );
         assert!(!fill(&mut fresh, &carry));
@@ -133,6 +146,22 @@ mod tests {
         let mut newer = json!({ "gi_tasks": { "bargains": { "at": 2, "fates": [] } } });
         assert!(!fill(&mut newer, &carry));
         assert_eq!(newer["gi_tasks"]["bargains"]["at"], json!(2));
+    }
+
+    #[test]
+    fn the_theaters_past_seasons_are_carried_beside_the_sections() {
+        let carry = held(&json!({ "mg_theater": { "seasons": [1] }, "mg_abyss": {} }));
+        assert_eq!(carry.len(), 1);
+        let mut fresh = json!({ "format": "GOOD" });
+        assert!(fill(&mut fresh, &carry));
+        assert_eq!(
+            fresh,
+            json!({ "format": "GOOD", "mg_theater": { "seasons": [1] } })
+        );
+        // The ones the login was sent itself stay.
+        let mut newer = json!({ "mg_theater": { "seasons": [2] } });
+        assert!(!fill(&mut newer, &carry));
+        assert_eq!(newer["mg_theater"]["seasons"], json!([2]));
     }
 
     #[test]

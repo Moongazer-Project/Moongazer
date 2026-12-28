@@ -15,7 +15,7 @@ const STARS: Record<ActState, string> = {
 
 type Props = {
   acts: readonly ActState[]
-  /** Lunar Mode's Arcana Challenges, the won ones first; none for the other difficulties. */
+  /** Lunar Mode's Arcana Challenges, whether each was won; none for the other difficulties. */
   arcana?: readonly boolean[]
   /** Each star's size. */
   className: string

@@ -27,7 +27,7 @@ type Props = {
   zone: Zone
 }
 
-/** The seasons as a whole: how many Stellas each won, and why there are no more seasons than these. */
+/** The seasons as a whole: how many Stellas each won, and where the seasons are from. */
 export function TheaterOverview({ seasons, onPick, zone }: Props) {
   const now = useNow()
   const overall = theaterOverall(seasons)
@@ -97,7 +97,7 @@ export function TheaterOverview({ seasons, onPick, zone }: Props) {
       </Section>
       <p className="flex gap-2 text-[12px] text-muted leading-[1.6]">
         <Info aria-hidden className="mt-[3px] size-3.5 flex-none" />
-        {t.note}
+        {seasons.some(({ record }) => record.cast) ? t.noteReviewed : t.note}
       </p>
     </Panel>
   )

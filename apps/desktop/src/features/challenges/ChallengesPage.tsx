@@ -73,10 +73,12 @@ export function ChallengesPage() {
   const theater = useMemo(
     () =>
       takenAt !== undefined && history.sights
-        ? listedTheater(history.sights, takenAt, zone)
+        ? listedTheater(history.sights, takenAt, zone, account?.theaterPast)
         : undefined,
-    [takenAt, history, zone],
+    [takenAt, history, zone, account],
   )
+  // Which the theater's seasons are from: the game's screen once it told any, else the snapshots.
+  const theaterSource = account?.theaterPast?.length ? t.theater.updatedBy : t.theater.source
   const recorded = abyss?.filter(period => period.record).length ?? 0
   const lines: Record<View, readonly string[]> = {
     abyss: recorded > 0 ? [t.summary(recorded), t.updatedBy] : [t.source],
@@ -89,8 +91,8 @@ export function ChallengesPage() {
         : !theater
           ? [t.theater.reading]
           : theater.length > 0
-            ? [t.onRecord(theater.length), t.theater.source]
-            : [t.theater.source],
+            ? [t.onRecord(theater.length), theaterSource]
+            : [theaterSource],
   }
   return (
     // 1720 of content between the page's margins, as on the overview.

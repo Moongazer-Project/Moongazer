@@ -420,6 +420,48 @@ describe("parseAccount on a Leyline export", () => {
     expect(theaterOf(null)).toBeUndefined()
   })
 
+  it("reads the theater's past seasons with their casts, where Moongazer's sync wrote them", () => {
+    const run = {
+      season: 30,
+      level: 5,
+      acts: 10,
+      stars: 11,
+      maxStars: 12,
+      starredActs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      cast: ["FakeOne", "FakeTwo", 3],
+      trial: ["FakeThree"],
+      supporting: ["FakeFour"],
+      challenges: [
+        { won: true, team: ["FakeOne", "FakeFour"] },
+        { won: false, team: ["FakeTwo"] },
+        "made up",
+      ],
+    }
+    // The lists that are empty are left out, and a season without its number is none.
+    const plain = { season: 29, level: 4, acts: 10, stars: 10, maxStars: 10, cast: ["FakeOne"] }
+    const past = leyline({ mg_theater: { seasons: [run, { acts: 3 }, plain] } }).theaterPast
+    expect(past?.map(season => [season.season, season.stars])).toEqual([
+      [30, 11],
+      [29, 10],
+    ])
+    expect(past?.[0]?.cast).toEqual({
+      own: ["FakeOne", "FakeTwo"],
+      trial: ["FakeThree"],
+      supporting: ["FakeFour"],
+    })
+    expect(past?.[0]?.challenges).toEqual([
+      { won: true, team: ["FakeOne", "FakeFour"] },
+      { won: false, team: ["FakeTwo"] },
+    ])
+    expect(past?.[1]?.cast).toEqual({ own: ["FakeOne"], trial: [], supporting: [] })
+    expect(past?.[1]?.challenges).toEqual([])
+    expect(leyline({}).theaterPast).toBeUndefined()
+    expect(leyline({ mg_theater: "made up" }).theaterPast).toBeUndefined()
+    // The running season's state tells no cast.
+    expect(theaterOf({ season: 30, acts: 2 })?.cast).toBeUndefined()
+    expect(theaterOf({ season: 30, acts: 2 })?.challenges).toBeUndefined()
+  })
+
   it("tells the Lunar Arcana not read from none held", () => {
     const read = (arcana?: unknown) =>
       leyline({ gi_endgame: { theater: { season: 30, arcana } } }).endgame?.theater?.arcana

@@ -19,7 +19,7 @@ const t = text.challengePage.theater
 
 type Props = { seasons: readonly ListedTheater[]; zone: Zone }
 
-/** The Imaginarium Theater's seasons, as the kept snapshots saw them. */
+/** The Imaginarium Theater's seasons, as Past Performances and the kept snapshots tell them. */
 export function TheaterView({ seasons, zone }: Props) {
   const now = useNow()
   return (

@@ -35,7 +35,7 @@ use super::pack::Pack;
 use super::reputation::Reputation;
 use super::stall::{self, Held, Stall};
 use super::takeoff::{self, TakeOffs};
-use super::{abyss, commissions, events, expeditions};
+use super::{abyss, commissions, events, expeditions, theater};
 
 /// What the export names as its source, in place of upstream's own name.
 const SOURCE: &str = "Moongazer";
@@ -64,6 +64,9 @@ pub(super) const FURNISHINGS_KEY: &str = "mg_furnishings";
 /// Where the export carries the Abyss period's stars by chamber: `Export`'s name for them.
 #[cfg(test)]
 pub(super) const ABYSS_KEY: &str = "mg_abyss";
+/// Where the export carries the Imaginarium Theater's past seasons: `Export`'s name for them.
+#[cfg(test)]
+pub(super) const THEATER_KEY: &str = "mg_theater";
 
 /// Upstream's export with Moongazer's own fields beside its own. Serialized as it is, so
 /// upstream's numbers keep their form (a round trip through a JSON value would widen its f32s).
@@ -82,6 +85,10 @@ struct Export<'a> {
     /// The running Spiral Abyss period's stars by chamber, where upstream has their sum.
     #[serde(rename = "mg_abyss", skip_serializing_if = "Option::is_none")]
     abyss: Option<&'a abyss::Chambers>,
+    /// The Imaginarium Theater's past seasons with their casts, where upstream has the running
+    /// season's result.
+    #[serde(rename = "mg_theater", skip_serializing_if = "Option::is_none")]
+    theater: Option<&'a theater::Past>,
 }
 
 pub struct Decoder {
@@ -108,6 +115,10 @@ pub struct Decoder {
     events: events::Events,
     /// The stars of the Abyss period the login is in, by chamber.
     abyss: Option<abyss::Chambers>,
+    /// What the Imaginarium Theater's past seasons are read against.
+    theater: theater::Tables,
+    /// The past seasons, once the game sent them to this login.
+    performances: Option<theater::Past>,
     /// The login's recipes and Pot music, kept up to date while playing.
     collections: Collections,
     /// The login's crafting formulas, likewise.
@@ -356,6 +367,7 @@ impl Decoder {
                 .map(|known| known.reputation_cities.clone())
                 .unwrap_or_default(),
         );
+        let theater = theater::Tables::new(&pack.game_data);
         let (events_tx, events_rx) = mpsc::unbounded_channel();
         Self {
             generation: sniffer.session_generation(),
@@ -374,6 +386,8 @@ impl Decoder {
             traveler: None,
             events: events::Events::default(),
             abyss: None,
+            theater,
+            performances: None,
             collections,
             formulas: Formulas::new(pack.formula_items),
             furnishings: Furnishings::default(),
@@ -580,6 +594,7 @@ impl Decoder {
                     self.traveler = None;
                     self.events.new_login();
                     self.abyss = None;
+                    self.performances = None;
                     self.collections.new_login();
                     self.formulas.new_login();
                     self.furnishings.new_login();
@@ -706,6 +721,22 @@ impl Decoder {
                 fed.data = true;
             }
         }
+        // The Theater's past seasons, which upstream takes for lists of numbers (see theater.rs).
+        if key == KeyState::Session {
+            for command in commands.iter().filter(|c| !c.sent) {
+                let Some(past) = theater::read(&command.proto_data, &self.theater) else {
+                    continue;
+                };
+                tracing::info!(seasons = past.len(), "read the theater's past seasons");
+                // The game sends them again each time their screen is opened.
+                if self.performances.as_ref() != Some(&past) {
+                    self.performances = Some(past);
+                    self.causes.note_own(at_ms, command, causes::THEATER);
+                    fed.applied = true;
+                    fed.data = true;
+                }
+            }
+        }
         // Nothing upstream reads either (see collections.rs).
         if key == KeyState::Session {
             for (command, list) in self.collections.update(&commands) {
@@ -829,6 +860,7 @@ impl Decoder {
             traveler: self.traveler,
             furnishings: uid.and_then(|uid| self.furnishings.counts(uid)),
             abyss: self.abyss.as_ref(),
+            theater: self.performances.as_ref(),
         };
         Ok(Some(Exported {
             json: serde_json::to_string(&export)?,

@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { Theater } from "@/domain/account"
 import { CHINA } from "@/domain/gameTime"
-import { theaterEnd, theaterLevelName } from "@/domain/overviewData"
+import { lookup } from "@/domain/names"
+import { theaterCast, theaterEnd, theaterLevelName } from "@/domain/overviewData"
 import { type ListedTheater, listedTheater } from "@/domain/theaterBook"
 import { text } from "@/i18n"
 import { formatDate } from "@/lib/format"
@@ -51,6 +52,26 @@ const SIGHTS = [
 /** A run whose Stellas Capture could not tell: three acts passed. */
 const UNTOLD = { acts: 3, stars: undefined, starredActs: undefined }
 const listed = (sights = SIGHTS) => listedTheater(sights, during(31, 3), CHINA)
+
+/** Season 30 as the game's Past Performances tells it: a Lunar Mode run with its cast. */
+function reviewed(fields: Partial<Theater> = {}) {
+  const own = theaterCast(30)
+  const [trial, ...openers] = own?.openers ?? []
+  const [guest, friend] = own?.guests ?? []
+  if (!trial || !guest || !friend) throw new Error("the table lacks theater season 30's cast")
+  const run = state(30, {
+    level: 5,
+    stars: 11,
+    maxStars: 12,
+    cast: { own: [...openers, guest], trial: [trial], supporting: [friend] },
+    challenges: [
+      { won: false, team: [guest, friend] },
+      { won: true, team: openers.slice(0, 4) },
+    ],
+    ...fields,
+  })
+  return { run, trial, guest, friend, openers }
+}
 
 function first(seasons: readonly ListedTheater[]) {
   const [season] = seasons
@@ -132,6 +153,19 @@ describe("the Imaginarium Theater's seasons at once", () => {
     // The Lunar Mode season's row has its two Arcana Challenges, neither won.
     expect(html.split(`aria-label="${c.arcanaStates.missed}"`).length - 1).toBe(2)
     expect(html).toContain(t.note)
+    expect(html).not.toContain(t.noteReviewed)
+  })
+
+  it("says the seasons are the game's own once its Past Performances told any", () => {
+    vi.useFakeTimers({ now: during(31, 3) })
+    const seasons = listedTheater(SIGHTS, during(31, 3), CHINA, [reviewed().run])
+    const html = renderToStaticMarkup(
+      <TheaterOverview seasons={seasons} onPick={() => {}} zone={CHINA} />,
+    )
+    expect(html).toContain(t.noteReviewed)
+    expect(html).not.toContain(t.note)
+    // The screen's run of season 30 stands before the snapshot's six acts: one challenge won.
+    expect(html.split(`aria-label="${c.arcanaStates.starred}"`).length - 1).toBe(1)
   })
 })
 
@@ -157,6 +191,51 @@ describe("an Imaginarium Theater season's details", () => {
     const html = card(listed()[1] ?? first(listed()))
     expect(html).toContain(`>${t.guests}<`)
     expect(html).toContain(`>${t.openers}<`)
+  })
+
+  it("lists who played the run the game's Past Performances told, and its challenges", () => {
+    const { run, trial, guest, friend, openers } = reviewed()
+    const html = card(first(listedTheater([], during(31, 3), CHINA, [run])))
+    const name = (key: string) => lookup("characters", key).name
+    expect(html).toContain(`>${t.fromReview}<`)
+    // The run's own cast in the game's two groups, not the season's table.
+    expect(html).not.toContain(`>${t.guests}<`)
+    expect(html.indexOf(`>${t.openers}<`)).toBeLessThan(html.indexOf(`>${t.alternates}<`))
+    const [, opening = "", alternate = ""] = html.split(/<section aria-label="[^"]*"/).slice(1)
+    expect(opening).toContain(`>${t.openers}<`)
+    for (const key of [trial, ...openers]) expect(opening).toContain(`>${name(key)}<`)
+    expect(opening.split(`>${t.marks.trial}<`).length - 1).toBe(1)
+    // The friend's character, then the guest the account played, ringed in gold.
+    expect(alternate.indexOf(`>${name(friend)}<`)).toBeLessThan(
+      alternate.indexOf(`>${name(guest)}<`),
+    )
+    expect(alternate.split(`>${t.marks.supporting}<`).length - 1).toBe(1)
+    expect(alternate.split("border-(--gold-fg)").length - 1).toBe(1)
+    expect(alternate).toContain(t.guestRing)
+    // Both Arcana Challenges with their teams, as told: the lost one first here.
+    const [arcana = ""] = html.split(/<section aria-label="[^"]*"/).slice(1)
+    expect(arcana).toContain(`>${t.arcana}<`)
+    expect(arcana.indexOf(c.arcanaStates.missed)).toBeLessThan(
+      arcana.indexOf(c.arcanaStates.starred),
+    )
+    expect(arcana.split(`aria-label="${name(guest)}"`).length - 1).toBe(1)
+    expect(arcana.split('role="img"').length - 1).toBe(8)
+    // The result's stars are in the same order.
+    const [result = ""] = html.split(/<section aria-label="[^"]*"/)
+    expect(result).toContain(c.arcanaStates.missed)
+    expect(result.indexOf(c.arcanaStates.missed)).toBeLessThan(
+      result.indexOf(c.arcanaStates.starred),
+    )
+  })
+
+  it("has no challenges' teams without Lunar Mode, and one group of cast without the table", () => {
+    const { run } = reviewed({ level: 4, stars: 10, maxStars: 10, challenges: [] })
+    const plain = card(first(listedTheater([], during(31, 3), CHINA, [run])))
+    expect(plain).not.toContain(`>${t.arcana}<`)
+    expect(plain).toContain(`>${t.alternates}<`)
+    const unknown = card(first(listedTheater([], DAY, CHINA, [{ ...run, season: 9_999 }])))
+    expect(unknown).toContain(`>${t.cast}<`)
+    expect(unknown).not.toContain(`>${t.openers}<`)
   })
 
   it("says a season was not played, and marks the running one", () => {
