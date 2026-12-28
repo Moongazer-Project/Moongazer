@@ -86,7 +86,12 @@ export function WishesCard({ uid, characterKey }: { uid: number; characterKey: s
               >
                 {t.summary.pity(pull.pity)}
               </span>
-              <PullTag tag={pull.tag} small={false} className="justify-self-end" />
+              <PullTag
+                tag={pull.tag}
+                open={pull.maybe !== undefined}
+                small={false}
+                className="justify-self-end"
+              />
             </Fragment>
           ))}
         </div>

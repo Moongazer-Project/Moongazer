@@ -7,6 +7,12 @@ import type { Text } from "@/i18n"
 
 const n = (value: number) => value.toLocaleString("en-US")
 const pct = (share: number) => `${(share * 100).toFixed(2)}%`
+const about = (chance: number) => {
+  const whole = Math.round(chance * 100)
+  if (whole === 0 && chance > 0) return "under 1%"
+  if (whole === 100 && chance < 1) return "over 99%"
+  return `about ${whole}%`
+}
 /** "1 wish", "3 wishes". */
 const counted = (value: number, one: string, many = `${one}s`) =>
   `${n(value)} ${value === 1 ? one : many}`
@@ -269,14 +275,23 @@ export const wishes: Text["wishes"] = {
     best: "Best",
     worst: "Worst",
     unknown: "Unknown",
-    nextFive: "Next 5★ UP",
-    nextMeaning: "Chance the next 5-star is the featured character",
-    counter: "Counter",
-    guarantee: "Guarantee",
-    guaranteeYes: "Yes",
-    guaranteeNo: "No",
+    counter: "Radiance counter",
     pending: "Unconfirmed",
-    estimateNote: "Estimated from the available records; it may be inaccurate.",
+    noRecords: "No Character Event Wish records yet, so the counter cannot be worked out.",
+    trigger: "Radiance at a 50/50",
+    certain: "Certain",
+    about,
+    badge: (chance: string, guaranteed: boolean) =>
+      `Capturing Radiance · ${chance} at the ${guaranteed ? "50/50 after the guarantee" : "next 50/50"}`,
+    nextFive: "Next 5-star",
+    afterNext: "Then",
+    upRate: "UP",
+    heldUp: "Certain to be UP",
+    heldCounter: "the counter stays",
+    openNote: (values: readonly { count: number; share: number }[]) =>
+      `The counter may be ${values.map(value => `${value.count} (${about(value.share)})`).join(", ")}. The records cannot tell whether Capturing Radiance won the 5-stars below. Did it? Once answered, the counter is known.`,
+    estimateNote:
+      "Estimated from the available records with a model built on players' statistics, not official figures; below 6 the counter is taken as never triggering.",
     emptyInventory: "This archive has no wishes for this item type.",
     inProgress: "Current progress",
     archiveEdge: "Archive start",
@@ -336,11 +351,13 @@ export const wishes: Text["wishes"] = {
     radiance: "Radiance",
     radianceShort: "Radiance",
     up: "UP",
+    open: (label: string) => `${label}?`,
   },
   tagNotes: {
     radiance: "Calculated",
     radianceGame: "Marked by Moongazer, cannot be changed",
     manual: "Changed manually",
+    maybe: (chance: number) => `Possibly Capturing Radiance (${about(chance)}), not confirmed`,
     locks: {
       early: "Capturing Radiance began with 5.0",
       guaranteed: "Guaranteed, so it cannot be Radiance",
@@ -363,6 +380,7 @@ export const wishes: Text["wishes"] = {
     markRadiance: "Mark as Radiance",
     markWon: "Mark as UP",
     restoreRadiance: "Restore the calculated tag",
+    confirmRadiance: "Confirm Capturing Radiance",
     markFailed: "Change failed",
     markGone: "Moongazer has marked this record, or it no longer exists.",
   },
@@ -373,6 +391,11 @@ export const wishes: Text["wishes"] = {
       `Mark ${name}, wished ${date}, as UP without Capturing Radiance?`,
     restore: (name: string, date: string) =>
       `Undo the manual change to ${name}, wished ${date}, and restore the calculated tag?`,
+    openTitle: "Was it Capturing Radiance?",
+    open: (name: string, date: string, chance: number) =>
+      `${name}, wished ${date}, won the 50/50. Going by the wishes before and after it, the chance Capturing Radiance won it is ${about(chance)}; the records alone cannot tell.`,
+    yes: "Yes",
+    no: "No",
     note: "The Capturing Radiance counter from this wish on is calculated again.",
     cancel: "Cancel",
     confirm: "Confirm",

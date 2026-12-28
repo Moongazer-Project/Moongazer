@@ -22,7 +22,6 @@ import {
   chanceWithin,
   characterArrivals,
   meanWishes,
-  RADIANCE_MAX,
   RADIANCE_START,
   refundPerWish,
   STRATEGIES,
@@ -34,8 +33,10 @@ import {
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
+import { readRadiance } from "./archivePresentation"
 import { CalcTargets, type Target, targetCopies } from "./CalcTargets"
 import { ChanceBar, StepChip } from "./calcParts"
+import { RadianceMeter } from "./RadianceGauge"
 
 const t = text.wishes.calc
 const MODES = ["simple", "multi"] as const
@@ -270,20 +271,34 @@ export function WishCalc({ pools, account, fate }: Props) {
             pity={c.pity}
             of={90}
             guaranteed={c.guaranteed}
-            third={{ label: t.fields.radiance, value: counterOf(c.radiance), of: RADIANCE_MAX }}
+            below={
+              <RadianceField
+                radiance={c.radiance}
+                onChange={radiance =>
+                  edit(s => ({ ...s, character: { ...s.character, radiance } }))
+                }
+              />
+            }
             onPity={pity => edit(s => ({ ...s, character: { ...s.character, pity } }))}
             onGuaranteed={g => edit(s => ({ ...s, character: { ...s.character, guaranteed: g } }))}
-            onThird={radiance => edit(s => ({ ...s, character: { ...s.character, radiance } }))}
           />
           <PityFields
             title={text.wishes.pools.weapon}
             pity={w.pity}
             of={80}
             guaranteed={w.guaranteed}
-            third={{ label: t.fields.fate, value: w.fate, of: 1 }}
+            beside={
+              <button
+                type="button"
+                onClick={() => edit(s => ({ ...s, weapon: { ...s.weapon, fate: 1 - w.fate } }))}
+                className={cn(FIELD, "cursor-pointer border-(--field-border)")}
+              >
+                <span className="text-[10px] text-muted">{t.fields.fate}</span>
+                <span className="font-semibold text-[14px] tabular">{w.fate} / 1</span>
+              </button>
+            }
             onPity={pity => edit(s => ({ ...s, weapon: { ...s.weapon, pity } }))}
             onGuaranteed={g => edit(s => ({ ...s, weapon: { ...s.weapon, guaranteed: g } }))}
-            onThird={value => edit(s => ({ ...s, weapon: { ...s.weapon, fate: value } }))}
           />
         </Panel>
         <div className="flex min-w-0 flex-col gap-3">
@@ -350,9 +365,32 @@ function CountButton({ on, label, wishes, onToggle }: CountProps) {
   )
 }
 
-/** The counter to show: the likeliest, where the records leave it open. */
-const counterOf = (radiance: CharacterState["radiance"]) =>
-  typeof radiance === "number" ? radiance : radiance.indexOf(Math.max(...radiance))
+const FIELD = "flex min-w-0 flex-col items-start rounded-[8px] border bg-field px-2 py-1 text-left"
+
+type RadianceProps = {
+  radiance: CharacterState["radiance"]
+  onChange: (count: number) => void
+}
+
+/**
+ * Capturing Radiance's counter as a slider over its steps, with the chance it
+ * gives the next 50/50; the likeliest value and a question mark while the
+ * records leave it open.
+ */
+function RadianceField({ radiance, onChange }: RadianceProps) {
+  const value = readRadiance(radiance)
+  return (
+    <div className="mg-field rounded-[8px] border bg-field px-2 pt-1 pb-1.5">
+      <RadianceMeter
+        value={value}
+        // The likeliest value picked settles an open counter; a known one picked again is no edit.
+        onPick={count => {
+          if (count !== value.counter || value.values.length > 1) onChange(count)
+        }}
+      />
+    </div>
+  )
+}
 
 const clamp = (value: number, max: number) =>
   Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0
@@ -362,29 +400,21 @@ type PityProps = {
   pity: number
   of: number
   guaranteed: boolean
-  third: { label: string; value: number; of: number }
+  /** The banner's own field: beside the two (the Fate Points) or in a row below them (Capturing Radiance's counter). */
+  beside?: ReactNode
+  below?: ReactNode
   onPity: (pity: number) => void
   onGuaranteed: (guaranteed: boolean) => void
-  onThird: (value: number) => void
 }
 
-/** A banner's pity, guarantee and third count (Capturing Radiance or Fate Points), editable. */
-function PityFields({
-  title,
-  pity,
-  of,
-  guaranteed,
-  third,
-  onPity,
-  onGuaranteed,
-  onThird,
-}: PityProps) {
-  const field =
-    "flex min-w-0 flex-col items-start rounded-[8px] border bg-field px-2 py-1 text-left"
+/** A banner's pity and guarantee, editable, and its own field. */
+function PityFields(props: PityProps) {
+  const { title, pity, of, guaranteed, beside, below, onPity, onGuaranteed } = props
+  const field = FIELD
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[12px] text-muted">{title}</span>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className={cn("grid gap-1.5", beside ? "grid-cols-3" : "grid-cols-2")}>
         <label className={cn("mg-field", field)}>
           <span className="text-[10px] text-muted">{t.fields.pity}</span>
           <input
@@ -412,17 +442,9 @@ function PityFields({
             {guaranteed ? t.guaranteed : t.small}
           </span>
         </button>
-        <button
-          type="button"
-          onClick={() => onThird((third.value + 1) % (third.of + 1))}
-          className={cn(field, "cursor-pointer border-(--field-border)")}
-        >
-          <span className="text-[10px] text-muted">{third.label}</span>
-          <span className="font-semibold text-[14px] tabular">
-            {third.value} / {third.of}
-          </span>
-        </button>
+        {beside}
       </div>
+      {below}
     </div>
   )
 }

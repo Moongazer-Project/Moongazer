@@ -271,7 +271,7 @@ function Got({ pulls: b }: { pulls: BannerPulls }) {
                 <span className="text-[12px] tabular">
                   {name} · {pull.pity}
                 </span>
-                <PullTag tag={pull.tag} small={false} />
+                <PullTag tag={pull.tag} open={pull.maybe !== undefined} small={false} />
               </span>
             </Tip>
           )

@@ -116,9 +116,11 @@ const shares = (list: number[]) => {
  * chance after the last 50/50, and for each one seen as "up" the chance it
  * was won by Capturing Radiance, the 50/50s after it counted in (a path that
  * runs into a record it cannot give is out). A record or a word the counter
- * rules out altogether stands, and moves the counter as it would.
+ * rules out altogether stands, and moves the counter as it would. `since`
+ * is the 50/50 the counter was last known before: what is open before it no
+ * longer moves the counter; past the last one when the counter is known now.
  */
-function followRadiance(seen: readonly Seen[]): { odds: number[]; chances: number[] } {
+function followRadiance(seen: readonly Seen[]) {
   let odds: number[] = COUNTS.map(count => (count === RADIANCE_START ? 1 : 0))
   const steps = seen.map(kind => {
     const before = odds
@@ -148,7 +150,9 @@ function followRadiance(seen: readonly Seen[]): { odds: number[]; chances: numbe
     chances[index] = radiant / all
     fit = shares(back)
   }
-  return { odds, chances }
+  const known = (list: readonly number[]) => list.filter(share => share > 0).length === 1
+  const since = known(odds) ? seen.length : steps.findLastIndex(step => known(step.before))
+  return { odds, chances, since }
 }
 
 /** How a five-star counts for Capturing Radiance's counter; not at all off the character banner, before 5.0, or guaranteed. */
@@ -270,6 +274,8 @@ export type PoolSummary = {
   /** Capturing Radiance's counter (character event only): its likeliest value, and the chance of each, 0 to 9. */
   radiance: number
   radianceOdds: readonly number[]
+  /** The five-stars the counter hangs on while it is open: those with `maybe` since it was last known, newest first. */
+  radianceOpen: Pull[]
   /** Newest first. */
   fives: Pull[]
   fours: Pull[]
@@ -347,17 +353,19 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
   return pulls
 }
 
-export type RadianceEdit = "mark" | "unmark" | "restore"
+export type RadianceEdit = "mark" | "unmark" | "restore" | "confirm"
 
 /**
- * What the user may do about a five-star's Capturing Radiance: mark a won
- * 50/50 as won by it, mark one the counter gave it as not, or take their word
- * back. Character event since 5.0, with an official record; the game's word stays.
+ * What the user may do about a five-star's Capturing Radiance: say which it
+ * was where the counter leaves it open, mark a won 50/50 as won by it, mark
+ * one the counter gave it as not, or take their word back. Character event
+ * since 5.0, with an official record; the game's word stays.
  */
 export function radianceEdit(pull: Pull): RadianceEdit | undefined {
   if (pull.live || pull.pool !== "character" || pull.time < RADIANCE_FROM) return undefined
   if (pull.radiance === "marked" || pull.radiance === "unmarked") return "restore"
   if (pull.radiance === "game") return undefined
+  if (pull.maybe !== undefined) return "confirm"
   if (pull.tag === "won") return "mark"
   if (pull.tag === "radiance") return "unmark"
   return undefined
@@ -392,7 +400,8 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
   const ups = fives.filter(pull => pull.tag !== "lost")
   const lastUp = pulls.findLastIndex(pull => pull.rank === 5 && pull.tag !== "lost")
   const last5 = fives.at(-1)
-  const { odds } = followRadiance(fives.flatMap(pull => seenOf(pull) ?? []))
+  const counted = fives.filter(pull => seenOf(pull))
+  const { odds, since } = followRadiance(counted.flatMap(pull => seenOf(pull) ?? []))
   return {
     key,
     total: pulls.length,
@@ -403,6 +412,10 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
     guaranteed: last5?.tag === "lost",
     radiance: odds.indexOf(Math.max(...odds)),
     radianceOdds: odds,
+    radianceOpen: counted
+      .slice(since)
+      .filter(pull => pull.maybe !== undefined)
+      .toReversed(),
     fives: fives.toReversed(),
     fours: pulls.filter(pull => pull.rank === 4).toReversed(),
     average:

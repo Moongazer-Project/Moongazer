@@ -152,6 +152,29 @@ describe("wish pools", () => {
     expect(counter(seen)).toEqual([3, 1])
   })
 
+  it("lists the open five-stars the counter still hangs on, newest first", () => {
+    const read = (records: WishRecord[]) => {
+      const pulls = pullsByPool(records).character
+      return {
+        open: pulls.filter(pull => pull.maybe !== undefined).map(pull => pull.id),
+        hung: summarize("character", pulls).radianceOpen.map(pull => pull.id),
+      }
+    }
+    // Won at 6: the counter is at 4 or 3.
+    const six = [...lose(), ...win()]
+    const first = read(six)
+    expect(first.open).toHaveLength(1)
+    expect(first.hung).toEqual(first.open)
+    // Two more won take either to 0: the five-star stays open, the counter no longer hangs on it.
+    const settled = [...six, ...win(), ...win()]
+    expect(counter(settled)).toEqual([0, 1])
+    expect(read(settled)).toEqual({ open: first.open, hung: [] })
+    // Open again at 6: only on the later one.
+    const again = read([...settled, ...lose(), ...lose(), ...win()])
+    expect(again.open).toHaveLength(2)
+    expect(again.hung).toEqual([again.open[1]])
+  })
+
   it("goes by the game and the user on Capturing Radiance, over the counter and a guarantee", () => {
     for (const by of ["game", "marked"] as const) {
       const radiant = wishes(0, 5, featured).map(r => ({ ...r, radiance: by }))
@@ -216,6 +239,13 @@ describe("wish pools", () => {
     expect(edits(by("marked"))[0]).toEqual(["radiance", "restore"])
     expect(edits(by("unmarked"))[0]).toEqual(["won", "restore"])
     expect(edits(by("game"))[0]).toEqual(["radiance", undefined])
+    // One the counter leaves open asks which it was, until the user says.
+    const open = [...toEight, ...win()]
+    const said = (radiance: "marked" | "unmarked") =>
+      open.map((r, i) => (i === open.length - 1 ? { ...r, radiance } : r))
+    expect(edits(open).at(-1)).toEqual(["won", "confirm"])
+    expect(edits(said("marked")).at(-1)).toEqual(["radiance", "restore"])
+    expect(edits(said("unmarked")).at(-1)).toEqual(["won", "restore"])
     const old = wishes(0, 5, featured).map(r => ({ ...r, time: RADIANCE_FROM - 1 }))
     const live = wishes(0, 5, featured).map(r => ({ ...r, live: true as const }))
     expect([...edits(old), ...edits(live)]).toEqual([

@@ -51,7 +51,13 @@ describe("pool cards", () => {
   it("shows the guarantee only while it holds, and the Radiance on the character banner", () => {
     const pulls = pullsByPool([wish(0, 3, 301), wish(1, 3, 302)])
     const character = poolCard(summarize("character", pulls.character), pulls.character)
-    expect(character.radiance).toEqual({ counter: 3, guaranteed: false, chance: 0.5 })
+    expect(character.radiance).toMatchObject({
+      counter: 3,
+      guaranteed: false,
+      trigger: 0,
+      featured: 0.5,
+      open: [],
+    })
     expect(character.chips).toEqual([])
     const weapon = poolCard(summarize("weapon", pulls.weapon), pulls.weapon)
     expect(weapon.chips).toEqual([])

@@ -76,7 +76,7 @@ export function PoolCard({ card, view, stat, onView, onStat, onFull }: Props) {
             <RollingNumber value={card.total} />
             <small className="font-normal text-[14px] text-muted">{t.row.pulls(card.total)}</small>
           </div>
-          {(card.chips.length > 0 || card.radiance) && (
+          {(card.chips.length > 0 || card.key === "character") && (
             <div className="flex flex-wrap items-center gap-1.5">
               {card.chips.map(chip => (
                 <Tip
@@ -88,7 +88,7 @@ export function PoolCard({ card, view, stat, onView, onStat, onFull }: Props) {
                   {chip.label}
                 </Tip>
               ))}
-              {card.radiance && <RadianceBadge value={card.radiance} />}
+              {card.key === "character" && <RadianceBadge value={card.radiance} />}
             </div>
           )}
         </div>

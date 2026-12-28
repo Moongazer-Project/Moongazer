@@ -5,6 +5,13 @@
 
 const n = (value: number) => value.toLocaleString("en-US")
 const pct = (share: number) => `${(share * 100).toFixed(2)}%`
+/** A chance that is only an estimate, as a whole percent; one that rounds to none or to all without being so says it is not. */
+const about = (chance: number) => {
+  const whole = Math.round(chance * 100)
+  if (whole === 0 && chance > 0) return "不足 1%"
+  if (whole === 100 && chance < 1) return "超过 99%"
+  return `约 ${whole}%`
+}
 
 export const wishes = {
   nav: "祈愿",
@@ -258,14 +265,22 @@ export const wishes = {
     best: "最欧",
     worst: "最非",
     unknown: "未知",
-    nextFive: "下个五星 UP 率",
-    nextMeaning: "下一个五星是当期 UP 角色的概率",
     counter: "明光计数",
-    guarantee: "大保底",
-    guaranteeYes: "是",
-    guaranteeNo: "否",
     pending: "待确认",
-    estimateNote: "根据当前已有数据计算，可能存在误差",
+    noRecords: "暂无角色活动祈愿的记录，无法推算明光计数。",
+    trigger: "小保底触发明光",
+    certain: "必定",
+    about,
+    badge: (chance: string, guaranteed: boolean) =>
+      `捕获明光 · ${guaranteed ? "大保底后的小保底" : "下次小保底"} ${chance}`,
+    nextFive: "下一个五星",
+    afterNext: "再下一个",
+    upRate: "UP 率",
+    heldUp: "必定为 UP",
+    heldCounter: "明光计数不变",
+    openNote: (values: readonly { count: number; share: number }[]) =>
+      `计数可能为 ${values.map(value => `${value.count}（${about(value.share)}）`).join("、")}。以下五星是否由捕获明光触发，仅凭记录无法判断；确认后计数即可确定。`,
+    estimateNote: "根据已有记录，按玩家统计的概率模型估算，非官方数据；计数不足 6 时按不触发计算。",
     emptyInventory: "此祈愿记录中无此类物品。",
     inProgress: "当前进度",
     archiveEdge: "记录起点",
@@ -324,11 +339,13 @@ export const wishes = {
     radiance: "捕获明光",
     radianceShort: "明光",
     up: "UP",
+    open: (label: string) => `${label}?`,
   },
   tagNotes: {
     radiance: "推算",
     radianceGame: "由望月标记，不可更改",
     manual: "手动修改",
+    maybe: (chance: number) => `${about(chance)} 的可能是捕获明光，尚未确认`,
     locks: {
       early: "5.0 以前没有捕获明光",
       guaranteed: "大保底，不能标为捕获明光",
@@ -350,6 +367,7 @@ export const wishes = {
     markRadiance: "标为捕获明光",
     markWon: "标为 UP",
     restoreRadiance: "恢复为推算",
+    confirmRadiance: "确认是否触发捕获明光",
     markFailed: "修改失败",
     markGone: "该记录已由望月标记，或已不存在。",
   },
@@ -358,6 +376,11 @@ export const wishes = {
     unmark: (name: string, date: string) => `将 ${date} 抽到的${name}标为 UP（未触发捕获明光）？`,
     restore: (name: string, date: string) =>
       `撤销 ${date} 抽到的${name}的手动修改，恢复为推算结果？`,
+    openTitle: "是否触发了捕获明光？",
+    open: (name: string, date: string, chance: number) =>
+      `${date} 抽到的${name}是小保底未歪。按前后的祈愿记录推算，有${about(chance)} 的可能由捕获明光触发，仅凭记录无法确定。`,
+    yes: "已触发",
+    no: "未触发",
     note: "之后的捕获明光计数会随之重新推算。",
     cancel: "取消",
     confirm: "确定",
