@@ -3,12 +3,14 @@
 
 import { CardHeader } from "@/components/CardHeader"
 import { Panel } from "@/components/Panel"
-import { fightTime, STYGIAN_DIFFICULTIES } from "@/domain/challenges"
+import { Tip } from "@/components/Tip"
+import { fightTime, STYGIAN_DIFFICULTIES, STYGIAN_PERILOUS } from "@/domain/challenges"
 import type { Zone } from "@/domain/gameTime"
 import {
   fieldedTotals,
   fightRecords,
   type ListedSeason,
+  medalCounts,
   seasonBest,
   stygianOverall,
 } from "@/domain/stygianBook"
@@ -17,7 +19,8 @@ import { cn } from "@/lib/cn"
 import { Chart, ChartBar, monthOf, Section, Tile } from "./period"
 import { Ranking } from "./Ranking"
 import { Records } from "./Records"
-import { bestLine, seasonDone, seasonName, spanOf } from "./stygian"
+import { StygianMedal } from "./StygianMedal"
+import { bestLine, bestMark, seasonDone, seasonName, spanOf } from "./stygian"
 
 const t = text.challengePage.stygian
 
@@ -28,12 +31,6 @@ type Props = {
   zone: Zone
 }
 
-/** A total time as "2:31", short enough to stand under a bar. */
-function clock(seconds: number) {
-  const s = Math.round(seconds)
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
-}
-
 /**
  * The seasons as a whole: how hard each was beaten and how fast, who fought most, and the highest
  * of each fight figure.
@@ -42,6 +39,11 @@ export function StygianOverview({ seasons, onPick, zone }: Props) {
   const overall = stygianOverall(seasons)
   const totals = fieldedTotals(seasons)
   const held = fightRecords(seasons)
+  const medals = medalCounts(seasons)
+  const perilous = t.perilousHint(
+    text.challenges.stygianDifficulty(STYGIAN_DIFFICULTIES),
+    STYGIAN_PERILOUS,
+  )
   const first = seasons.at(-1)
   const last = seasons[0]
   return (
@@ -63,7 +65,12 @@ export function StygianOverview({ seasons, onPick, zone }: Props) {
             ? text.challenges.stygianDifficulty(overall.hardest)
             : text.number.missing}
         </Tile>
-        <Tile label={t.tiles.fastest} hint={overall.fastest && t.fastestHint(overall.hardest)}>
+        <Tile
+          label={t.tiles.fastest}
+          hint={
+            overall.fastest && t.fastestHint(text.challenges.stygianDifficulty(overall.hardest))
+          }
+        >
           {overall.fastest ? fightTime(overall.fastest.time) : text.number.missing}
         </Tile>
       </dl>
@@ -79,19 +86,37 @@ export function StygianOverview({ seasons, onPick, zone }: Props) {
                 value={best?.record.difficulty}
                 gold={seasonDone(season)}
                 hatched={!best?.cleared}
-                label={
-                  best?.totalTime === undefined
-                    ? text.number.missing
-                    : best.cleared
-                      ? clock(best.totalTime)
-                      : `${best.done}/${best.total}`
-                }
+                label={bestMark(season)}
                 name={[seasonName(season), bestLine(season)].join(" · ")}
                 onPick={() => onPick(season.id)}
               />
             )
           })}
         </Chart>
+      </Section>
+      <Section title={t.medals} hint={t.medalsHint}>
+        <ul className="grid grid-cols-4 gap-2 @[640px]/detail:grid-cols-7">
+          {medals.map((count, i) => (
+            <Tip
+              as="li"
+              // biome-ignore lint/suspicious/noArrayIndexKey: a medal's place is its identity
+              key={i}
+              content={i === STYGIAN_DIFFICULTIES ? perilous : undefined}
+              className={cn(
+                "glass-inset flex min-w-0 flex-col items-center gap-0.5 rounded-[12px] bg-surface-secondary px-2 py-2.5",
+                count === 0 && "opacity-45 grayscale",
+              )}
+            >
+              <StygianMedal medal={i + 1} className="size-12" />
+              <span className="text-balance text-center text-[12px] leading-[1.35]">
+                {i === STYGIAN_DIFFICULTIES ? t.perilous : text.challenges.stygianDifficulty(i + 1)}
+              </span>
+              <span className="tabular mt-auto text-[12px] text-muted">
+                {count > 0 ? text.challengePage.periodCount(count) : text.number.missing}
+              </span>
+            </Tip>
+          ))}
+        </ul>
       </Section>
       <div
         className={cn(

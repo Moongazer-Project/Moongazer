@@ -7,6 +7,8 @@ import {
   allStars,
   currentStygian,
   fightTime,
+  STYGIAN_MEDALS,
+  stygianMedal,
   stygianSummary,
   theaterActs,
   theaterArcana,
@@ -210,7 +212,7 @@ describe("stygian onslaught", () => {
     expect(currentStygian(records, seasons, 25 * DAY).record).toBeUndefined()
   })
 
-  it("picks the best record: all won, then harder, then faster, then newer", () => {
+  it("picks the best record: all won, then harder, the higher medal, faster, then newer", () => {
     /** A fight's time, or null when it was not won. */
     const run = (difficulty: number, at: number, ...times: (number | null)[]): StygianRecord => ({
       season: 2,
@@ -236,6 +238,30 @@ describe("stygian onslaught", () => {
     // A fight not won has no time, which must not read as fast.
     const two = run(6, 12, 70, 70, null)
     expect(best(two, run(6, 13, 30, null, null))).toBe(two)
+    // The higher medal comes before a faster run at the same difficulty.
+    const perilous = run(6, 12, 60, 60, 60)
+    expect(best(perilous, { ...run(6, 13, 40, 40, 40), coop: true })).toBe(perilous)
+  })
+
+  it("gives a record its difficulty's medal, and the last one for the Perilous Objective", () => {
+    const run = (difficulty: number, times: (number | null)[], coop = false): StygianRecord => ({
+      season: 2,
+      difficulty,
+      at: 15 * DAY,
+      coop,
+      fights: times.map(time => ({ time: time ?? 0, done: time !== null, team: [] })),
+    })
+    expect(stygianMedal(run(1, [100, 100, 100]))).toBe(1)
+    expect(stygianMedal(run(5, [30, 30, 30]))).toBe(5)
+    expect(stygianMedal(run(6, [61, 60, 60]))).toBe(6)
+    // A solo run at the hardest, within 180 seconds in all.
+    expect(STYGIAN_MEDALS).toBe(7)
+    expect(stygianMedal(run(6, [60, 60, 60]))).toBe(7)
+    expect(stygianMedal(run(6, [60, 60, 60], true))).toBe(6)
+    // None with a fight lost, without fights, or at a difficulty the game has added since.
+    expect(stygianMedal(run(6, [40, null, 40]))).toBeUndefined()
+    expect(stygianMedal(run(4, []))).toBeUndefined()
+    expect(stygianMedal(run(7, [40, 40, 40]))).toBeUndefined()
   })
 
   it("past the table, uses the records of the latest season it lacks", () => {

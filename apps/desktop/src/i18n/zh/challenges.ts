@@ -64,7 +64,15 @@ export const challengePage = {
     emptyBody:
       "开启自动同步后，在游戏中打开幽境危战的「战绩回顾」，望月会读取每一期的难度、用时、队伍和各项数据。",
     tiles: { recorded: "有记录", cleared: "全部通过", hardest: "最高难度", fastest: "最快总耗时" },
-    fastestHint: (difficulty: number) => `难度 ${difficulty} 各场全部通过的最短总耗时`,
+    fastestHint: (difficulty: string) => `${difficulty}难度各场全部通过的最短总耗时`,
+    medals: "徽章",
+    medalsHint: "每期计最高的一枚",
+    /** What the last medal is given for. */
+    perilous: "极限目标",
+    perilousHint: (difficulty: string, seconds: number) =>
+      `单人挑战${difficulty}难度，${seconds} 秒内完成全部战斗`,
+    medal: (difficulty: string, perilous: boolean) =>
+      perilous ? `${difficulty} · 极限目标` : difficulty,
     chart: "各期难度",
     chartHint: "柱下为总耗时或通过场数，点击柱子查看该期",
     ranking: "常用角色",

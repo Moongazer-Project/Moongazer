@@ -79,8 +79,15 @@ export const challengePage: Text["challengePage"] = {
       hardest: "Highest difficulty",
       fastest: "Fastest total",
     },
-    fastestHint: (difficulty: number) =>
-      `Shortest total time with every fight cleared at Difficulty ${difficulty}`,
+    fastestHint: (difficulty: string) =>
+      `Shortest total time with every fight cleared on ${difficulty}`,
+    medals: "Medals",
+    medalsHint: "The highest of each season",
+    perilous: "Perilous Objective",
+    perilousHint: (difficulty: string, seconds: number) =>
+      `Single Player on ${difficulty}, every fight cleared within ${seconds}s in all`,
+    medal: (difficulty: string, perilous: boolean) =>
+      perilous ? `${difficulty} · Perilous Objective` : difficulty,
     chart: "Difficulty by season",
     chartHint: "Total time or fights cleared below; select a bar to see the season",
     ranking: "Most fielded",

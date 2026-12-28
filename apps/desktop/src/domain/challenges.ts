@@ -14,6 +14,16 @@ import { text } from "@/i18n"
 export const STYGIAN_DIFFICULTIES = 6
 /** A Stygian Onslaught season is done with every fight won at this difficulty or harder. */
 const STYGIAN_DONE = 5
+/**
+ * The game's medals, 1 to this: one a difficulty, and a second for the hardest, given for its
+ * Perilous Objective.
+ */
+export const STYGIAN_MEDALS = STYGIAN_DIFFICULTIES + 1
+/**
+ * The Perilous Objective: a solo run at the hardest difficulty with every fight won within this
+ * many seconds in all. The same for every season of `LeyLineLevelExcelConfigData`.
+ */
+export const STYGIAN_PERILOUS = 180
 /** The Stygian Onslaught's event type in the game's data. */
 const STYGIAN_EVENT = "LEY_LINE_CHALLENGE"
 
@@ -111,14 +121,21 @@ export function rankedStygian(records: readonly StygianRecord[]) {
 }
 
 /**
- * The better record first: one with every fight won, then the harder, the one with more fights
- * won, the faster and the newer.
+ * The better record first: one with every fight won, then the harder, the one with the higher
+ * medal, the one with more fights won, the faster and the newer.
  */
 function byBest(a: StygianRecord, b: StygianRecord) {
   const rank = (record: StygianRecord) => {
     const won = record.fights.filter(fight => fight.done)
     const time = won.reduce((sum, fight) => sum + fight.time, 0)
-    return [Number(allWon(record)), record.difficulty, won.length, -time, record.at]
+    return [
+      Number(allWon(record)),
+      record.difficulty,
+      stygianMedal(record) ?? 0,
+      won.length,
+      -time,
+      record.at,
+    ]
   }
   const other = rank(a)
   return (
@@ -136,6 +153,20 @@ export function allWon(record: StygianRecord) {
 /** Every fight won at `STYGIAN_DONE` or harder. */
 export function stygianDone(record: StygianRecord) {
   return record.difficulty >= STYGIAN_DONE && allWon(record)
+}
+
+/**
+ * The medal the game gives a record, 1 to `STYGIAN_MEDALS`: its difficulty's, or the last one for
+ * the Perilous Objective. None unless every fight is won, or at a difficulty the game added since.
+ */
+export function stygianMedal(record: StygianRecord): number | undefined {
+  if (!allWon(record) || record.difficulty < 1 || record.difficulty > STYGIAN_DIFFICULTIES) {
+    return undefined
+  }
+  const time = record.fights.reduce((sum, fight) => sum + fight.time, 0)
+  const perilous =
+    record.difficulty === STYGIAN_DIFFICULTIES && !record.coop && time <= STYGIAN_PERILOUS
+  return perilous ? STYGIAN_MEDALS : record.difficulty
 }
 
 /** No difficulty has more acts. Lunar Mode's two Arcana Challenges add to maxStars only. */

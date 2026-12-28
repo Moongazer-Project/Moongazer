@@ -4,7 +4,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { StygianFight, StygianRecord } from "@/domain/account"
-import { fightTime } from "@/domain/challenges"
+import { fightTime, STYGIAN_PERILOUS } from "@/domain/challenges"
 import { CHINA } from "@/domain/gameTime"
 import type { StygianSeason } from "@/domain/overviewData"
 import { type ListedSeason, listedSeasons } from "@/domain/stygianBook"
@@ -98,6 +98,18 @@ describe("the Stygian Onslaught's seasons at once", () => {
     expect(html).toContain(">Fake battle 3<")
   })
 
+  it("shows every medal with the seasons that hold it, the ones not held too", () => {
+    for (const medal of [1, 2, 3, 4, 5, 6, 7]) {
+      expect(html.split(`UI_LeyLineChallenge_Medal_${medal}"`).length - 1).toBe(1)
+    }
+    const medals = html.slice(html.indexOf(`aria-label="${t.medals}"`))
+    expect(medals).toContain(`>${c.stygianDifficulty(1)}<`)
+    expect(medals).toContain(`>${t.perilous}<`)
+    // The second season's, and the newest's for its solo run within the Perilous Objective.
+    expect(medals.split(`>${p.periodCount(1)}<`).length - 1).toBe(2)
+    expect(medals.split(`>${text.number.missing}<`).length - 1).toBe(5)
+  })
+
   it("leaves the records out where no fight has a figure", () => {
     const bare = renderToStaticMarkup(
       <StygianOverview seasons={listed(BOOK.slice(0, 2))} onPick={() => {}} zone={CHINA} />,
@@ -128,6 +140,24 @@ describe("a Stygian Onslaught season's details", () => {
     // Whichever the game lists first.
     const swapped = card(first(listed(BOOK.toReversed())))
     expect(swapped.indexOf(`>${t.solo}<`)).toBeLessThan(swapped.indexOf(`>${t.coop}<`))
+  })
+
+  it("heads each record with its medal and its difficulty by name", () => {
+    const html = card(first(listed()))
+    // The solo run within the Perilous Objective, and the co-op one.
+    expect(html.split('UI_LeyLineChallenge_Medal_7"').length - 1).toBe(1)
+    expect(html.split('UI_LeyLineChallenge_Medal_5"').length - 1).toBe(1)
+    expect(html).toContain(`>${c.stygianDifficulty(6)}<`)
+    expect(html).toContain(`>${c.stygianDifficulty(5)}<`)
+    expect(html.split(`>${t.perilous}<`).length - 1).toBe(1)
+    // A second over, and the same run in co-op.
+    const slow = [fight(60), fight(60), fight(STYGIAN_PERILOUS - 119)]
+    const over = card(first(listed([record(3, 6, slow), record(3, 6, slow.slice(0, 2), true)])))
+    expect(over).toContain('UI_LeyLineChallenge_Medal_6"')
+    expect(over).not.toContain("UI_LeyLineChallenge_Medal_7")
+    expect(over).not.toContain(`>${t.perilous}<`)
+    // No medal with a fight lost.
+    expect(card(listed()[2] ?? first(listed()))).not.toContain("UI_LeyLineChallenge_Medal_")
   })
 
   it("shows a character's level and constellation as the record has them, and the figures", () => {
@@ -161,8 +191,14 @@ describe("the Stygian Onslaught's column of seasons", () => {
     const html = renderToStaticMarkup(<StygianView seasons={listed()} zone={CHINA} />)
     const column = html.slice(0, html.indexOf(`aria-label="${p.overview}"`))
     expect(column.split("<button").length - 1).toBe(4)
-    // The dots say nothing to a screen reader: each row has its difficulty in words too.
+    // The medal and the time are few characters: each row has its line in words too.
     expect(column.split('<span class="sr-only">').length - 1).toBe(3)
+    // A row's medal and total time; the fights won, without a medal, where one was lost.
+    expect(column.split("UI_LeyLineChallenge_Medal_").length - 1).toBe(2)
+    expect(column).toContain('UI_LeyLineChallenge_Medal_7"')
+    expect(column).toContain(`>${fightTime(131)}<`)
+    expect(column).toContain(`>${fightTime(210)}<`)
+    expect(column).toContain(">2/3<")
     expect(column.indexOf(">Fake battle 3<")).toBeLessThan(column.indexOf(">Fake battle 1<"))
     expect(column.split('aria-current="true"').length - 1).toBe(1)
   })

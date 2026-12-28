@@ -22,7 +22,23 @@ export function seasonDone({ records }: ListedSeason) {
   return records.some(stygianDone)
 }
 
-/** "Difficulty 5 · All 3 cleared · 2m 31s": a season's better record in a line. */
+/** A total time as "2:31", short enough to stand under a bar. */
+function clock(seconds: number) {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
+/**
+ * A season's better record in a few characters: its total time, or how many fights were won where
+ * one was lost. `write` puts the time into words where there is room for them.
+ */
+export function bestMark(season: ListedSeason, write: (seconds: number) => string = clock) {
+  const best = seasonBest(season)
+  if (best?.totalTime === undefined) return text.number.missing
+  return best.cleared ? write(best.totalTime) : `${best.done}/${best.total}`
+}
+
+/** "Fearless · All 3 cleared · 2m 31s": a season's better record in a line. */
 export function bestLine(season: ListedSeason) {
   const best = seasonBest(season)
   if (!best) return ""

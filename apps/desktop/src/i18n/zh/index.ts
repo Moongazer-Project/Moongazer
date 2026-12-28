@@ -74,6 +74,9 @@ const statsShort: Record<string, string> = {
   geo_dmg_: "岩伤",
 }
 
+/** The Stygian Onslaught's difficulties as the game names them, from the first. */
+const stygianLevels = ["普通", "进阶", "困难", "险恶", "无畏", "绝境"]
+
 /** How to import, in the pages' line before the first snapshot. */
 const importHint = "在“总览”点击“导入文件”，选择 Leyline 文件（可多选）"
 
@@ -405,7 +408,7 @@ export const zh = {
     theaterAct: (n: number) => `第 ${n} 幕`,
     stygianNote: (done: number, total: number) =>
       done === total ? `${total} 场全部通过` : `通过 ${done} / ${total} 场`,
-    stygianDifficulty: (n: number) => `难度 ${n}`,
+    stygianDifficulty: (n: number) => stygianLevels[n - 1] ?? `难度 ${n}`,
     stygianMissing: "需先在游戏中打开幽境危战的「战绩回顾」",
     notStarted: "本期未挑战",
     notCleared: "未通过",

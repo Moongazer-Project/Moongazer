@@ -8,6 +8,7 @@ import {
   fieldedTotals,
   fightRecords,
   listedSeasons,
+  medalCounts,
   seasonBest,
   stygianOverall,
 } from "./stygianBook"
@@ -96,6 +97,21 @@ describe("the seasons as a whole", () => {
     expect(newest && seasonBest(newest)).toMatchObject({ done: 3, total: 3, totalTime: 90 })
     expect(newest && seasonBest(newest)?.record.coop).toBe(true)
     expect(middle && seasonBest(middle)).toMatchObject({ done: 2, total: 3, cleared: false })
+  })
+
+  it("gives a season its better record's medal, and counts the seasons by medal", () => {
+    const [newest, middle, oldest] = listed
+    expect(newest && seasonBest(newest)?.medal).toBe(5)
+    // A fight was lost.
+    expect(middle && seasonBest(middle)?.medal).toBeUndefined()
+    expect(oldest && seasonBest(oldest)?.medal).toBe(4)
+    expect(medalCounts(listed)).toEqual([0, 0, 0, 1, 1, 0, 0])
+    // The solo run with the Perilous Objective met, though the co-op one is faster.
+    const perilous = listedSeasons([won(3, 6, true), won(3, 6)], SEASONS, 0)
+    expect(perilous[0] && seasonBest(perilous[0])).toMatchObject({ medal: 7, totalTime: 180 })
+    expect(perilous[0] && seasonBest(perilous[0])?.record.coop).toBe(false)
+    expect(medalCounts(perilous)).toEqual([0, 0, 0, 0, 0, 0, 1])
+    expect(medalCounts([])).toEqual([0, 0, 0, 0, 0, 0, 0])
   })
 
   it("counts the seasons with every fight won and finds the fastest at the hardest of them", () => {

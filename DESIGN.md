@@ -138,9 +138,10 @@ Delete buttons use the error palette (`--danger`), one red with the error text.
   fight of the Stygian Onslaught won at difficulty 5 or harder), `--accent-hover` below, hatched
   where the value is not the last word (the Abyss period or Theater season the shown snapshot
   was taken in, an older snapshot's too; a Stygian Onslaught season with a fight lost). A value
-  the snapshot does not tell has no bar and a dash for its number. The
-  Stygian Onslaught's difficulty in a row is six dots in the same two colors, filled up to the one
-  reached and rings where a fight was lost. A figure's bars over all periods are the foreground at
+  the snapshot does not tell has no bar and a dash for its number. A
+  Stygian Onslaught season's row has the game's medal (an empty box of the same size without one)
+  and the total time, in `--gold-fg` where the season is done; where a fight was lost, the fights
+  won in `--muted`. A figure's bars over all periods are the foreground at
   16%, the shown period's `--accent-hover`. A character's bar, box or line-up cell takes their
   element's color (`--el-*`), a cell from 30% to full by how often they were picked. `--gold-fg`
   is for text: as a large fill it turns brown in the light theme.

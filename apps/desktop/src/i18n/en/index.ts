@@ -93,6 +93,9 @@ const statsShort: Record<string, string> = {
   geo_dmg_: "Geo",
 }
 
+/** The Stygian Onslaught's difficulties as the game names them, from the first. */
+const stygianLevels = ["Normal", "Advancing", "Hard", "Menacing", "Fearless", "Dire"]
+
 /** How to import, inside the pages' line before the first snapshot. */
 const importHint = 'click "Import file" on Overview and select one or more Leyline files'
 
@@ -419,7 +422,7 @@ export const en: Text = {
     theaterAct: (n: number) => `Act ${n}`,
     stygianNote: (done: number, total: number) =>
       done === total ? `All ${total} cleared` : `${done} / ${total} cleared`,
-    stygianDifficulty: (n: number) => `Difficulty ${n}`,
+    stygianDifficulty: (n: number) => stygianLevels[n - 1] ?? `Difficulty ${n}`,
     stygianMissing: "Open Battle Records Review in Stygian Onslaught in the game first",
     notStarted: "Not attempted",
     notCleared: "Not cleared",

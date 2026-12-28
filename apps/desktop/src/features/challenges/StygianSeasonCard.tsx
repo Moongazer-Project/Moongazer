@@ -7,10 +7,18 @@ import { DoneBadge } from "@/components/DoneBadge"
 import { EnemyIcon } from "@/components/EnemyIcon"
 import { Face } from "@/components/Faces"
 import { Panel } from "@/components/Panel"
-import { Tag } from "@/components/Tag"
+import { Tag, tagClass } from "@/components/Tag"
 import { Tip } from "@/components/Tip"
 import type { Figure, StygianFight, StygianRecord } from "@/domain/account"
-import { fightTime, STYGIAN_DIFFICULTIES, stygianDone, stygianSummary } from "@/domain/challenges"
+import {
+  fightTime,
+  STYGIAN_DIFFICULTIES,
+  STYGIAN_MEDALS,
+  STYGIAN_PERILOUS,
+  stygianDone,
+  stygianMedal,
+  stygianSummary,
+} from "@/domain/challenges"
 import type { Zone } from "@/domain/gameTime"
 import type { StygianEnemy } from "@/domain/overviewData"
 import { FIGHT_FIGURES, type ListedSeason } from "@/domain/stygianBook"
@@ -19,6 +27,7 @@ import { cn } from "@/lib/cn"
 import { formatAmount, formatDate, formatNumber } from "@/lib/format"
 import { useNow } from "@/lib/useNow"
 import { datesOf, isRunning, Large, Section, TINTED } from "./period"
+import { StygianMedal } from "./StygianMedal"
 import { seasonName, spanOf } from "./stygian"
 
 const t = text.challengePage.stygian
@@ -51,10 +60,11 @@ export function StygianSeasonCard({ season, zone }: Props) {
 
 type RunProps = { record: StygianRecord; enemies: readonly StygianEnemy[] | undefined }
 
-/** A record: how hard, how long in all and how many fights were won, then each fight. */
+/** A record: its medal, how hard, how long in all and how many fights were won, then each fight. */
 function Run({ record, enemies }: RunProps) {
   const { done, total, totalTime } = stygianSummary(record)
   const gold = stygianDone(record)
+  const medal = stygianMedal(record)
   return (
     <Section
       title={record.coop ? t.coop : t.solo}
@@ -64,16 +74,34 @@ function Run({ record, enemies }: RunProps) {
         style={{ "--hue": "var(--accent-hover)" } as CSSProperties}
         className={cn(TINTED, "flex flex-wrap items-end gap-x-8 gap-y-3 px-4 py-3.5")}
       >
-        <Large label={t.difficulty}>
-          <span className={cn(gold && "text-(--gold-fg)")}>{record.difficulty}</span>
-          <span className="font-normal text-[14px] text-muted">/ {STYGIAN_DIFFICULTIES}</span>
-        </Large>
+        <div className="flex items-end gap-3">
+          {medal !== undefined && <StygianMedal medal={medal} className="-my-1 size-16" />}
+          <Large label={t.difficulty}>
+            <span className={cn(gold && "text-(--gold-fg)")}>
+              {text.challenges.stygianDifficulty(record.difficulty)}
+            </span>
+            <span className="font-normal text-[14px] text-muted">
+              {record.difficulty} / {STYGIAN_DIFFICULTIES}
+            </span>
+          </Large>
+        </div>
         <Large label={text.challenges.totalTime}>
           {totalTime === undefined ? text.number.missing : fightTime(totalTime)}
         </Large>
         <span className="flex items-center gap-1.5 pb-0.5 text-[12px] text-muted">
           {gold && <DoneBadge inline />}
           {text.challenges.stygianNote(done, total)}
+          {medal === STYGIAN_MEDALS && (
+            <Tip
+              content={t.perilousHint(
+                text.challenges.stygianDifficulty(STYGIAN_DIFFICULTIES),
+                STYGIAN_PERILOUS,
+              )}
+              className={tagClass({ tone: "gold" })}
+            >
+              {t.perilous}
+            </Tip>
+          )}
         </span>
       </div>
       <ul className="grid gap-2 @[640px]/detail:grid-cols-3">

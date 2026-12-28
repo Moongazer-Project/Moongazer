@@ -6,7 +6,14 @@
 import type { PickTotal } from "@/domain/abyssStats"
 import type { StygianRecord } from "@/domain/account"
 import type { GameEvent } from "@/domain/accountTasks"
-import { allWon, currentStygian, rankedStygian, stygianSummary } from "@/domain/challenges"
+import {
+  allWon,
+  currentStygian,
+  rankedStygian,
+  STYGIAN_MEDALS,
+  stygianMedal,
+  stygianSummary,
+} from "@/domain/challenges"
 import type { StygianSeason } from "@/domain/overviewData"
 
 export type ListedSeason = {
@@ -42,10 +49,27 @@ export function listedSeasons(
     .toSorted((a, b) => b.id - a.id)
 }
 
-/** A season's better record with its fights won and their time. */
+/** A season's better record with its fights won, their time and its medal: the season's highest. */
 export function seasonBest({ records }: ListedSeason) {
   const [record] = records
-  return record && { record, ...stygianSummary(record), cleared: allWon(record) }
+  return (
+    record && {
+      record,
+      ...stygianSummary(record),
+      cleared: allWon(record),
+      medal: stygianMedal(record),
+    }
+  )
+}
+
+/** How many seasons hold each medal, from the first medal to the last. */
+export function medalCounts(listed: readonly ListedSeason[]) {
+  const counts = Array.from({ length: STYGIAN_MEDALS }, () => 0)
+  for (const season of listed) {
+    const medal = seasonBest(season)?.medal
+    if (medal !== undefined) counts[medal - 1] = (counts[medal - 1] ?? 0) + 1
+  }
+  return counts
 }
 
 /**

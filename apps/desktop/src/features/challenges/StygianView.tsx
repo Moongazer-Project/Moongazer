@@ -3,7 +3,7 @@
 
 import { Skull } from "lucide-react"
 import { CardEmpty } from "@/components/CardEmpty"
-import { STYGIAN_DIFFICULTIES } from "@/domain/challenges"
+import { fightTime } from "@/domain/challenges"
 import type { Zone } from "@/domain/gameTime"
 import { type ListedSeason, seasonBest } from "@/domain/stygianBook"
 import { text } from "@/i18n"
@@ -11,9 +11,10 @@ import { cn } from "@/lib/cn"
 import { useNow } from "@/lib/useNow"
 import { PeriodRow, PeriodSplit } from "./PeriodSplit"
 import { isRunning } from "./period"
+import { StygianMedal } from "./StygianMedal"
 import { StygianOverview } from "./StygianOverview"
 import { StygianSeasonCard } from "./StygianSeasonCard"
-import { bestLine, seasonDone, seasonName, spanOf } from "./stygian"
+import { bestLine, bestMark, seasonDone, seasonName, spanOf } from "./stygian"
 
 const t = text.challengePage.stygian
 
@@ -39,14 +40,20 @@ export function StygianView({ seasons, zone }: Props) {
             running={running}
             name={name}
             tip={[name, line].join(" · ")}
-            className="grid-cols-[minmax(0,1fr)_auto]"
+            className="grid-cols-[24px_minmax(0,1fr)_auto]"
           >
-            <Pips
-              reached={best?.record.difficulty ?? 0}
-              gold={seasonDone(season)}
-              hollow={!best?.cleared}
-            />
-            {/* The dots in words. */}
+            {/* Before the name, where the medals stay in line whatever the times' widths. */}
+            <StygianMedal medal={best?.medal} className="order-first -my-1 size-6" />
+            {/* The total time, or the fights won where one was lost; the tip has the line in full. */}
+            <span
+              className={cn(
+                "tabular whitespace-nowrap text-right",
+                best?.cleared ? "font-semibold" : "text-muted",
+                seasonDone(season) && "text-(--gold-fg)",
+              )}
+            >
+              {bestMark(season, fightTime)}
+            </span>
             <span className="sr-only">{line}</span>
           </PeriodRow>
         )
@@ -59,35 +66,5 @@ export function StygianView({ seasons, zone }: Props) {
         </CardEmpty>
       }
     />
-  )
-}
-
-type PipsProps = { reached: number; gold: boolean; hollow: boolean }
-
-/** The difficulty as dots, one a level: filled up to the one reached, rings where a fight was lost. */
-function Pips({ reached, gold, hollow }: PipsProps) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex flex-none gap-[3px]",
-        gold ? "text-(--gold-fill)" : "text-(--accent-hover)",
-      )}
-    >
-      {Array.from({ length: STYGIAN_DIFFICULTIES }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: a dot's place is its identity
-          key={i}
-          className={cn(
-            "size-1.5 rounded-full",
-            i >= reached
-              ? "bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)]"
-              : hollow
-                ? "shadow-[inset_0_0_0_1.5px_currentColor]"
-                : "bg-current",
-          )}
-        />
-      ))}
-    </span>
   )
 }
