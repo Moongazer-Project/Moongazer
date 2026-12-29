@@ -113,7 +113,7 @@ fn request(body: &[u8]) -> Option<(u64, u32, u32)> {
     let (mut guid, mut id, mut hours) = (None, None, None);
     for field in parse(body)? {
         let n = match field.value {
-            Value::Fixed => continue,
+            Value::Fixed(_) => continue,
             Value::Bytes(_) => return None,
             Value::Varint(n) => n,
         };

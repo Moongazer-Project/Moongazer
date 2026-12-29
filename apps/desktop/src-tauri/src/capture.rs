@@ -29,6 +29,7 @@ mod commissions;
 mod decoder;
 mod events;
 mod expeditions;
+mod explore;
 mod formulas;
 mod furnishings;
 #[cfg(windows)]
@@ -50,6 +51,7 @@ pub mod npcap;
 #[path = "capture/npcap_unix.rs"]
 pub mod npcap;
 mod pack;
+mod place;
 #[cfg(test)]
 mod replay;
 mod reputation;

@@ -21,7 +21,7 @@ use account::Export;
 use account::delta::{self, Change};
 use serde::Serialize;
 use serde_json::Value;
-use storage::Session;
+use storage::{Session, WorldNews};
 use tauri::{AppHandle, Emitter, Manager};
 use teyvatme_core::decode::KeyReport;
 use teyvatme_protocol::KeyState;
@@ -94,6 +94,9 @@ const EXIT_CODE_WAIT: Duration = Duration::from_secs(1);
 /// How long an export for a snapshot may take (a key search can hold the
 /// decoding thread for seconds).
 const EXPORT_WAIT: Duration = Duration::from_secs(20);
+/// How long a run that ends waits for its decoder to send what its login still had to tell of the
+/// world.
+const LAST_WORLD_WAIT: Duration = Duration::from_secs(2);
 /// A login not read this long after its key, with pktmon's real-time stream
 /// missing writes from `MISSED_BEFORE_LOGIN` before the key on, lost packets
 /// to the copies pktmon's components report: pktmon moves to the network
@@ -395,7 +398,7 @@ impl AutoSync {
             return true;
         }
         answer
-            .recv_timeout(EXPORT_WAIT + EXIT_WAIT + Duration::from_secs(1))
+            .recv_timeout(EXPORT_WAIT + LAST_WORLD_WAIT + EXIT_WAIT + Duration::from_secs(1))
             .unwrap_or(false)
     }
 
@@ -672,6 +675,8 @@ struct Supervisor {
     chain: Option<Chain>,
     wishes: Reader,
     game_tap: Option<Sender<GameEvent>>,
+    /// Saving the world seen failed last time: logged once until it works again.
+    world_failed: bool,
 }
 
 impl Supervisor {
@@ -691,6 +696,7 @@ impl Supervisor {
             etw: settings::etw_capture(&app),
             raw_grace: RAW_GRACE,
             game_tap: None,
+            world_failed: false,
             wishes: Reader::new(
                 settings::wish_auto_read(&app),
                 Box::new(CredentialStore::new(&app.config().identifier)),
@@ -771,7 +777,19 @@ impl Supervisor {
             }
             Event::Shutdown(reply) => {
                 let exited = self.stop();
+                // The app may exit on the answer: what the run sent of the world as it ended is
+                // kept first. All else that waits is handled after it, as it would have been.
+                let mut later = Vec::new();
+                while let Ok(event) = self.rx.try_recv() {
+                    match event {
+                        Event::Decoded(_, Output::World(news, uid)) => self.on_world(&news, uid),
+                        other => later.push(other),
+                    }
+                }
                 let _ = reply.send(exited);
+                for event in later {
+                    self.handle(event);
+                }
             }
             #[cfg(windows)]
             Event::WatchGame(tap) => self.game_tap = Some(tap),
@@ -858,6 +876,9 @@ impl Supervisor {
             Event::Report(run, report) if self.is_current(run) => self.on_report(report),
             Event::LinkClosed(run) if self.is_current(run) => self.on_link_closed(),
             Event::Decoded(run, output) if self.is_current(run) => self.on_decoded(output),
+            // What was learned of the world is told once and names its account: what a run sent
+            // before it ended is kept as well.
+            Event::Decoded(_, Output::World(news, uid)) => self.on_world(&news, uid),
             Event::DecoderGone { run, panicked } if self.is_current(run) => {
                 if panicked {
                     tracing::error!("decoding stopped on an error");
@@ -1103,6 +1124,15 @@ impl Supervisor {
             self.clear_login();
         }
         self.wishes.new_login();
+        // What the login still had to tell of the world comes as the rest did, and is kept though
+        // the run is over. The wait is for it to be on its way before the app may exit; a decoder
+        // that takes longer sends it all the same.
+        if let Some(input) = &run.decoder {
+            let (done, sent) = mpsc::channel();
+            if input.send(Input::LastWorld(done)).is_ok() {
+                let _ = sent.recv_timeout(LAST_WORLD_WAIT);
+            }
+        }
         // Dropping the input ends the decoding thread.
         drop(run.decoder);
         let exited = run.link.close(EXIT_WAIT);
@@ -1245,6 +1275,19 @@ impl Supervisor {
                     }
                 }
             }
+            Output::World(news, uid) => self.on_world(&news, uid),
+        }
+    }
+
+    /// Saves what was learned of the world an account plays in.
+    fn on_world(&mut self, news: &WorldNews, uid: u32) {
+        let storage = self.app.state::<snapshots::Storage>();
+        let saved = storage.with_db(|db| db.add_world_news(uid.into(), news));
+        let failed_before = std::mem::replace(&mut self.world_failed, saved.is_err());
+        if let Err(err) = saved
+            && !failed_before
+        {
+            tracing::error!(error = ?err, "saving the world seen failed");
         }
     }
 

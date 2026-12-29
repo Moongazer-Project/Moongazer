@@ -16,6 +16,10 @@
 //! - `formula-items.json`: the crafting formula each item that teaches one
 //!   does, by item id, from the same data set; upstream's crate has only the
 //!   formulas.
+//! - `collectibles.json`: the items picking up an oculus or a regional
+//!   collectible gives, by the gadget it lies in the world as, and the
+//!   gadgets that are crude chests, from the same data set; upstream's crate
+//!   has neither.
 //! - `item-names.json`: the Chinese (Simplified and Traditional), Japanese
 //!   and Korean names of characters and weapons by id, from the same data
 //!   set; upstream's crate has only the English ones.
@@ -129,6 +133,7 @@ pub fn run(root: &Path) -> Result<()> {
         "commission-cities.json",
         "commission-rewards.json",
         "formula-items.json",
+        "collectibles.json",
         "item-names.json",
     ] {
         fs::copy(tables.join(file), out.join(file))?;

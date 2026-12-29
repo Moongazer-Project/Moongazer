@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use anyhow::Result;
 use serde::Deserialize;
-use storage::LiveWish;
+use storage::{LiveWish, WorldNews};
 use teyvatme_core::decode::{
     self, DataReplacement, DataVerdict, KeyReport, SnifferEvent, SnifferStats,
 };
@@ -29,9 +29,11 @@ use tokio::sync::mpsc;
 use super::anecdotes::Book;
 use super::causes::{self, Cause, Causes};
 use super::collections::Collections;
+use super::explore::{Explorer, Ids};
 use super::formulas::Formulas;
 use super::furnishings::Furnishings;
 use super::pack::Pack;
+use super::place::{self, InScene, Place};
 use super::reputation::Reputation;
 use super::stall::{self, Held, Stall};
 use super::takeoff::{self, TakeOffs};
@@ -133,6 +135,10 @@ pub struct Decoder {
     #[cfg(test)]
     pub taken_off: usize,
     causes: Causes,
+    scene: InScene,
+    explorer: Explorer,
+    /// What the explorer tells chests, oculi and regional collectibles by.
+    ids: Ids,
     /// When a client's handshake last went by (unix milliseconds).
     handshake_ms: Option<u64>,
 }
@@ -153,6 +159,8 @@ pub struct Fed {
     /// The sniffer started over: the connection the account was read from
     /// ended. Its data stays held until a new login's replaces it.
     pub reset: bool,
+    /// What the login whose connection ended still had to tell of the world, with its UID.
+    pub world: Option<(WorldNews, u32)>,
     /// The client said its version, which names the server: `CNREL…` is the
     /// Chinese client.
     pub chinese_client: Option<bool>,
@@ -368,6 +376,15 @@ impl Decoder {
                 .unwrap_or_default(),
         );
         let theater = theater::Tables::new(&pack.game_data);
+        let chests = pack.game_data.chests();
+        let ids = Ids {
+            chests: chests
+                .into_iter()
+                .flat_map(|chests| chests.keys().copied())
+                .chain(pack.collectibles.crude_chests)
+                .collect(),
+            items: pack.collectibles.items,
+        };
         let (events_tx, events_rx) = mpsc::unbounded_channel();
         Self {
             generation: sniffer.session_generation(),
@@ -397,6 +414,9 @@ impl Decoder {
             #[cfg(test)]
             taken_off: 0,
             causes: Causes::default(),
+            scene: InScene::default(),
+            explorer: Explorer::default(),
+            ids,
             handshake_ms: None,
         }
     }
@@ -481,6 +501,8 @@ impl Decoder {
             );
             self.generation = next.session_generation();
             self.sniffer = next;
+            // Another scene may have been entered with what was missed.
+            self.explorer.entered(None);
         }
         self.stall.skipped(at_ms);
     }
@@ -534,6 +556,12 @@ impl Decoder {
     fn handle(&mut self, event: SnifferEvent, at_ms: u64, fed: &mut Fed) {
         let (commands, report) = match event {
             SnifferEvent::SessionReset => {
+                // What the login still had to tell is taken, and the explorer starts over: the
+                // next connection's messages are not the word of this one's server, which what is
+                // not told yet still waited for. The time is the next connection's: what waits
+                // for time to pass goes by when this one's server last spoke.
+                fed.world = self.take_world_of_login(at_ms);
+                self.explorer.new_login(at_ms);
                 self.replacement.connection_reset();
                 self.stall = Stall::default();
                 fed.connection = true;
@@ -556,6 +584,16 @@ impl Decoder {
             fed.session_traffic = true;
         }
         fed.received |= commands.iter().any(|command| !command.sent);
+        // A new connection's server is not the one the login held waits to hear from, until its
+        // data replaces that login.
+        if fed.received && !self.replacement.is_pending() {
+            self.explorer.received(at_ms);
+        }
+        if let Some(scene) = self.scene.of_move(at_ms)
+            && let Some(position) = place::moved(&commands)
+        {
+            self.explorer.moved(Place { scene, position }, at_ms);
+        }
         let mut classified = expeditions::classify(&commands);
         commissions::fill_in(&mut classified, &commands, &self.commission_cities);
         // Wish history messages are not account data. The client's version
@@ -600,6 +638,8 @@ impl Decoder {
                     self.furnishings.new_login();
                     self.reputation.new_login();
                     self.causes.keep(false);
+                    self.scene = InScene::default();
+                    self.explorer.new_login(at_ms);
                     fed.new_login = true;
                 }
                 DataVerdict::Hold => return,
@@ -608,6 +648,16 @@ impl Decoder {
             decode::adopt_login_uid(&mut self.player_data, &verdict, report);
             expeditions_by_character(&mut classified);
             for (id, found) in &classified {
+                if let CommandMatch::SceneEntered(scene) = found {
+                    self.scene.entered(*scene, at_ms);
+                    let owner = commands
+                        .iter()
+                        .filter(|command| !command.sent)
+                        .find_map(|command| place::world_owner(&command.proto_data, *scene));
+                    let own = owner.is_some() && owner == self.uid();
+                    self.explorer.entered(own.then_some(*scene));
+                }
+                self.explorer.note(found, at_ms, &self.ids);
                 if let CommandMatch::Anecdotes(data) = found
                     && let Some(command) = commands.iter().find(|c| !c.sent && c.command_id == *id)
                 {
@@ -799,6 +849,17 @@ impl Decoder {
         self.stats.frames_since_reset().1
     }
 
+    /// What was learned of the player's own world since it was last taken, with the UID of the login
+    /// it is of, once that is known.
+    pub fn take_world_of_login(&mut self, now_ms: u64) -> Option<(WorldNews, u32)> {
+        let uid = self.uid()?;
+        if self.stall.unreadable() {
+            self.explorer.unreadable();
+        }
+        let world = self.explorer.take(now_ms);
+        (!world.is_empty()).then_some((world, uid))
+    }
+
     /// Which parts of a login's data are held.
     pub fn login_parts(&self) -> LoginParts {
         self.player_data.login_parts()
@@ -969,17 +1030,42 @@ fn twin_of(avatars: &[AvatarInfo]) -> Option<u32> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use teyvatme_game_data::AnimeGameData;
     use teyvatme_protocol::Expedition;
     use teyvatme_protocol::r#gen::protos::{Equip, Reliquary};
     use teyvatme_protocol::test_login::{LOGIN_MS, TestLogin, client_draw, initial_keys};
 
     use super::*;
+    use crate::capture::explore::tests::{ME, T, opens, opens_a_chest, underway};
+    use crate::capture::pack::Collectibles;
 
     fn decoder() -> Decoder {
         decoder_with(HashMap::new())
     }
+
+    /// A decoder whose login has a cube walked to tell, all around which had the time to come, and
+    /// another it had not.
+    pub fn with_world_news() -> Decoder {
+        let mut decoder = decoder();
+        let mut sword = Item::new();
+        sword.item_id = 11101;
+        sword.guid = (u64::from(ME.unwrap()) << 32) + 1;
+        sword.mut_equip().mut_weapon().level = 1;
+        decoder.player_data.process_items(&[sword]);
+        decoder.explorer = underway();
+        decoder.explorer.received(T + 10_000);
+        let further = Place {
+            scene: 3,
+            position: [0.0; 3],
+        };
+        decoder.explorer.moved(further, T + 9_000);
+        decoder
+    }
+
+    const CRUDE_CHESTS: [u32; 7] = [
+        70_217_020, 70_217_026, 70_217_027, 73_003_003, 70_217_046, 73_138_056, 73_176_013,
+    ];
 
     fn decoder_with(keys: HashMap<u16, Vec<u8>>) -> Decoder {
         Decoder::new(Pack {
@@ -989,8 +1075,22 @@ mod tests {
             commission_cities: HashMap::new(),
             commission_rewards: Vec::new(),
             formula_items: HashMap::new(),
+            collectibles: Collectibles {
+                crude_chests: CRUDE_CHESTS.into(),
+                ..Collectibles::default()
+            },
             item_names: Vec::new(),
         })
+    }
+
+    #[test]
+    fn a_crude_chest_is_seen_and_opened_as_any_chest() {
+        let Decoder { explorer, ids, .. } = &mut decoder();
+        for chest in CRUDE_CHESTS {
+            *explorer = underway();
+            assert!(opens(explorer, ids, chest, T + 1_000), "{chest}");
+        }
+        assert!(!opens(explorer, ids, 70_210_101, T + 2_000));
     }
 
     #[test]
@@ -1173,6 +1273,79 @@ mod tests {
         // Off and on again in one packet.
         assert_eq!(feed(std::slice::from_ref(&flower)), (true, "Lumine".into()));
         assert_eq!(feed(&[emptied(LUMINE, 1), flower]), (true, "Lumine".into()));
+    }
+
+    #[test]
+    fn a_connections_end_tells_what_its_login_still_had_and_lets_go_of_what_waits() {
+        let mut decoder = with_world_news();
+        let mut fed = Fed::default();
+        decoder.handle(SnifferEvent::SessionReset, T + 30_000, &mut fed);
+        let (news, uid) = fed.world.expect("the cube walked is told");
+        assert_eq!((Some(uid), news.walked.len()), (ME, 1));
+        // The next connection's server is heard: nothing of the cube that waited.
+        decoder.explorer.received(T + 60_000);
+        assert_eq!(decoder.take_world_of_login(T + 60_000), None);
+    }
+
+    #[test]
+    fn of_another_players_world_nothing_is_told() {
+        let mut decoder = with_world_news();
+        let mut enter = |owner: u32, at_ms: u64| {
+            let text = format!("3-{owner}-1790000000-12");
+            let proto_data = [&[0x2a, text.len() as u8], text.as_bytes()].concat();
+            let command = teyvatme_protocol::GameCommand {
+                command_id: 1,
+                header_len: 0,
+                data_len: proto_data.len() as u32,
+                proto_header: Vec::new(),
+                proto_data,
+                sent: false,
+            };
+            let report = KeyReport {
+                state: KeyState::Session,
+                recovery_failed: false,
+                login_uid: None,
+            };
+            let packet = SnifferEvent::Packet(GamePacket::Commands(vec![command]), report);
+            decoder.handle(packet, at_ms, &mut Fed::default());
+            let there = Place {
+                scene: 3,
+                position: [500.0; 3],
+            };
+            decoder.explorer.moved(there, at_ms + 5_000);
+            decoder.explorer.received(at_ms + 20_000);
+            decoder.take_world_of_login(at_ms + 20_000).is_some()
+        };
+        // On the way there the cube walked before is told.
+        assert!(enter(ME.unwrap() + 1, T + 30_000));
+        assert!(!enter(ME.unwrap() + 1, T + 60_000));
+        assert!(enter(ME.unwrap(), T + 90_000));
+    }
+
+    #[test]
+    fn a_login_that_cannot_be_read_tells_of_no_cubes() {
+        let mut decoder = with_world_news();
+        decoder.stall.set_broken();
+        assert_eq!(decoder.take_world_of_login(T + 30_000), None);
+    }
+
+    #[test]
+    fn a_new_connections_server_is_not_heard_before_its_data_replaces_the_login() {
+        use takeoff::tests::{LUMINE, emptied, message};
+        let mut decoder = with_world_news();
+        decoder.handle(SnifferEvent::SessionReset, T + 30_000, &mut Fed::default());
+        let report = KeyReport {
+            state: KeyState::Session,
+            recovery_failed: false,
+            login_uid: None,
+        };
+        // No account data: the login held stays.
+        let commands = vec![message(&emptied(LUMINE, 1))];
+        let packet = SnifferEvent::Packet(GamePacket::Commands(commands), report);
+        let mut fed = Fed::default();
+        decoder.handle(packet, T + 60_000, &mut fed);
+        assert!(fed.received && !fed.new_login);
+        assert_eq!(decoder.explorer.heard_by(u64::MAX), 0);
     }
 
     #[test]
@@ -1454,6 +1627,18 @@ mod tests {
         play.login = TestLogin::new(2_000);
         assert_eq!(play.log_in(1, false), 1);
         assert!(!play.decoder.unreadable());
+    }
+
+    #[test]
+    fn past_a_gap_a_chest_opened_is_not_taken_for_the_players() {
+        let mut play = Play::logged_in(true);
+        play.decoder.explorer = underway();
+        assert!(opens_a_chest(&mut play.decoder.explorer, T + 1_000));
+        // Another player's world may have been entered in what was missed, a scene of the same
+        // number.
+        play.miss();
+        assert!(play.receive(STALL_MESSAGES + 20) > 0);
+        assert!(!opens_a_chest(&mut play.decoder.explorer, T + 2_000));
     }
 
     #[test]

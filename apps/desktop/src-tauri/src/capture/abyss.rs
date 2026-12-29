@@ -131,7 +131,7 @@ fn floor_record(body: &[u8]) -> Option<Record> {
     for field in &fields {
         match field.value {
             Value::Bytes(_) => maps.entry(field.number).or_default().push(field),
-            Value::Fixed => return None,
+            Value::Fixed(_) => return None,
             Value::Varint(_) => {}
         }
     }

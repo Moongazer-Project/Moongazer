@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A build in the Optimizer (beta) can have extra CRIT Rate, so that what Cryo Resonance or teammates give counts towards the damage and the CRIT Rate maximum.
 - Character details show what the Witch's Homework and Witch's Revelation quests change in talents and constellations, and list the passive talent they unlock.
 - The Settings page lists its groups in a column at the left, which jumps to the group you pick.
+- While auto sync runs, the chests, oculi and other collectibles you see and collect, and the places you go, are recorded on this computer for a later map feature.
 
 ### Changed
 
