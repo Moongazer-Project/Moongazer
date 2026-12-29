@@ -14,7 +14,7 @@
 //!   does, by item id.
 //! - `collectibles.json`: the items picking up an oculus or a regional
 //!   collectible gives, by the gadget it lies in the world as, and the gadgets
-//!   that are crude chests.
+//!   that are chests, crude ones too.
 //! - `item-names.json`: the names of characters and weapons by id, in Chinese
 //!   (Simplified and Traditional), Japanese and Korean.
 //! - `pack.json`: the upstream source the keys came from, and the id of the
@@ -101,14 +101,14 @@ pub struct Pack {
     pub(super) item_names: Vec<ItemNames>,
 }
 
-/// What lies in the world that upstream's tables lack.
+/// What lies in the world to be opened or picked up.
 #[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Collectibles {
     /// The items picking up an oculus or a regional collectible gives, by its gadget.
     pub(super) items: HashMap<u32, Vec<u32>>,
-    /// The gadgets that are crude chests.
-    pub(super) crude_chests: Vec<u32>,
+    /// The gadgets that are chests, crude ones too: upstream's table lacks some.
+    pub(super) chests: Vec<u32>,
 }
 
 /// Names by id, in one language.
@@ -201,7 +201,7 @@ mod tests {
             commission_cities: b"{}",
             commission_rewards: b"[]",
             formula_items: b"{}",
-            collectibles: br#"{"items":{},"crudeChests":[]}"#,
+            collectibles: br#"{"items":{},"chests":[]}"#,
             item_names: b"[]",
         };
         format!(
@@ -234,7 +234,7 @@ mod tests {
         assert!(!pack.commission_rewards.is_empty());
         assert!(!pack.formula_items.is_empty());
         assert!(!pack.collectibles.items.is_empty());
-        assert!(!pack.collectibles.crude_chests.is_empty());
+        assert!(!pack.collectibles.chests.is_empty());
         assert!(!pack.item_names.is_empty());
     }
 

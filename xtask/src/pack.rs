@@ -18,8 +18,9 @@
 //!   formulas.
 //! - `collectibles.json`: the items picking up an oculus or a regional
 //!   collectible gives, by the gadget it lies in the world as, and the
-//!   gadgets that are crude chests, from the same data set; upstream's crate
-//!   has neither.
+//!   gadgets that are chests, crude ones too, from the same data set;
+//!   upstream's crate lacks the items, and the chests whose `jsonName` it
+//!   does not know.
 //! - `item-names.json`: the Chinese (Simplified and Traditional), Japanese
 //!   and Korean names of characters and weapons by id, from the same data
 //!   set; upstream's crate has only the English ones.

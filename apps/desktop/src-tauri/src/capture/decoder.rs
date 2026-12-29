@@ -381,7 +381,7 @@ impl Decoder {
             chests: chests
                 .into_iter()
                 .flat_map(|chests| chests.keys().copied())
-                .chain(pack.collectibles.crude_chests)
+                .chain(pack.collectibles.chests)
                 .collect(),
             items: pack.collectibles.items,
         };
@@ -1063,8 +1063,10 @@ pub(super) mod tests {
         decoder
     }
 
-    const CRUDE_CHESTS: [u32; 7] = [
+    /// The crude chests, and those of Snezhnaya upstream's table lacks, one of them without a name.
+    const PACK_CHESTS: [u32; 11] = [
         70_217_020, 70_217_026, 70_217_027, 73_003_003, 70_217_046, 73_138_056, 73_176_013,
+        73_154_020, 73_154_034, 73_154_069, 73_154_153,
     ];
 
     fn decoder_with(keys: HashMap<u16, Vec<u8>>) -> Decoder {
@@ -1076,7 +1078,7 @@ pub(super) mod tests {
             commission_rewards: Vec::new(),
             formula_items: HashMap::new(),
             collectibles: Collectibles {
-                crude_chests: CRUDE_CHESTS.into(),
+                chests: PACK_CHESTS.into(),
                 ..Collectibles::default()
             },
             item_names: Vec::new(),
@@ -1084,9 +1086,9 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn a_crude_chest_is_seen_and_opened_as_any_chest() {
+    fn a_chest_of_the_pack_is_seen_and_opened_as_any_chest() {
         let Decoder { explorer, ids, .. } = &mut decoder();
-        for chest in CRUDE_CHESTS {
+        for chest in PACK_CHESTS {
             *explorer = underway();
             assert!(opens(explorer, ids, chest, T + 1_000), "{chest}");
         }

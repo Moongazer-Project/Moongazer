@@ -20,7 +20,7 @@
 // (`[lowest, highest, reward id]`); for `capture/formulas.rs`, `<out>/formula-items.json`, the
 // crafting formula each item that teaches one does, by item id; for `capture/explore.rs`,
 // `<out>/collectibles.json`, the items picking up an oculus or a regional collectible gives, by the
-// gadget it lies in the world as, and the gadgets that are crude chests; and, for naming the items of
+// gadget it lies in the world as, and the gadgets that are chests; and, for naming the items of
 // wish records that come without an id (`capture/wishes.rs`), `<out>/item-names.json`, the names of every character and weapon
 // by id, one map for each of `NAME_LANGUAGES`, as upstream's crate has the English ones.
 
@@ -65,6 +65,22 @@ const COLLECTIBLES = {
  * Fontaine, and what Natlan, Nod-Krai and Snezhnaya have of their own. They open as other chests
  * do. */
 const CRUDE_CHESTS = [70217020, 70217026, 70217027, 73003003, 70217046, 73138056, 73176013]
+/** What the game calls its chests, with how many gadgets of type `Chest` 7.3 has by that name: with
+ * fewer, a field was renamed. Under the type are also spots to investigate, blossoms, weapons and
+ * artifacts to take and the like. Gadgets of other types by these names are fakes, or of Miliastra
+ * Wonderland. Upstream goes by `jsonName`, which leaves out 17 of these. */
+const CHESTS = {
+  "Common Chest": 37,
+  "Exquisite Chest": 34,
+  "Precious Chest": 29,
+  "Luxurious Chest": 27,
+  "Remarkable Chest": 6,
+}
+const ACHIEVEMENTS = "ExcelBinOutput/AchievementExcelConfigData.json"
+/** What sets off the achievements for opening a region's chests, but for the oldest, which list no
+ * others. They list the gadgets that count, some without a name; 7.3 has 102 of them. */
+const OPENS_CHESTS = "TRIGGER_OPEN_WORLD_CHEST"
+const MIN_COUNTED = 102
 const AVATARS = "ExcelBinOutput/AvatarExcelConfigData.json"
 const WEAPONS = "ExcelBinOutput/WeaponExcelConfigData.json"
 /** 7.2 names 169 avatars (test bodies too) and 272 weapons. */
@@ -177,9 +193,37 @@ const crudeChests = gadgets
   .map(row => row.id)
 const unnamed = CRUDE_CHESTS.filter(id => !crudeChests.includes(id))
 if (unnamed.length > 0) throw new Error(`${GADGETS}: no crude chest is named (${unnamed})`)
+const chests = new Set(crudeChests)
+const english = await textMap({ repo, commit }, "EN")
+const chestNames = new Map(
+  gadgets
+    .filter(row => row.type === "Chest")
+    .map(({ id, interactNameTextMapHash: hash }) => [id, hash ? english(hash) : ""]),
+)
+for (const [name, least] of Object.entries(CHESTS)) {
+  const named = [...chestNames.keys()].filter(id => chestNames.get(id) === name)
+  if (named.length < least) throw new Error(`${GADGETS}: only ${named.length} named ${name}`)
+  for (const id of named) chests.add(id)
+}
+const achievements = list(JSON.parse(await download(repo, commit, ACHIEVEMENTS)), ACHIEVEMENTS)
+const counted = new Set(
+  achievements
+    .map(row => record(row.triggerConfig, "triggerConfig"))
+    .filter(trigger => trigger.triggerType === OPENS_CHESTS)
+    .flatMap(trigger =>
+      String((trigger.paramList as unknown[])[0])
+        .split(";")
+        .map(Number),
+    ),
+)
+const others = [...counted].filter(id => !chestNames.has(id))
+if (others.length > 0) throw new Error(`${ACHIEVEMENTS}: not of type Chest (${others})`)
+if (counted.size < MIN_COUNTED)
+  throw new Error(`${ACHIEVEMENTS}: only ${counted.size} chests counted`)
+for (const id of counted) chests.add(id)
 await writeFile(
   join(out, "collectibles.json"),
-  `${JSON.stringify({ items: collectibles, crudeChests })}\n`,
+  `${JSON.stringify({ items: collectibles, chests: [...chests] })}\n`,
 )
 
 // Every row with a name, test entries too, as upstream reads its English ones.
@@ -210,6 +254,6 @@ console.log(
   `${tables.length} tables, ${points.filter(Boolean).length} scene point files, ` +
     `${commissions} commission cities, ${rewards.length} commission rewards, ` +
     `${taught} formula items, ${Object.keys(collectibles).length} collectible gadgets, ` +
-    `${crudeChests.length} crude chests and ` +
+    `${chests.size} chests and ` +
     `item names in ${NAME_LANGUAGES.join(", ")} of ${repo}@${commit}`,
 )
