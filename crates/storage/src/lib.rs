@@ -17,7 +17,8 @@
 //! carry that id. A batch also keeps the game's messages that led to it,
 //! until they are forgotten ([`Db::forget_causes`]).
 //!
-//! Each account's wish history is kept too ([`wishes`]).
+//! Each account's wish history is kept too ([`wishes`]), and what auto sync saw
+//! of the world it plays in ([`world`]).
 
 use std::fs;
 use std::io::{Read, Write};
@@ -35,9 +36,11 @@ use serde::Serialize;
 mod imports;
 mod live_wishes;
 mod wishes;
+mod world;
 
 pub use live_wishes::{LiveItem, LiveWish, RadianceMark};
 pub use wishes::{UgcWish, Wish, wish_read_at_key};
+pub use world::{Collectible, Cube, WorldNews};
 
 pub const FULL_SNAPSHOTS: u32 = 100;
 
@@ -62,6 +65,7 @@ const MIGRATIONS: &[Migration] = &[
     imports::create_challenge_seasons,
     wishes::create_ugc_wishes,
     live_wishes::create_live_wishes,
+    world::create_world,
 ];
 
 fn create_snapshots(tx: &Transaction<'_>) -> Result<()> {
@@ -774,9 +778,9 @@ impl Db {
 
     /// Deletes an account: every snapshot of `uid` (of no account when
     /// `None`), and `snapshots`, those without a UID the list shows under it;
-    /// the batches of their sessions, the wishes, challenge records and kept
-    /// theater seasons of `uid`, and the settings `settings` names. How many
-    /// snapshots went.
+    /// the batches of their sessions, the wishes, challenge records, kept
+    /// theater seasons and world of `uid`, and the settings `settings` names.
+    /// How many snapshots went.
     pub fn delete_account(
         &mut self,
         uid: Option<u64>,
@@ -803,6 +807,7 @@ impl Db {
         if let Some(uid) = uid {
             tx.execute("DELETE FROM settings WHERE key = ?1", [theater_key(uid)])?;
         }
+        world::delete_world(&tx, uid)?;
         for key in settings {
             tx.execute("DELETE FROM settings WHERE key = ?1", [key])?;
         }

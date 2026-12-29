@@ -913,6 +913,28 @@ fn a_v10_database_upgrades_empty_or_with_wishes_and_no_live_ones() {
 }
 
 #[test]
+fn a_v11_database_upgrades_empty_or_with_live_wishes_and_no_world() {
+    for rows in [false, true] {
+        let dir = TempDir::new(&format!("v11-{rows}"));
+        let path = dir.0.join("moongazer.db");
+        let conn = old_database(&path, 11);
+        if rows {
+            conn.execute(
+                "INSERT INTO live_wishes VALUES (1, 1000, 301, 0, 11301, 0)",
+                [],
+            )
+            .unwrap();
+        }
+        drop(conn);
+        let mut db = Db::open(&path).unwrap();
+        assert_eq!(db.live_wishes(1).unwrap().len(), usize::from(rows));
+        assert_eq!(world::tests::rows(&db), [0; 3]);
+        db.add_world_news(1, &world::tests::news(1000)).unwrap();
+        assert_eq!(world::tests::rows(&db), [1; 3]);
+    }
+}
+
+#[test]
 fn a_v4_database_upgrades_empty_or_with_rows_and_has_no_wishes() {
     for rows in [false, true] {
         let dir = TempDir::new(&format!("v4-{rows}"));
