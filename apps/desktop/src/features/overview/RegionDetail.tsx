@@ -25,7 +25,7 @@ export function RegionDetail({ region }: { region: Region }) {
   return (
     <div
       style={{ "--hue": region.hue } as CSSProperties}
-      className="relative isolate grid grid-cols-1 gap-x-6 gap-y-2 overflow-hidden rounded-[12px] bg-[color-mix(in_oklab,var(--hue)_13%,var(--overlay))] px-4 py-3 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_42%,transparent)] @[760px]/overview:grid-cols-[232px_minmax(0,1fr)]"
+      className="relative isolate grid grid-cols-1 gap-x-6 gap-y-2 overflow-hidden soft-12 bg-[color-mix(in_oklab,var(--hue)_13%,var(--overlay))] px-4 py-3 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_42%,transparent)] @[760px]/overview:grid-cols-[232px_minmax(0,1fr)]"
     >
       {art && (
         <img

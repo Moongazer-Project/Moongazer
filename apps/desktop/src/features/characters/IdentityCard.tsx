@@ -20,7 +20,7 @@ export function IdentityCard({ characterKey, obtainedAt }: Props) {
   return (
     <Panel
       aria-label={t.info}
-      className="min-h-[54px] flex-row flex-wrap items-center gap-x-[22px] gap-y-1.5 rounded-[14px] px-3.5 py-2 text-[12px] text-muted empty:hidden"
+      className="min-h-[54px] flex-row flex-wrap items-center gap-x-[22px] gap-y-1.5 soft-14 px-3.5 py-2 text-[12px] text-muted empty:hidden"
     >
       {profile?.title && <Fact label={t.identity.title}>{profile.title}</Fact>}
       {profile && element && (

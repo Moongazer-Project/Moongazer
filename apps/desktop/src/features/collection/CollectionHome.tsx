@@ -195,7 +195,7 @@ function PartCard({ of, title, part, progress, line }: Props) {
       type="button"
       onClick={() => navigate("collection", part)}
       className={cn(
-        "glass flex flex-col gap-2 rounded-[16px] border border-border bg-surface px-4 py-4",
+        "glass flex flex-col gap-2 soft-16 border border-border bg-surface px-4 py-4",
         CARD_CLICK,
       )}
     >

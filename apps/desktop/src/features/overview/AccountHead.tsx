@@ -78,7 +78,7 @@ export function AccountHead({ account, snapshot, older }: Props) {
       <div
         className={cn(
           "flex flex-none flex-col items-end gap-1",
-          account && "ml-auto rounded-[12px] px-5 py-2.5",
+          account && "ml-auto soft-12 px-5 py-2.5",
           account && (isShown ? "bg-(--name-card-strip)" : "glass-inset bg-surface-secondary"),
         )}
       >

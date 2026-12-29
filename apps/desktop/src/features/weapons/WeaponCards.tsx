@@ -50,7 +50,7 @@ function WeaponCard({ row }: { row: WeaponRow }) {
     // Cards out of view skip layout and paint, as the artifact cards do.
     <article
       className={cn(
-        "glass flex h-[78px] min-w-0 items-center gap-3 rounded-[12px] border border-border bg-surface px-3 [contain-intrinsic-size:auto_78px] [content-visibility:auto]",
+        "glass flex h-[78px] min-w-0 items-center gap-3 soft-12 border border-border bg-surface px-3 [contain-intrinsic-size:auto_78px] [content-visibility:auto]",
         tint,
         tint &&
           "bg-[image:radial-gradient(110%_150%_at_100%_0%,color-mix(in_srgb,var(--tint)_20%,transparent),transparent_62%)]",

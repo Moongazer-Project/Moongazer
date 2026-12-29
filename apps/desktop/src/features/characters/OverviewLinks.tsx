@@ -175,7 +175,7 @@ function Link({ icon: Icon, label, onPress, children }: LinkProps) {
       type="button"
       onClick={onPress}
       className={cn(
-        "glass flex h-11 min-w-0 flex-none items-center gap-1.5 whitespace-nowrap rounded-[14px] border border-border bg-surface px-3 text-[12px] text-muted",
+        "glass flex h-11 min-w-0 flex-none items-center gap-1.5 whitespace-nowrap soft-14 border border-border bg-surface px-3 text-[12px] text-muted",
         CARD_CLICK,
       )}
     >

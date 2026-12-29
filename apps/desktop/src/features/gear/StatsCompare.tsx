@@ -67,7 +67,7 @@ export function StatsCompare({ characterKey, now, next, useful, erFloor }: Props
   return (
     <section
       aria-label={t.title}
-      className="glass-inset flex min-w-0 flex-col rounded-[12px] bg-surface-secondary px-3 py-2 text-[13px]"
+      className="glass-inset flex min-w-0 flex-col soft-12 bg-surface-secondary px-3 py-2 text-[13px]"
     >
       {canFight && (
         <Segmented

@@ -127,7 +127,7 @@ function Fight({ place, fight, enemy }: FightProps) {
     return figure ? [{ key, figure }] : []
   })
   return (
-    <li className="glass-inset flex min-w-0 flex-col gap-3 rounded-[12px] bg-surface-secondary px-3.5 py-3">
+    <li className="glass-inset flex min-w-0 flex-col gap-3 soft-12 bg-surface-secondary px-3.5 py-3">
       <div className="flex items-center gap-2.5">
         {enemy && <EnemyIcon enemy={enemy} className="size-9 rounded-[8px] text-[13px]" />}
         <div className="flex min-w-0 flex-1 flex-col">

@@ -37,7 +37,7 @@ const LOOKS: Record<PartKey, { hue: string; title: string }> = {
 }
 
 const TILE =
-  "@container/part glass-inset grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 rounded-[12px] bg-surface-secondary px-3 py-2 text-left"
+  "@container/part glass-inset grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 soft-12 bg-surface-secondary px-3 py-2 text-left"
 
 /**
  * The collection, a tile each: the parts with a page show how far the account is and open that

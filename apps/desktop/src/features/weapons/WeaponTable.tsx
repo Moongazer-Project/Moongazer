@@ -27,7 +27,7 @@ export function WeaponTable({ rows }: { rows: readonly WeaponRow[] }) {
   return (
     <section
       aria-label={t.list}
-      className="glass overflow-x-auto rounded-[16px] border border-border bg-surface"
+      className="glass overflow-x-auto soft-16 border border-border bg-surface"
     >
       <div className="min-w-[760px]">
         <div className={cn(GRID, "border-(--separator) border-b px-4 py-2 text-[12px] text-muted")}>

@@ -25,7 +25,7 @@ import { noteOf } from "./TeamCard"
 import type { Listed } from "./teamGroups"
 
 const t = text.gear.party
-const CARD = "glass-inset relative flex min-w-0 flex-col rounded-[12px] p-2.5"
+const CARD = "glass-inset relative flex min-w-0 flex-col soft-12 p-2.5"
 /** The loss, in percent, that fills the bar. */
 const FULL = 25
 
@@ -240,7 +240,7 @@ export function AddCard({
       label={t.add}
       characterKeys={characterKeys}
       onPick={onPick}
-      className="btn-own-bg h-full min-h-[104px] w-full min-w-0 flex-col gap-1 rounded-[12px] border border-(--field-border) border-dashed font-normal text-[13px] text-muted transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
+      className="btn-own-bg h-full min-h-[104px] w-full min-w-0 flex-col gap-1 soft-12 border border-(--field-border) border-dashed font-normal text-[13px] text-muted transition-colors duration-200 hover:text-foreground motion-reduce:transition-none"
     >
       <Plus aria-hidden className="size-4" />
       {t.add}

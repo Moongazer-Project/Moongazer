@@ -43,7 +43,7 @@ export function ArtifactCard({ row, pick, faded }: Props) {
     <article
       aria-label={`${setName} · ${text.game.slots[artifact.slotKey]}`}
       className={cn(
-        "glass relative h-[106px] min-w-0 rounded-[12px] border border-border bg-surface [contain-intrinsic-size:auto_106px] [content-visibility:auto]",
+        "glass relative h-[106px] min-w-0 soft-12 border border-border bg-surface [contain-intrinsic-size:auto_106px] [content-visibility:auto]",
         pick?.picked && "border-accent",
       )}
     >
@@ -83,7 +83,7 @@ export function ArtifactCard({ row, pick, faded }: Props) {
           checked={pick.picked}
           onChange={pick.onToggle}
           aria-label={pick.label}
-          className="absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] focus-visible:outline-2 focus-visible:outline-(--focus) focus-visible:outline-offset-2"
+          className="absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] [corner-shape:inherit] focus-visible:outline-2 focus-visible:outline-(--focus) focus-visible:outline-offset-2"
         />
       )}
     </article>

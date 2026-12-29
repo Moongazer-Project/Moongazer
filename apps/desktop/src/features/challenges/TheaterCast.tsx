@@ -68,7 +68,7 @@ export function ArcanaTeams({ challenges }: { challenges: readonly ArcanaChallen
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: told apart by place only
               key={i}
-              className="glass-inset flex items-center gap-3 rounded-[12px] bg-surface-secondary px-3 py-2.5"
+              className="glass-inset flex items-center gap-3 soft-12 bg-surface-secondary px-3 py-2.5"
             >
               <Tip role="img" aria-label={label} content={label} className="flex flex-none">
                 <Star

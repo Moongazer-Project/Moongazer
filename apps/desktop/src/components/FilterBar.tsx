@@ -118,7 +118,7 @@ export function FilterBar({
         </div>
         <div
           className={cn(
-            "absolute inset-x-0 top-full z-20 mt-1.5 flex origin-top flex-col gap-2 rounded-[12px] border border-border bg-overlay px-3.5 py-3 shadow-(--pop-shadow) transition-[opacity,scale,visibility] duration-200 ease-(--mg-ease-soft) motion-reduce:transition-none",
+            "absolute inset-x-0 top-full z-20 mt-1.5 flex origin-top flex-col gap-2 soft-12 border border-border bg-overlay px-3.5 py-3 shadow-(--pop-shadow) transition-[opacity,scale,visibility] duration-200 ease-(--mg-ease-soft) motion-reduce:transition-none",
             !open && "pointer-events-none invisible scale-95 opacity-0",
           )}
         >

@@ -143,7 +143,7 @@ export function EnhancePanel(props: Props) {
   return (
     <section
       aria-label={t.button}
-      className="glass-inset flex min-w-0 flex-col gap-3 rounded-[12px] bg-surface-secondary p-3"
+      className="glass-inset flex min-w-0 flex-col gap-3 soft-12 bg-surface-secondary p-3"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
         <h3 className="mr-1 flex items-center gap-1.5 font-semibold text-[13px] text-foreground">

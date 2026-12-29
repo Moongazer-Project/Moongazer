@@ -84,7 +84,7 @@ export function BuildEditor(props: Props) {
   return (
     <section
       aria-label={t.editor}
-      className="glass-inset flex min-w-0 flex-col rounded-[12px] bg-surface-secondary px-3 py-1.5"
+      className="glass-inset flex min-w-0 flex-col soft-12 bg-surface-secondary px-3 py-1.5"
     >
       {build ? (
         <>

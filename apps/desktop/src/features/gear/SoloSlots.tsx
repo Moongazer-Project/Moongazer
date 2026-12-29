@@ -47,7 +47,7 @@ export function SoloSlots(props: Props) {
   return (
     <section
       aria-label={t.list}
-      className="glass-inset flex min-w-0 flex-col rounded-[12px] bg-surface-secondary px-3 py-1"
+      className="glass-inset flex min-w-0 flex-col soft-12 bg-surface-secondary px-3 py-1"
     >
       {SLOTS.map(slot => {
         const old = at(worn, slot)

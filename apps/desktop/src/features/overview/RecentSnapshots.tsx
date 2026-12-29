@@ -211,7 +211,7 @@ function Timeline({ id, session, version }: TimelineProps) {
   const shown = all ? rows : rows.slice(0, FIRST_SECONDS)
   return (
     <div id={id} className="mb-2 flex flex-col gap-1.5">
-      <ul className="glass-inset flex flex-col gap-1.5 rounded-[12px] bg-surface-secondary px-3 py-2 text-[12px]">
+      <ul className="glass-inset flex flex-col gap-1.5 soft-12 bg-surface-secondary px-3 py-2 text-[12px]">
         {state.status === "loading" && <li className="text-muted">{t.timelineLoading}</li>}
         {state.status === "failed" && (
           <li className="select-text text-(--err)">

@@ -88,7 +88,7 @@ export function OverviewTiles({ characterKey, pieces, marks, recharge, suggested
           />
         </>
       ) : (
-        <section className="glass flex items-center justify-center rounded-[14px] border border-border bg-surface px-3 py-2.5 text-[13px] text-muted min-[1000px]:col-span-3">
+        <section className="glass flex items-center justify-center soft-14 border border-border bg-surface px-3 py-2.5 text-[13px] text-muted min-[1000px]:col-span-3">
           {t.noBuild}
         </section>
       )}
@@ -223,7 +223,7 @@ function Tile(props: TileProps) {
       type="button"
       onClick={onPress}
       className={cn(
-        "glass flex h-26 min-w-0 flex-col gap-1.5 rounded-[14px] border border-border bg-surface px-3 py-2.5 min-[1400px]:h-28",
+        "glass flex h-26 min-w-0 flex-col gap-1.5 soft-14 border border-border bg-surface px-3 py-2.5 min-[1400px]:h-28",
         CARD_CLICK,
       )}
     >

@@ -82,7 +82,7 @@ export function SetList({ view }: { view: FurnishingView }) {
               onClick={() => setOpen(opened ? null : row.info.id)}
               className={cn(
                 GRID,
-                "relative cursor-pointer items-center rounded-[12px] px-3 py-2 transition-colors hover:bg-surface-secondary motion-reduce:transition-none",
+                "relative cursor-pointer items-center soft-12 px-3 py-2 transition-colors hover:bg-surface-secondary motion-reduce:transition-none",
               )}
             >
               {/* Its click is the line's; its focus ring goes around the line. */}
@@ -90,7 +90,7 @@ export function SetList({ view }: { view: FurnishingView }) {
                 type="button"
                 aria-expanded={opened}
                 aria-controls={`set-${row.info.id}`}
-                className="cursor-pointer outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[12px] focus-visible:after:outline-2 focus-visible:after:outline-(--focus) focus-visible:after:-outline-offset-2"
+                className="cursor-pointer outline-none after:pointer-events-none after:absolute after:inset-0 after:soft-12 focus-visible:after:outline-2 focus-visible:after:outline-(--focus) focus-visible:after:-outline-offset-2"
               >
                 <GameIcon
                   icon={row.info.icon}

@@ -24,7 +24,7 @@ export function DetailCard({ title, lead, aside, onPress, className, children }:
       aria-label={title}
       onClick={onPress}
       className={cn(
-        "gap-0 rounded-[14px] px-3.5 py-2.5",
+        "gap-0 soft-14 px-3.5 py-2.5",
         onPress && [
           CARD_CLICK,
           "has-focus-visible:outline-2 has-focus-visible:outline-(--focus) has-focus-visible:outline-offset-2",

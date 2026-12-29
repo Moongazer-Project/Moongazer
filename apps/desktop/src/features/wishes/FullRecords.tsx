@@ -151,7 +151,7 @@ export function FullRecords({ pool, name, records, shown, onPool, onClose }: Pro
                   className="ml-auto"
                 />
               </div>
-              <div className="max-h-[470px] overflow-y-auto rounded-[12px] border border-(--separator)">
+              <div className="max-h-[470px] overflow-y-auto soft-12 border border-(--separator)">
                 <table className="w-full border-collapse text-[13px] tabular">
                   <thead>
                     <tr>

@@ -38,11 +38,7 @@ export function MaterialCard({ row, onOpen, onPin, trend, index, drag }: Props) 
   const { key } = row
   return (
     // The margin: scrolled to, it keeps the room around it for the focus ring.
-    <li
-      {...drag?.item(index)}
-      data-glide
-      className="group relative min-w-0 scroll-m-1 rounded-[12px]"
-    >
+    <li {...drag?.item(index)} data-glide className="group relative min-w-0 scroll-m-1 soft-12">
       <button
         type="button"
         {...drag?.handle(index)}
@@ -50,7 +46,7 @@ export function MaterialCard({ row, onOpen, onPin, trend, index, drag }: Props) 
         aria-description={drag && text.materials.orderHint}
         onClick={() => onOpen(key)}
         className={cn(
-          "glass flex size-full min-w-0 flex-col gap-2 rounded-[12px] border border-border bg-surface px-3 py-2",
+          "glass flex size-full min-w-0 flex-col gap-2 soft-12 border border-border bg-surface px-3 py-2",
           CARD_CLICK,
         )}
       >

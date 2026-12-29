@@ -264,6 +264,15 @@ each frame, even when the window is minimized, and games running beside the app 
 | 16     | Cards, dialogs, notices, the empty-state dashed box                                                                                              |
 | Full   | Filter chips, switches, status dots, avatars, progress bars, info pills beside a title                                                           |
 
+The corners of 12, 14 and 16 on cards, dialogs, popovers and the boxes in them are soft: a curve
+that eases into the edges (`corner-shape: superellipse(1.5)`) on a radius a quarter larger (15,
+17.5 and 20), as the larger one looks as round. Write `soft-12`, `soft-14` or `soft-16`
+(`index.css`), not a `rounded-*`; a stylesheet of its own takes `@apply soft-12` or
+`var(--soft-12)` with `corner-shape`. A layer over such a box that inherits its radius takes its
+shape too (`rounded-[inherit] [corner-shape:inherit]`). Everything else keeps plain arcs: buttons,
+inputs, tags, avatars, item icons, pictures and full rounds. Where `corner-shape` is missing
+(Chromium before 139), the soft corners are plain arcs of 12, 14 and 16.
+
 Chart marks (bars, the wish history cells) are pictures and keep their own small radii.
 
 ### Control sizes
@@ -388,7 +397,7 @@ more, fainter for what counts less.
   the right, nothing on a line of its own under the title save the to-do card's tabs, a track as
   wide as the card (from 800 of card they sit beside the title, and its rows run in two columns).
   A block made of many small tiles (collections, achievement
-  categories) is one card whose tiles are inset boxes (`glass-inset rounded-[12px]
+  categories) is one card whose tiles are inset boxes (`glass-inset soft-12
   bg-surface-secondary`), not glass cards of their own. A tile with a ground of its own (the
   challenge cards, a region's card and details, a wish tile on the home page) has the same corners
   without `glass-inset`, and draws its own line.

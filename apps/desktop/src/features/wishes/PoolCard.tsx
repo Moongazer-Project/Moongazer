@@ -54,7 +54,7 @@ export function PoolCard({ card, view, stat, onView, onStat, onFull }: Props) {
   return (
     <section
       aria-label={card.name}
-      className="glass flex h-full min-w-0 flex-col overflow-hidden rounded-[16px] border border-border bg-surface"
+      className="glass flex h-full min-w-0 flex-col overflow-hidden soft-16 border border-border bg-surface"
     >
       <div className="flex h-12 flex-none items-center gap-1.5 border-(--separator) border-b pr-1.5 pl-4">
         <h2 className="min-w-0 flex-none truncate font-semibold text-[16px]">{card.name}</h2>

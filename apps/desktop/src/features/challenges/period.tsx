@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn"
 
 /** A box washed from its top left with `--hue`, as the overview's challenge cards are. */
 export const TINTED =
-  "rounded-[12px] bg-[image:linear-gradient(160deg,color-mix(in_oklab,var(--hue)_20%,var(--surface-secondary)),var(--surface-secondary)_64%)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_36%,var(--border))]"
+  "soft-12 bg-[image:linear-gradient(160deg,color-mix(in_oklab,var(--hue)_20%,var(--surface-secondary)),var(--surface-secondary)_64%)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_36%,var(--border))]"
 /** A bar that may still change: striped in `--bar` with its outline. */
 const HATCHED =
   "bg-[image:repeating-linear-gradient(135deg,var(--bar)_0_3px,transparent_3px_6px)] shadow-[inset_0_0_0_1px_var(--bar)]"
@@ -75,7 +75,7 @@ export function Tile({ label, gold, bar, hint, children }: TileProps) {
     <Tip
       as="div"
       content={hint}
-      className="glass-inset flex min-w-0 flex-col gap-0.5 rounded-[12px] bg-surface-secondary px-3.5 py-2.5"
+      className="glass-inset flex min-w-0 flex-col gap-0.5 soft-12 bg-surface-secondary px-3.5 py-2.5"
     >
       <dt className="truncate text-[12px] text-muted">{label}</dt>
       <dd

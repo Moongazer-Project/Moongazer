@@ -60,7 +60,7 @@ export function PresetSlot({ seat, place, characters, gear, keys, owned, onPick 
   return (
     <section
       aria-label={t.slot(place, seatName(seat))}
-      className="glass-inset flex w-full min-w-0 flex-col gap-2 rounded-[12px] bg-surface-secondary p-3"
+      className="glass-inset flex w-full min-w-0 flex-col gap-2 soft-12 bg-surface-secondary p-3"
     >
       <div className="flex min-w-0 items-center gap-2">
         <SeatFace seat={seat} isLead={place === 1} className="size-10 text-[14px]" />

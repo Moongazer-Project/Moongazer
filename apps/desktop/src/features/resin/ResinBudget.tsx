@@ -106,7 +106,7 @@ type TileProps = { of: "OriginalResin" | "CondensedResin"; children: ReactNode }
 
 function Tile({ of, children }: TileProps) {
   return (
-    <div className="glass-inset flex min-w-0 flex-col gap-1 rounded-[12px] bg-surface-secondary px-3 py-2">
+    <div className="glass-inset flex min-w-0 flex-col gap-1 soft-12 bg-surface-secondary px-3 py-2">
       <span className="flex items-center gap-1.5 text-[12px] text-muted">
         <ResinIcon of={of} className="size-[18px]" />
         <Tip content={materialData(of).name} whenCut className="min-w-0 truncate">

@@ -88,7 +88,7 @@ export function PartyPresets({ account, gear, saved }: Props) {
           {groups.map(({ lead, parties }) => (
             <li
               key={lead}
-              className="glass-inset flex min-w-0 gap-3 rounded-[12px] bg-surface-secondary py-2 pr-2 pl-3"
+              className="glass-inset flex min-w-0 gap-3 soft-12 bg-surface-secondary py-2 pr-2 pl-3"
             >
               <Lead characterKey={lead} />
               <ul className="grid min-w-0 flex-1 grid-cols-2 gap-2 min-[1000px]:grid-cols-3">

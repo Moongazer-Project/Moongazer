@@ -27,7 +27,7 @@ export function AbyssChambers({ floors }: Props) {
           return (
             <li
               key={floor}
-              className="glass-inset flex min-w-0 flex-col gap-2 rounded-[12px] bg-surface-secondary px-3.5 py-2.5"
+              className="glass-inset flex min-w-0 flex-col gap-2 soft-12 bg-surface-secondary px-3.5 py-2.5"
             >
               <p className="flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold text-[13px]">{t.floor(floor)}</span>

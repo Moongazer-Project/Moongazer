@@ -103,7 +103,7 @@ export function StygianOverview({ seasons, onPick, zone }: Props) {
               key={i}
               content={i === STYGIAN_DIFFICULTIES ? perilous : undefined}
               className={cn(
-                "glass-inset flex min-w-0 flex-col items-center gap-0.5 rounded-[12px] bg-surface-secondary px-2 py-2.5",
+                "glass-inset flex min-w-0 flex-col items-center gap-0.5 soft-12 bg-surface-secondary px-2 py-2.5",
                 count === 0 && "opacity-45 grayscale",
               )}
             >

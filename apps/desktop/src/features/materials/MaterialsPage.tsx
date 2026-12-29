@@ -220,7 +220,7 @@ function Pinned({ keys, account, compared, actions, onMove }: PinnedProps) {
     <section
       data-glide
       aria-label={t.pinned}
-      className="glass relative flex flex-col gap-2 rounded-[16px] border border-border bg-(--overlay-glass,var(--overlay)) p-3 shadow-(--pop-shadow)"
+      className="glass relative flex flex-col gap-2 soft-16 border border-border bg-(--overlay-glass,var(--overlay)) p-3 shadow-(--pop-shadow)"
     >
       <div className="flex items-baseline gap-2">
         <h2 className="font-semibold text-[16px]">{t.pinned}</h2>

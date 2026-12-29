@@ -41,7 +41,7 @@ export function PieceCard({ artifact, equipped, mark, rolls, canSwap, by }: Prop
     <PieceMenu
       artifact={artifact}
       className={cn(
-        "glass flex min-w-0 flex-col gap-2 rounded-[14px] border border-border bg-surface px-3 py-2.5",
+        "glass flex min-w-0 flex-col gap-2 soft-14 border border-border bg-surface px-3 py-2.5",
         canSwap && "border-(--ok)/55",
       )}
     >

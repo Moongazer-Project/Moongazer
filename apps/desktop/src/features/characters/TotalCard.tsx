@@ -34,7 +34,7 @@ export function TotalCard({ characterKey, pieces, marks }: Props) {
   return (
     <section
       aria-label={t.markTitle}
-      className="glass flex min-w-0 flex-col justify-between gap-1.5 rounded-[14px] border border-border bg-surface px-3 py-2.5 text-[12px]"
+      className="glass flex min-w-0 flex-col justify-between gap-1.5 soft-14 border border-border bg-surface px-3 py-2.5 text-[12px]"
     >
       <div className="flex items-center gap-1.5 text-muted">
         <Gem aria-hidden size={14} className="flex-none" />

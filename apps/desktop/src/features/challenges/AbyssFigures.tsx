@@ -42,7 +42,7 @@ export function AbyssFigures({ figures, of, book, zone }: Props) {
             <div
               key={name}
               className={cn(
-                "glass-inset flex min-w-0 flex-col gap-2 rounded-[12px] bg-surface-secondary px-3.5 py-3",
+                "glass-inset flex min-w-0 flex-col gap-2 soft-12 bg-surface-secondary px-3.5 py-3",
                 main && "col-span-2 @[640px]/detail:col-span-1 @[640px]/detail:row-span-2",
               )}
             >

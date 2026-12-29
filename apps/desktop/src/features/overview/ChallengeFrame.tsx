@@ -59,7 +59,7 @@ export function ChallengeFrame(props: FrameProps) {
     <section
       aria-label={name}
       style={{ "--hue": hue } as CSSProperties}
-      className="@container/challenge flex min-w-0 flex-col rounded-[12px] bg-[image:linear-gradient(160deg,color-mix(in_oklab,var(--hue)_20%,var(--surface-secondary)),var(--surface-secondary)_64%)] px-4 pt-3.5 pb-2 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_36%,var(--border))]"
+      className="@container/challenge flex min-w-0 flex-col soft-12 bg-[image:linear-gradient(160deg,color-mix(in_oklab,var(--hue)_20%,var(--surface-secondary)),var(--surface-secondary)_64%)] px-4 pt-3.5 pb-2 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_36%,var(--border))]"
     >
       <div className="flex items-center gap-2 whitespace-nowrap">
         <span className="grid size-6 flex-none place-items-center rounded-[6px] bg-[color-mix(in_oklab,var(--hue)_24%,transparent)] text-(--hue)">

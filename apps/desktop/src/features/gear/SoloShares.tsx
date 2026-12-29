@@ -59,7 +59,7 @@ export function SoloShares({ solo, swaps }: Props) {
   return (
     <section
       aria-label={title}
-      className="glass-inset flex min-w-0 flex-col gap-2 rounded-[12px] bg-surface-secondary px-3 py-2 text-[13px]"
+      className="glass-inset flex min-w-0 flex-col gap-2 soft-12 bg-surface-secondary px-3 py-2 text-[13px]"
     >
       <header className="flex min-h-[22px] flex-wrap items-center gap-x-3">
         <strong className="font-semibold">{title}</strong>

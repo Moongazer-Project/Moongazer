@@ -106,7 +106,7 @@ export function CalcTargets({ account, targets, onTargets, odds }: Props) {
           <div
             key={target.id}
             {...drag.item(index)}
-            className="grid grid-cols-[18px_56px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-[12px] border border-border bg-surface-secondary px-3 py-2"
+            className="grid grid-cols-[18px_56px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 soft-12 border border-border bg-surface-secondary px-3 py-2"
           >
             <button
               type="button"
@@ -282,7 +282,7 @@ function Picker({
                       setQuery("")
                       onPick(CUSTOM)
                     }}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-[12px] p-1.5 hover:bg-default/60"
+                    className="flex cursor-pointer flex-col items-center gap-1 soft-12 p-1.5 hover:bg-default/60"
                   >
                     <GameIcon
                       icon={undefined}
@@ -301,7 +301,7 @@ function Picker({
                       setQuery("")
                       onPick(item.itemId)
                     }}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-[12px] p-1.5 hover:bg-default/60"
+                    className="flex cursor-pointer flex-col items-center gap-1 soft-12 p-1.5 hover:bg-default/60"
                   >
                     <GameIcon
                       icon={item.icon}

@@ -128,7 +128,7 @@ function SyncStage() {
       {...tip.props}
       type="button"
       onClick={() => useCaptureStore.getState().setPanelOpen(true)}
-      className="flex max-w-full cursor-pointer flex-col items-center gap-1 rounded-[12px] px-4 py-2 transition-colors duration-150 hover:bg-default/60 motion-reduce:transition-none"
+      className="flex max-w-full cursor-pointer flex-col items-center gap-1 soft-12 px-4 py-2 transition-colors duration-150 hover:bg-default/60 motion-reduce:transition-none"
     >
       <StatusDot tone={side.tone} halo className="font-normal">
         {t.syncStage(side.label)}

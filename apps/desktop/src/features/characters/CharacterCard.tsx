@@ -47,7 +47,7 @@ export function CharacterCard({ character, info, friendship }: Props) {
       onClick={() => navigate("characters", character.key)}
       style={{ "--el": element && `var(--el-${element})` } as CSSProperties}
       className={cn(
-        "glass relative isolate flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[12px] border border-border bg-surface pt-3 pr-3.5 pb-2.5 pl-3",
+        "glass relative isolate flex min-w-0 flex-col gap-2.5 overflow-hidden soft-12 border border-border bg-surface pt-3 pr-3.5 pb-2.5 pl-3",
         isShown &&
           "dark border-(--art-line) text-foreground [--accent-text:var(--name-card-accent)] [--muted:var(--name-card-muted)]",
         element &&

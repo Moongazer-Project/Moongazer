@@ -91,7 +91,7 @@ export function MemberDetails(props: MemberProps) {
       : undefined
   const boxed = kept || listed.lower
   return (
-    <div className="mb-2 flex flex-col gap-3 rounded-[12px] border border-border bg-surface p-4">
+    <div className="mb-2 flex flex-col gap-3 soft-12 border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <strong className="mr-1 font-semibold text-[14px]">
           {entryName((next ?? now).title ?? (next ?? now).entry)}
@@ -126,7 +126,7 @@ export function MemberDetails(props: MemberProps) {
       <div className="grid items-start gap-3 min-[1180px]:grid-cols-[minmax(0,1fr)_264px]">
         <section
           aria-label={text.gear.pieces.list}
-          className="glass-inset flex min-w-0 flex-col rounded-[12px] bg-surface-secondary px-3 py-1"
+          className="glass-inset flex min-w-0 flex-col soft-12 bg-surface-secondary px-3 py-1"
         >
           {SLOTS.map(slot => {
             const old = at(worn, slot)

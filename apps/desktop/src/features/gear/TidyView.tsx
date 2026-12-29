@@ -107,7 +107,7 @@ export function TidyView({ uid, ...props }: Props) {
       ) : error !== null ? (
         <EmptyState>{text.gear.team.failed}</EmptyState>
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-[16px] border border-border border-dashed px-4 py-10 text-[13px] text-muted">
+        <div className="flex flex-col items-center gap-3 soft-16 border border-border border-dashed px-4 py-10 text-[13px] text-muted">
           <p className="tabular">{t.working(formatNumber(done), formatNumber(total))}</p>
           <Bar value={done / total} className="w-60" />
         </div>

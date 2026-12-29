@@ -81,7 +81,7 @@ export function WishTile({ wish, now, showLeft, wide }: Props) {
       content={[full, all, wish.detail, noticePeriod(wish)].filter(Boolean).join("\n")}
       style={{ "--c": tone } as CSSProperties}
       className={cn(
-        "relative flex min-w-0 overflow-hidden rounded-[12px] border border-border bg-[image:linear-gradient(100deg,color-mix(in_oklab,var(--c)_14%,var(--surface-secondary)),color-mix(in_oklab,var(--c)_42%,var(--surface-secondary)))]",
+        "relative flex min-w-0 overflow-hidden soft-12 border border-border bg-[image:linear-gradient(100deg,color-mix(in_oklab,var(--c)_14%,var(--surface-secondary)),color-mix(in_oklab,var(--c)_42%,var(--surface-secondary)))]",
         wide && "col-span-2",
       )}
     >

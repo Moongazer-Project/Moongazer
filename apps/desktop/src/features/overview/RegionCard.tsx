@@ -41,7 +41,7 @@ export function RegionCard({ region, open, controls, order, onToggle }: Props) {
       onClick={onToggle}
       style={{ "--hue": region.hue, order } as CSSProperties}
       className={cn(
-        "dark @container/land relative isolate mb-2 flex min-h-[100px] min-w-0 cursor-pointer flex-col justify-between gap-1.5 overflow-hidden rounded-[12px] bg-[color-mix(in_oklab,var(--hue)_38%,var(--art-ground))] px-3 py-2 text-left text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_50%,transparent)] transition-shadow duration-200 ease-[ease] [--muted:var(--name-card-muted)] hover:shadow-[inset_0_0_0_1px_var(--hue)] focus-visible:outline-2 focus-visible:outline-(--focus) focus-visible:outline-offset-2 motion-reduce:transition-none",
+        "dark @container/land relative isolate mb-2 flex min-h-[100px] min-w-0 cursor-pointer flex-col justify-between gap-1.5 overflow-hidden soft-12 bg-[color-mix(in_oklab,var(--hue)_38%,var(--art-ground))] px-3 py-2 text-left text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_50%,transparent)] transition-shadow duration-200 ease-[ease] [--muted:var(--name-card-muted)] hover:shadow-[inset_0_0_0_1px_var(--hue)] focus-visible:outline-2 focus-visible:outline-(--focus) focus-visible:outline-offset-2 motion-reduce:transition-none",
         open && "outline-(--hue) outline-2 outline-offset-1",
       )}
     >

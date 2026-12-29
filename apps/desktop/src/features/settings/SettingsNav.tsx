@@ -192,7 +192,7 @@ export function SettingsNav({ label, groups, current, onPick }: Props) {
         }}
         className={cn(
           // As tall as the window leaves under the title bar (33) and the page's padding.
-          "mg-rail glass max-h-[calc(100dvh-81px)] w-max overflow-y-auto rounded-[16px] border border-border bg-(--overlay-glass,var(--overlay)) p-2 shadow-(--pop-shadow)",
+          "mg-rail glass max-h-[calc(100dvh-81px)] w-max overflow-y-auto soft-16 border border-border bg-(--overlay-glass,var(--overlay)) p-2 shadow-(--pop-shadow)",
           "[--names-gap:0px] [--names:0fr] data-rested:hover:[--names-gap:8px] data-rested:hover:[--names:1fr] has-[:focus-visible]:[--names-gap:8px] has-[:focus-visible]:[--names:1fr]",
           "@[760px]/settings:min-w-44 @[760px]/settings:bg-surface @[760px]/settings:shadow-none @[760px]/settings:[--names-gap:8px] @[760px]/settings:[--names:1fr]",
         )}

@@ -147,7 +147,7 @@ export function WishCalc({ pools, account, fate }: Props) {
         className="grid items-start gap-4 [grid-template-columns:300px_minmax(0,1fr)] max-[860px]:grid-cols-1"
       >
         <Panel className="gap-3 p-4">
-          <div className="flex flex-col gap-0.5 rounded-[12px] bg-(--accent-soft) px-3 py-3">
+          <div className="flex flex-col gap-0.5 soft-12 bg-(--accent-soft) px-3 py-3">
             <span className="text-[12px] text-muted">{t.total}</span>
             <span className="flex items-baseline gap-1.5">
               <span className="font-semibold text-[32px] leading-[1.1] tabular">

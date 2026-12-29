@@ -140,7 +140,7 @@ export function HistoryView({ account }: { account: Account | undefined }) {
       </div>
       <section
         aria-label={t.table}
-        className="glass flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-[16px] border border-border bg-surface"
+        className="glass flex min-h-[240px] flex-1 flex-col overflow-hidden soft-16 border border-border bg-surface"
       >
         <div
           {...handlers}

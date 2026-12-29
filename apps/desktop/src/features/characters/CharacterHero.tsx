@@ -41,7 +41,7 @@ export function CharacterHero({ character, quests, friendship }: Props) {
     <section
       aria-label={name}
       style={{ "--el": element ? `var(--el-${element})` : "var(--accent)" } as CSSProperties}
-      className="dark relative isolate grid h-[104px] grid-cols-[minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-2 overflow-hidden rounded-[14px] border border-border bg-[image:linear-gradient(160deg,color-mix(in_srgb,var(--el)_43%,black),color-mix(in_srgb,var(--el)_12%,var(--art-ground))_55%,var(--background))] py-4 pr-4 pl-[248px] text-foreground min-[1200px]:sticky min-[1200px]:top-[calc(24px/var(--zoom,1))] min-[1200px]:flex min-[1200px]:h-(--pane) min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-0"
+      className="dark relative isolate grid h-[104px] grid-cols-[minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-2 overflow-hidden soft-14 border border-border bg-[image:linear-gradient(160deg,color-mix(in_srgb,var(--el)_43%,black),color-mix(in_srgb,var(--el)_12%,var(--art-ground))_55%,var(--background))] py-4 pr-4 pl-[248px] text-foreground min-[1200px]:sticky min-[1200px]:top-[calc(24px/var(--zoom,1))] min-[1200px]:flex min-[1200px]:h-(--pane) min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-0"
     >
       <Art characterKey={character.key} />
       <div className="flex min-w-0 items-center gap-2 min-[1200px]:bg-(image:--art-shade-top) min-[1200px]:px-3.5 min-[1200px]:pt-3 min-[1200px]:pb-8">
