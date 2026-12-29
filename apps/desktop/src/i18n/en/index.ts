@@ -348,7 +348,7 @@ export const en: Text = {
     deleteSyncing: "This account is syncing. Stop sync to delete it.",
     deleteTitle: "Delete this account?",
     deleteBody: (name: string, uid: string, snapshots: number) =>
-      `All ${snapshots.toLocaleString("en-US")} ${plural(snapshots, "snapshot", "snapshots")} of "${name}" (UID ${uid}), its sync timeline (with the game messages behind its changes), its wish records, and its planner, to-do and reminder settings will be deleted. This cannot be undone.`,
+      `All ${snapshots.toLocaleString("en-US")} ${plural(snapshots, "snapshot", "snapshots")} of "${name}" (UID ${uid}), its sync timeline (with the game messages behind its changes), its wish records, its past challenge records, its records of chests and other collectibles and of the places you have been, and its planner, to-dos, builds and parties, pinned items and reminder settings will be deleted. This cannot be undone.`,
     deleteFailed: "Failed to delete",
     deleteReading:
       "Wish records are being read or imported. Wait for that to finish, then try again.",

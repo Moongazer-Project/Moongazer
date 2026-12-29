@@ -335,7 +335,7 @@ export const zh = {
     deleteSyncing: "此账号正在同步，请先停止同步",
     deleteTitle: "删除此账号？",
     deleteBody: (name: string, uid: string, snapshots: number) =>
-      `将删除「${name}」（UID ${uid}）的全部 ${snapshots.toLocaleString("en-US")} 份快照、同步时间线（含引起变化的游戏消息）、祈愿记录，以及此账号的规划、待办和提醒设置。删除后无法恢复。`,
+      `将删除「${name}」（UID ${uid}）的全部 ${snapshots.toLocaleString("en-US")} 份快照、同步时间线（含引起变化的游戏消息）、祈愿记录、往期挑战记录、宝箱等收集物和走过地方的记录，以及此账号的规划、待办、配装方案和队伍、关注的物品和提醒设置。删除后无法恢复。`,
     deleteFailed: "删除失败",
     deleteReading: "正在读取或导入祈愿记录，请等结束后再删除。",
   },
