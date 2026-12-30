@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { Lock } from "lucide-react"
+import { memo } from "react"
 import { GameIcon } from "@/components/GameIcon"
 import { iconTone } from "@/components/RarityChip"
 import { Tip } from "@/components/Tip"
@@ -43,7 +44,10 @@ export function WeaponTable({ rows }: { rows: readonly WeaponRow[] }) {
   )
 }
 
-function Row({ row }: { row: WeaponRow }) {
+/** Rows already drawn are skipped when the next batch is added. */
+const Row = memo(WeaponTableRow)
+
+function WeaponTableRow({ row }: { row: WeaponRow }) {
   const { weapon, rarity } = row
   return (
     <div

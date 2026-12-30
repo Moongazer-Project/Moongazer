@@ -22,7 +22,8 @@ import { useEmptyBody } from "@/features/overview/emptyBody"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
-import { useCurrentAccount } from "@/stores/accountStore"
+import { type KeptBatches, useBatches, windowful } from "@/lib/useBatches"
+import { useAccountStore, useCurrentAccount } from "@/stores/accountStore"
 import {
   type CharacterFilters,
   type CharacterSort,
@@ -39,6 +40,8 @@ import { countWith, type ListInfos, visibleCharacters } from "./order"
 
 const t = text.characters
 const RARITIES = [5, 4] as const
+/** A card at its narrowest and its height, each with the gap after it, in px. */
+const CARD = [302, 142] as const
 const SORTS: readonly CharacterSort[] = ["level", "rarity", "constellation", "mark"]
 const VIEWS: readonly { value: CharacterView; label: string; icon: LucideIcon }[] = [
   { value: "cards", label: text.views.cards, icon: LayoutGrid },
@@ -50,7 +53,7 @@ const VIEWS: readonly { value: CharacterView; label: string; icon: LucideIcon }[
  * or row per character. Blocks are direct children of the page's root so
  * they rise in one after another.
  */
-export function CharacterList() {
+export function CharacterList({ batches }: { batches: KeptBatches }) {
   const snapshots = useSnapshotStore(s => s.snapshots)
   const loadError = useSnapshotStore(s => s.loadError)
   const emptyBody = useEmptyBody()
@@ -83,14 +86,19 @@ export function CharacterList() {
         (account.characters.length === 0 ? (
           <EmptyState>{t.empty}</EmptyState>
         ) : (
-          <Characters account={account} />
+          <Characters account={account} batches={batches} />
         ))}
     </div>
   )
 }
 
-/** The toolbar and the cards or rows, or a note when the filters leave none. */
-function Characters({ account }: { account: Account }) {
+/**
+ * The toolbar and the cards or rows, drawn in batches as the page scrolls, or a note when the
+ * filters leave none.
+ */
+function Characters({ account, batches }: { account: Account; batches: KeptBatches }) {
+  const token = useAccountStore(s => s.shownAccount)
+  const chosen = useAccountStore(s => s.shownSelected)
   const filters = useCharacterListStore(s => s.filters)
   const sort = useCharacterListStore(s => s.sort)
   const view = useCharacterListStore(s => s.view)
@@ -105,6 +113,10 @@ function Characters({ account }: { account: Account }) {
     () => filterGroups(account.characters, filters, infos),
     [account, filters, infos],
   )
+  const { visible, more, sentinel } = useBatches(shown, [token, chosen, filters, sort, view], {
+    first: view === "cards" ? windowful(...CARD) : undefined,
+    kept: batches,
+  })
   const { setFilters, setSort, setView, reset } = useCharacterListStore.getState()
   return (
     <>
@@ -136,10 +148,10 @@ function Characters({ account }: { account: Account }) {
       {shown.length === 0 ? (
         <EmptyState action={<ClearFilters onPress={reset} />}>{t.none}</EmptyState>
       ) : view === "list" ? (
-        <CharacterTable characters={shown} infos={infos} friendships={friendships} />
+        <CharacterTable characters={visible} infos={infos} friendships={friendships} />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3">
-          {shown.map(character => {
+          {visible.map(character => {
             const info = infos.get(character.key)
             return (
               info && (
@@ -154,6 +166,7 @@ function Characters({ account }: { account: Account }) {
           })}
         </div>
       )}
+      {more && <div ref={sentinel} aria-hidden className="h-px" />}
     </>
   )
 }

@@ -19,7 +19,8 @@ import { WEAPON_TYPE_ICONS, WEAPON_TYPES } from "@/domain/elements"
 import { useEmptyBody } from "@/features/overview/emptyBody"
 import { text } from "@/i18n"
 import { formatNumber } from "@/lib/format"
-import { useCurrentAccount } from "@/stores/accountStore"
+import { useBatches, windowful } from "@/lib/useBatches"
+import { useAccountStore, useCurrentAccount } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { useWeaponListStore, type WeaponFilters, type WeaponView } from "@/stores/weaponListStore"
 import { countWith, visibleWeapons, WEAPON_SORTS, type WeaponRow, weaponRows } from "./order"
@@ -27,6 +28,8 @@ import { WeaponCards } from "./WeaponCards"
 import { WeaponTable } from "./WeaponTable"
 
 const t = text.weapons
+/** A card at its narrowest and its height, each with the gap after it, in px. */
+const CARD = [262, 90] as const
 
 const VIEWS: readonly { value: WeaponView; label: string; icon: LucideIcon }[] = [
   { value: "cards", label: text.views.cards, icon: LayoutGrid },
@@ -69,8 +72,10 @@ function subtitle(rows: readonly WeaponRow[]) {
   return t.summary(formatNumber(equipped), formatNumber(rows.length))
 }
 
-/** The toolbar and the table or the cards. */
+/** The toolbar and the table or the cards, drawn in batches as the page scrolls. */
 function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
+  const token = useAccountStore(s => s.shownAccount)
+  const chosen = useAccountStore(s => s.shownSelected)
   const stored = useWeaponListStore(s => s.filters)
   const sort = useWeaponListStore(s => s.sort)
   const desc = useWeaponListStore(s => s.desc)
@@ -89,6 +94,9 @@ function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
     [rows, filters, sort, desc],
   )
   const groups = useMemo(() => filterGroups(rows, rarities, filters), [rows, rarities, filters])
+  const { visible, more, sentinel } = useBatches(shown, [token, chosen, stored, sort, desc, view], {
+    first: view === "cards" ? windowful(...CARD) : undefined,
+  })
   const { setFilters, setSort, setDesc, setView, reset } = useWeaponListStore.getState()
   const { equip, query, ...others } = filters
   const searched = query.trim() !== ""
@@ -123,15 +131,16 @@ function Weapons({ rows }: { rows: readonly WeaponRow[] }) {
       </FilterBar>
       {shown.length > 0 ? (
         view === "cards" ? (
-          <WeaponCards rows={shown} />
+          <WeaponCards rows={visible} />
         ) : (
-          <WeaponTable rows={shown} />
+          <WeaponTable rows={visible} />
         )
       ) : onlyFree ? (
         <EmptyState>{t.allEquipped}</EmptyState>
       ) : (
         <EmptyState action={<ClearFilters onPress={reset} />}>{t.none}</EmptyState>
       )}
+      {more && <div ref={sentinel} aria-hidden className="h-px" />}
     </>
   )
 }
