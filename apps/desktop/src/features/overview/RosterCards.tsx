@@ -29,7 +29,7 @@ const STARS: Record<number, string> = {
 }
 /** The four bands' colors, the best first. */
 const FILLS = [
-  "bg-(--gold-fg)",
+  "bg-(--gold-fill)",
   "bg-(--accent-hover)",
   "bg-[color-mix(in_oklab,var(--accent-hover)_45%,var(--surface-tertiary))]",
   "bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)]",

@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn"
 
 const TONES = {
   accent: "bg-accent",
-  gold: "bg-(--gold-fg)",
+  gold: "bg-(--gold-fill)",
   muted: "bg-muted",
   ok: "bg-(--ok)",
   warn: "bg-(--warn)",
