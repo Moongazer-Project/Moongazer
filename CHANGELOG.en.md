@@ -77,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed character icons covering the text beside them in the details on the Optimizer's Tidy up tab.
 - Fixed the wrong icon and rarity of Delicious Golden Crab in the Inventory.
 - The confirmation for deleting an account now also names the past challenge records, builds and parties, and other things deleted with it.
+- Fixed the animations of some buttons and dialogs not playing.
 
 ## [0.8.4] - 2026-12-24
 
