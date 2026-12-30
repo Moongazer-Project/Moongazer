@@ -14,6 +14,7 @@ import { navigate } from "@/lib/route"
 import { useNow } from "@/lib/useNow"
 import { useNewestAccount } from "@/stores/accountStore"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
+import { usePublicDataStore } from "@/stores/publicDataStore"
 import { BoardTimeline, Timeline } from "./EventTimeline"
 
 const t = text.home.notices
@@ -27,6 +28,8 @@ export function TimelinePage({ group }: { group: AccountGroup }) {
   const now = useNow()
   const { uid } = group
   const { account, snapshot } = useNewestAccount(group)
+  // Which wish a notice is of, and its items, come from the wish data.
+  usePublicDataStore(s => s.wishes)
   const notices = shownNotices(useNotices(uid), now)
   const fetchedAt = useNoticeStore(s => s.fetchedAt)
   const failed = useNoticeStore(s => s.failed)

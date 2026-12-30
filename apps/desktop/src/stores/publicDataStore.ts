@@ -6,6 +6,7 @@ import { create } from "zustand"
 import { BUNDLED_PRESETS, setPresets } from "@/domain/gear"
 import { BUNDLED_PARTY_PRESETS, partySourceFrom, setPartySource } from "@/domain/gearPartyPresets"
 import { presetsFrom } from "@/domain/gearPresets"
+import { BUNDLED_WISHES, setWishTable, wishTableFrom } from "@/domain/wishTable"
 import {
   type Dataset,
   type Guides,
@@ -13,6 +14,7 @@ import {
   onManifestCheck,
   publicIndex,
 } from "@/lib/backend/publicData"
+import { reportUiError } from "@/lib/backend/uiErrors"
 import { useVisible } from "@/lib/useVisible"
 
 const RETRY = 5 * 60 * 1000
@@ -24,29 +26,47 @@ type State = {
   presets: string
   /** The version of the recommended parties gone by; domain/gearPartyPresets.ts holds them. */
   teams: string
+  /** The version of the wish data gone by; domain/wishTable.ts holds it. */
+  wishes: string
   reading: Record<Dataset, boolean>
   failed: Record<Dataset, boolean>
   load: (kind: Dataset, check?: number) => Promise<void>
 }
 
-const lastCheck = { spincrystals: -1, characters: -1, gear: -1, teams: -1 }
-const nextRead = { spincrystals: 0, characters: 0, gear: 0, teams: 0 }
-const NONE = { spincrystals: false, characters: false, gear: false, teams: false }
+const lastCheck = { spincrystals: -1, characters: -1, gear: -1, teams: -1, wishes: -1 }
+const nextRead = { spincrystals: 0, characters: 0, gear: 0, teams: 0, wishes: 0 }
+const NONE = { spincrystals: false, characters: false, gear: false, teams: false, wishes: false }
 
-type Held = Pick<State, "markers" | "guides" | "presets" | "teams">
-const isHeld = (kind: Dataset, { markers, guides, presets, teams }: Held) =>
+type Held = Pick<State, "markers" | "guides" | "presets" | "teams" | "wishes">
+const isHeld = (kind: Dataset, { markers, guides, presets, teams, wishes }: Held) =>
   kind === "gear"
     ? presets !== BUNDLED_PRESETS.version
     : kind === "teams"
       ? teams !== BUNDLED_PARTY_PRESETS.version
-      : Object.keys(kind === "spincrystals" ? markers : guides).length > 0
+      : kind === "wishes"
+        ? wishes !== BUNDLED_WISHES.version
+        : Object.keys(kind === "spincrystals" ? markers : guides).length > 0
 
-/** What an index changes; the default gear builds and the recommended parties are gone by at once. */
+/**
+ * What an index changes; the default gear builds, the recommended parties and the wish data are
+ * gone by at once.
+ */
 function taken(index: NonNullable<Awaited<ReturnType<typeof publicIndex>>>): Partial<Held> {
   if ("teams" in index) {
     const teams = partySourceFrom(index.teams)
     setPartySource(teams)
     return { teams: teams.version }
+  }
+  if ("wishes" in index) {
+    try {
+      const wishes = wishTableFrom(index.wishes)
+      setWishTable(wishes)
+      return { wishes: wishes.version }
+    } catch (error) {
+      // Those gone by stay. Nothing the player can see to, so it only goes to the log.
+      void reportUiError(error)
+      return {}
+    }
   }
   if (!("gear" in index)) return index
   const presets = presetsFrom(index.gear)
@@ -61,6 +81,7 @@ export const usePublicDataStore = create<State>((set, get) => ({
   guides: {},
   presets: BUNDLED_PRESETS.version,
   teams: BUNDLED_PARTY_PRESETS.version,
+  wishes: BUNDLED_WISHES.version,
   reading: NONE,
   failed: NONE,
   load: async (kind, check = get().check) => {
@@ -96,7 +117,7 @@ export function watchPublicData() {
   }).catch(() => {
     // The next visit can still read the manifest directly through the backend.
     usePublicDataStore.setState({
-      failed: { spincrystals: true, characters: true, gear: true, teams: true },
+      failed: { spincrystals: true, characters: true, gear: true, teams: true, wishes: true },
     })
   })
 }

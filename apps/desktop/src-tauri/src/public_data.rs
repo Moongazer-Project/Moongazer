@@ -36,6 +36,12 @@ pub enum Dataset {
     Characters,
     Gear,
     Teams,
+    /// The wish banners, with their names in Chinese.
+    #[serde(rename = "zh.wishes")]
+    ZhWishes,
+    /// The same, with their names in English.
+    #[serde(rename = "en.wishes")]
+    EnWishes,
 }
 
 impl Dataset {
@@ -45,6 +51,8 @@ impl Dataset {
             Self::Characters => "guides/characters",
             Self::Gear => "gear/presets",
             Self::Teams => "gear/teams",
+            Self::ZhWishes => "zh/wishes",
+            Self::EnWishes => "en/wishes",
         }
     }
 
@@ -54,6 +62,8 @@ impl Dataset {
             Self::Characters => "characters",
             Self::Gear => "gear presets",
             Self::Teams => "gear teams",
+            Self::ZhWishes => "wishes in Chinese",
+            Self::EnWishes => "wishes in English",
         }
     }
 
@@ -63,7 +73,14 @@ impl Dataset {
             Self::Characters => "characters.json",
             Self::Gear => "gear-presets.json",
             Self::Teams => "gear-teams.json",
+            Self::ZhWishes => "zh-wishes.json",
+            Self::EnWishes => "en-wishes.json",
         }
+    }
+
+    /// The app comes with a copy of its own.
+    fn bundled(self) -> bool {
+        !matches!(self, Self::Spincrystals | Self::Characters)
     }
 }
 
@@ -99,6 +116,12 @@ pub enum Index {
         /// As received, like the presets, and in the server's order.
         teams: Vec<serde_json::Value>,
     },
+    Wishes {
+        version: String,
+        updated_at: String,
+        /// As received, like the presets.
+        wishes: serde_json::Map<String, serde_json::Value>,
+    },
 }
 
 fn valid_id(value: &str) -> bool {
@@ -120,7 +143,8 @@ impl Index {
         let (Self::Map { version, .. }
         | Self::Characters { version, .. }
         | Self::Gear { version, .. }
-        | Self::Teams { version, .. }) = self;
+        | Self::Teams { version, .. }
+        | Self::Wishes { version, .. }) = self;
         version
     }
 
@@ -128,7 +152,8 @@ impl Index {
         let (Self::Map { updated_at, .. }
         | Self::Characters { updated_at, .. }
         | Self::Gear { updated_at, .. }
-        | Self::Teams { updated_at, .. }) = self;
+        | Self::Teams { updated_at, .. }
+        | Self::Wishes { updated_at, .. }) = self;
         chrono::DateTime::parse_from_rfc3339(updated_at).ok()
     }
 
@@ -163,6 +188,9 @@ impl Index {
             }
             (Dataset::Teams, Self::Teams { teams, .. }) => {
                 !teams.is_empty() && matches_version(self.version(), teams)
+            }
+            (Dataset::ZhWishes | Dataset::EnWishes, Self::Wishes { wishes, .. }) => {
+                !wishes.is_empty() && matches_version(self.version(), wishes)
             }
             _ => false,
         }
@@ -395,8 +423,8 @@ async fn load_index(
     }
     slot.save(path, kind);
     let expected = service.target(kind, slot.cached.as_ref(), notify).await;
-    // These come with the app, so a server that does not list them is not asked on the chance.
-    if expected.is_none() && matches!(kind, Dataset::Gear | Dataset::Teams) && service.lacks(kind) {
+    // A server that does not list what comes with the app is not asked on the chance.
+    if expected.is_none() && kind.bundled() && service.lacks(kind) {
         return Ok(None);
     }
     let url = service

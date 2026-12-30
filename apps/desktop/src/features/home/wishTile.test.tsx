@@ -2,10 +2,11 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { lookup } from "@/domain/names"
 import type { ShownNotice } from "@/domain/notices"
 import { itemIdOf } from "@/domain/wishes"
+import { BUNDLED_WISHES, setWishTable } from "@/domain/wishTable"
 import { text } from "@/i18n"
 import { WishTile } from "./WishTile"
 
@@ -35,6 +36,8 @@ const tile = (notice: ShownNotice, wide = false, showLeft = false) =>
 const name = (kind: "characters" | "weapons", key: string) => lookup(kind, key).name
 const count = (markup: string, part: string) => markup.split(part).length - 1
 
+afterEach(() => setWishTable(BUNDLED_WISHES))
+
 describe("a wish's tile", () => {
   it("names a character wish by its character, over their splash art", () => {
     const markup = tile(wish(301, [id("characters", "HuTao")]))
@@ -49,6 +52,18 @@ describe("a wish's tile", () => {
     expect(markup).toContain(`${names.join(text.tasks.detail.separator)}</b>`)
     expect(markup).toContain("UI_Gacha_AvatarImg_Furina")
     expect(markup).not.toContain("UI_Gacha_AvatarImg_Hutao")
+  })
+
+  it("names a character wish itself when it has characters newer than the names", () => {
+    const items = { ...BUNDLED_WISHES.items, 99000001: "c:FakeHero" }
+    setWishTable({ ...BUNDLED_WISHES, items })
+    for (const fives of [[99_000_001], [id("characters", "HuTao"), 99_000_001]]) {
+      const markup = tile(wish(301, fives))
+      expect(markup).toContain("Fake</b>")
+      expect(markup).not.toContain("FakeHero</b>")
+      // Once in the tile, not in the smaller line below as well.
+      expect(count(markup, ">Fake<")).toBe(1)
+    }
   })
 
   it("names a weapon wish itself, its weapons under the name", () => {

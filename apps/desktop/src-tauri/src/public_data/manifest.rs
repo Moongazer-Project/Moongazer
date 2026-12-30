@@ -35,6 +35,10 @@ struct Versions {
     presets: Option<Entry>,
     #[serde(rename = "gear.teams")]
     teams: Option<Entry>,
+    #[serde(rename = "zh.wishes")]
+    zh_wishes: Option<Entry>,
+    #[serde(rename = "en.wishes")]
+    en_wishes: Option<Entry>,
     /// Kept in the file for a later version that knows them: its ETag covers them too, so the
     /// server would not send them again.
     #[serde(flatten)]
@@ -48,6 +52,8 @@ impl Versions {
             Dataset::Characters => self.guides.as_ref(),
             Dataset::Gear => self.presets.as_ref(),
             Dataset::Teams => self.teams.as_ref(),
+            Dataset::ZhWishes => self.zh_wishes.as_ref(),
+            Dataset::EnWishes => self.en_wishes.as_ref(),
         }
         .map(|entry| entry.version.as_str())
         .filter(|v| valid_version(v))
@@ -70,6 +76,8 @@ impl Manifest {
                 Dataset::Characters,
                 Dataset::Gear,
                 Dataset::Teams,
+                Dataset::ZhWishes,
+                Dataset::EnWishes,
             ]
             .into_iter()
             .any(|kind| self.data.get(kind).is_some())
@@ -137,6 +145,8 @@ pub(super) struct Service {
     guides: Mutex<Slot>,
     presets: Mutex<Slot>,
     teams: Mutex<Slot>,
+    zh_wishes: Mutex<Slot>,
+    en_wishes: Mutex<Slot>,
 }
 
 impl Service {
@@ -157,6 +167,8 @@ impl Service {
             guides: Mutex::default(),
             presets: Mutex::default(),
             teams: Mutex::default(),
+            zh_wishes: Mutex::default(),
+            en_wishes: Mutex::default(),
         }
     }
 
@@ -174,6 +186,8 @@ impl Service {
             Dataset::Characters => &self.guides,
             Dataset::Gear => &self.presets,
             Dataset::Teams => &self.teams,
+            Dataset::ZhWishes => &self.zh_wishes,
+            Dataset::EnWishes => &self.en_wishes,
         }
     }
 

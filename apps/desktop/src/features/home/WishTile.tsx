@@ -4,7 +4,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react"
 import { GameIcon } from "@/components/GameIcon"
 import { Tip } from "@/components/Tip"
-import { characterData, lookup, splashArt } from "@/domain/names"
+import { characterData, lookup, splashArt, unnamed } from "@/domain/names"
 import type { ShownNotice } from "@/domain/notices"
 import { itemOf, poolOf } from "@/domain/wishes"
 import { formatCountdown } from "@/features/tasks/taskText"
@@ -47,6 +47,8 @@ export function WishTile({ wish, now, showLeft, wide }: Props) {
       : pool === "weapon" && weapons.length > 0
         ? "weapon"
         : "other"
+  // Characters newer than this version's names say less than the wish's own name.
+  const byCharacter = kind === "character" && unnamed("characters", characters).length === 0
   const element = lead === undefined ? undefined : characterData(lead).element
   const tone =
     kind === "weapon"
@@ -59,7 +61,7 @@ export function WishTile({ wish, now, showLeft, wide }: Props) {
   const title = (
     <span className="flex min-w-0 items-center gap-1.5">
       <b className="truncate font-semibold text-[16px] leading-5">
-        {kind === "character" ? names(characters, "characters") : wish.label}
+        {byCharacter ? names(characters, "characters") : wish.label}
       </b>
       {showLeft && (
         <span className="tabular flex-none rounded-full bg-overlay px-1.5 text-[11px]">
@@ -100,7 +102,7 @@ export function WishTile({ wish, now, showLeft, wide }: Props) {
               wide ? "px-4" : "px-3",
             )}
           >
-            {wish.label}
+            {byCharacter && wish.label}
           </Words>
         </>
       ) : wide ? (

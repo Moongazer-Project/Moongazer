@@ -27,6 +27,7 @@ import type { Snapshot } from "@/lib/backend"
 import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { usePlannerStore } from "@/stores/plannerStore"
+import { usePublicDataStore } from "@/stores/publicDataStore"
 import { ReadySteps } from "./ReadySteps"
 import { ResinBudget } from "./ResinBudget"
 import { ResinRows } from "./ResinRows"
@@ -76,6 +77,8 @@ export function ResinCard({ account, snapshot, snapshots, now, bell, className }
   const burst = burstFor(account, now)
   const { items, training } = resinState(account, now)
   const held = items.find(item => item.key === CONDENSED)?.count ?? 0
+  const wishes = usePublicDataStore(s => s.wishes)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: made anew for other wish data
   const farm = useMemo(
     () =>
       planned
@@ -86,7 +89,7 @@ export function ResinCard({ account, snapshot, snapshots, now, bell, className }
             claimed,
           })
         : NO_NEEDS,
-    [planned, cards, totals, account, plan, takenAt, now, zone, claimed],
+    [planned, cards, totals, account, plan, takenAt, now, zone, claimed, wishes],
   )
   const day = shareResin(farm, {
     purse:

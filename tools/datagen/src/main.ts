@@ -4,8 +4,8 @@
 // Writes the game data the frontend imports into apps/desktop/src/generated: the files the public
 // Moongazer-Metadata repository lists in its manifest.json at the commit pinned in sources.json,
 // laid out as they are there. The pin has the manifest's hash and the manifest each file's, and
-// nothing is written unless every file is right. gearVersions.json, next to them, says which
-// default builds and recommended parties these are.
+// nothing is written unless every file is right. gearVersions.json and wishVersions.json, next to
+// them, say which default builds, recommended parties and wish banners these are.
 // `--update` first moves the pin to the latest commit there, and AnimeGameData's, which
 // captureTables.ts reads, to the one that data was generated from: both are of one game version.
 //
@@ -67,6 +67,10 @@ const gearVersions = {
   presets: versionOf("gear/presets.json"),
   teams: versionOf("gear/teams.json"),
 }
+const wishVersions = {
+  zh: versionOf("zh/wishes.json"),
+  en: versionOf("en/wishes.json"),
+}
 
 if (update) await writeFile(SOURCES, `${JSON.stringify(sources, null, 2)}\n`)
 for (const [path, text] of files) {
@@ -74,6 +78,7 @@ for (const [path, text] of files) {
   await writeFile(join(OUTPUT, path), text)
 }
 await writeFile(join(OUTPUT, "gearVersions.json"), `${JSON.stringify(gearVersions, null, 2)}\n`)
+await writeFile(join(OUTPUT, "wishVersions.json"), `${JSON.stringify(wishVersions, null, 2)}\n`)
 console.log(`wrote ${files.size} files of ${metadata.repo}@${metadata.commit}`)
 
 function sha256(text: string): string {

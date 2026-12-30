@@ -2,9 +2,10 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { listen } from "@tauri-apps/api/event"
+import { lang } from "@/i18n"
 import { call, isRecord, protocolError } from "@/lib/backend/shared"
 
-export type Dataset = "spincrystals" | "characters" | "gear" | "teams"
+export type Dataset = "spincrystals" | "characters" | "gear" | "teams" | "wishes"
 export type Locations = Record<string, readonly number[]>
 export type CharacterGuide = { miyoushe_id: string | null; hoyolab_id: string | null }
 export type Guides = Record<string, CharacterGuide>
@@ -12,11 +13,14 @@ export type Guides = Record<string, CharacterGuide>
 export type GearIndex = { version: string; updatedAt: string; presets: Record<string, unknown> }
 /** The recommended parties in the server's order, for domain/gearPartyPresets.ts to read. */
 export type TeamsIndex = { version: string; updatedAt: string; teams: readonly unknown[] }
+/** The wish banners in the UI's language, for domain/wishTable.ts to read. */
+export type WishesIndex = { version: string; updatedAt: string; wishes: Record<string, unknown> }
 type Index =
   | { markers: Locations }
   | { guides: Guides }
   | { gear: GearIndex }
   | { teams: TeamsIndex }
+  | { wishes: WishesIndex }
 
 function validId(key: string) {
   return /^[1-9][0-9]*$/.test(key) && Number(key) <= 0xffffffff
@@ -69,6 +73,13 @@ export function parseIndex(kind: Dataset, input: unknown): Index | null {
     }
     return { teams: { version, updatedAt, teams } }
   }
+  if (kind === "wishes") {
+    const { version, updated_at: updatedAt, wishes } = input
+    if (typeof version !== "string" || typeof updatedAt !== "string" || !isRecord(wishes)) {
+      throw protocolError("wishes index")
+    }
+    return { wishes: { version, updatedAt, wishes } }
+  }
   if (!isRecord(input.guides)) throw protocolError("guide index")
   const guides: Guides = {}
   for (const [key, entry] of Object.entries(input.guides)) {
@@ -84,7 +95,9 @@ export function parseIndex(kind: Dataset, input: unknown): Index | null {
 }
 
 export async function publicIndex(kind: Dataset, refresh: boolean) {
-  return parseIndex(kind, await call("public_index", { kind, refresh }))
+  // One for each language of the UI, which only changes as the page is loaded again.
+  const name = kind === "wishes" ? `${lang}.wishes` : kind
+  return parseIndex(kind, await call("public_index", { kind: name, refresh }))
 }
 
 export function onManifestCheck(check: () => void) {

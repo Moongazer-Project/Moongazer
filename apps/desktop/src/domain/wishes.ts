@@ -8,7 +8,7 @@
  * from that order (the game's ids grow with each wish).
  */
 
-import { wishes as data, names } from "@/domain/gameData"
+import { names } from "@/domain/gameData"
 import {
   LONG_RUN,
   LONG_RUN_HELD,
@@ -18,6 +18,7 @@ import {
   radianceAfterWin,
   radianceRate,
 } from "@/domain/wishOdds"
+import { type Banner, wishTable } from "@/domain/wishTable"
 
 export type WishRecord = {
   /** The game's record id, as text: it does not fit a number. */
@@ -25,7 +26,7 @@ export type WishRecord = {
   gachaType: number
   /** 0 when the source named none. */
   itemId: number
-  /** By the item id; 0 for an item the bundled data does not know. */
+  /** By the item id; 0 for an item the data does not know. */
   rank: number
   /** Unix milliseconds. */
   time: number
@@ -205,30 +206,11 @@ function seenOf(pull: Pull): Seen | undefined {
   return pull.radiance === "unmarked" || pull.radiance === "gameNot" ? "plain" : "up"
 }
 
-export type Banner = {
-  name: string
-  version: string
-  /** 1 the version's first half, 2 (and for 1.3, 3) the second. */
-  phase: number
-  from: number
-  to: number
-  type: number
-  up5: number[]
-  up4: number[]
-}
-
-export const BANNERS: readonly Banner[] = data.banners
-const STANDARD = new Set<number>(data.standard)
-const ITEMS: Record<string, string> = data.items
-
-/** Every item id the bundled data knows. */
-export const ITEM_IDS: readonly number[] = Object.keys(ITEMS).map(Number)
-
-/** What an item id is, as a GOOD key: undefined for one the bundled data does not know. */
+/** What an item id is, as a GOOD key: undefined for one the data does not know. */
 export function itemOf(
   itemId: number,
 ): { kind: "characters" | "weapons"; key: string } | undefined {
-  const item = ITEMS[itemId]
+  const item = wishTable().items[itemId]
   if (item === undefined) return undefined
   return { kind: item.startsWith("c:") ? "characters" : "weapons", key: item.slice(2) }
 }
@@ -236,17 +218,25 @@ export function itemOf(
 /** The item id of a character or weapon by its GOOD key; undefined for one no record can name. */
 export function itemIdOf(kind: "characters" | "weapons", key: string) {
   const item = `${kind === "characters" ? "c" : "w"}:${key}`
-  return ITEM_IDS.find(id => ITEMS[id] === item)
+  const id = Object.entries(wishTable().items).find(([, value]) => value === item)?.[0]
+  return id === undefined ? undefined : Number(id)
 }
 
-export const isStandard = (itemId: number) => STANDARD.has(itemId)
+export const isStandard = (itemId: number) => wishTable().standard.includes(itemId)
 
 const RARITIES: Record<"characters" | "weapons", Record<string, { rarity?: number }>> = names
 
-/** An item's star rank by its id; 0 for one the bundled data does not know. */
+/**
+ * An item's star rank by its id. One newer than this version's names has the rank it is featured
+ * at, so that the pity counts still hold; 0 for one never featured either.
+ */
 export function rankOf(itemId: number) {
   const item = itemOf(itemId)
-  return (item && RARITIES[item.kind][item.key]?.rarity) ?? 0
+  const rank = item && RARITIES[item.kind][item.key]?.rarity
+  if (rank !== undefined) return rank
+  const { banners } = wishTable()
+  if (banners.some(banner => banner.up5.includes(itemId))) return 5
+  return banners.some(banner => banner.up4.includes(itemId)) ? 4 : 0
 }
 
 /** Orders record ids, which are numbers too large for a JS number. */
@@ -264,7 +254,9 @@ export function poolOf(gachaType: number): PoolKey | undefined {
  * some exports write both banners' records as 301.
  */
 export function bannerOf(record: WishRecord): Banner | undefined {
-  const at = BANNERS.filter(banner => banner.from <= record.time && record.time <= banner.to)
+  const at = wishTable().banners.filter(
+    banner => banner.from <= record.time && record.time <= banner.to,
+  )
   const own = at.find(banner => banner.type === record.gachaType)
   if (poolOf(record.gachaType) !== "character" || record.rank !== 5) return own
   if (own?.up5.includes(record.itemId)) return own
@@ -539,7 +531,7 @@ function fourItems(pulls: readonly Pull[], up4: readonly number[]): BannerPulls[
  */
 export function bannerPulls(records: readonly WishRecord[]): BannerPulls[] {
   const pulls = pullsByPool(records)
-  return BANNERS.map(banner => {
+  const list = wishTable().banners.map(banner => {
     const pool = poolOf(banner.type)
     const mine = (pool ? pulls[pool] : []).filter(
       pull => pull.gachaType === banner.type && banner.from <= pull.time && pull.time <= banner.to,
@@ -562,16 +554,15 @@ export function bannerPulls(records: readonly WishRecord[]): BannerPulls[] {
       carried,
       gotUp: fives.some(pull => banner.up5.includes(pull.itemId)),
     }
-  }).toReversed()
+  })
+  return list.toReversed()
 }
-
-/** The versions in the banner data, oldest first. */
-export const VERSIONS: readonly string[] = [...new Set(BANNERS.map(banner => banner.version))]
 
 /** The latest version, and whether its second half's banners are known yet. */
 export function latestVersion() {
-  const version = VERSIONS.at(-1) ?? ""
-  const second = BANNERS.some(banner => banner.version === version && banner.phase >= 2)
+  const { banners, versions } = wishTable()
+  const version = versions.at(-1) ?? ""
+  const second = banners.some(banner => banner.version === version && banner.phase >= 2)
   return { version, second }
 }
 
@@ -580,7 +571,7 @@ export type Featured = {
   itemId: number
   kind: "characters" | "weapons"
   rank: 4 | 5
-  /** Version index (into VERSIONS) and half (0 first, 1 second), oldest first; chronicled for the chronicled wish. */
+  /** Version index (into the table's `versions`) and half (0 first, 1 second), oldest first; chronicled for the chronicled wish. */
   times: { version: number; half: 0 | 1; chronicled: boolean }[]
   standard: boolean
 }
@@ -588,9 +579,10 @@ export type Featured = {
 /** Every item featured on a character or weapon event banner, and the chronicled wish's five-stars. */
 export function featuredHistory(): Featured[] {
   const byItem = new Map<number, Featured>()
-  for (const banner of BANNERS) {
+  const { banners, versions } = wishTable()
+  for (const banner of banners) {
     const chronicled = banner.type === 500
-    const version = VERSIONS.indexOf(banner.version)
+    const version = versions.indexOf(banner.version)
     const half = banner.phase >= 2 ? 1 : 0
     for (const [rank, list] of [
       [5, banner.up5],
@@ -619,7 +611,7 @@ export function featuredHistory(): Featured[] {
 
 /** The version and half an item was last featured in, the chronicled wish aside; undefined if never. */
 export function lastFeatured(itemId: number): { version: string; half: 0 | 1 } | undefined {
-  const banner = BANNERS.findLast(
+  const banner = wishTable().banners.findLast(
     b => b.type !== 500 && (b.up5.includes(itemId) || b.up4.includes(itemId)),
   )
   return banner && { version: banner.version, half: banner.phase >= 2 ? 1 : 0 }

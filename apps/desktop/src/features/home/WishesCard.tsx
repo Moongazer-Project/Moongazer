@@ -14,6 +14,7 @@ import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { navigate } from "@/lib/route"
 import { useNoticeStore, useNotices } from "@/stores/noticeStore"
+import { usePublicDataStore } from "@/stores/publicDataStore"
 import { noticePeriod, TIMELINE } from "./parts"
 import { WishTile } from "./WishTile"
 
@@ -28,6 +29,8 @@ type Props = { uid: number | null; now: number; className?: string }
  * The time left is in the header, or on each wish when they do not end together.
  */
 export function WishesCard({ uid, now, className }: Props) {
+  // Which wish a notice is of, and its items, come from the wish data.
+  usePublicDataStore(s => s.wishes)
   const shown = shownNotices(useNotices(uid), now)
   const read = useNoticeStore(s => s.fetchedAt !== null)
   const failed = useNoticeStore(s => s.failed)

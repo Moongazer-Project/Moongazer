@@ -3,7 +3,6 @@
 
 import { describe, expect, it } from "vitest"
 import {
-  BANNERS,
   bannerOf,
   bannerPulls,
   featuredHistory,
@@ -24,16 +23,18 @@ import {
   type WishRecord,
 } from "./wishes"
 import { LONG_RUN, LOST_OVER_TIME, radianceRate } from "./wishOdds"
+import { BUNDLED_WISHES } from "./wishTable"
 
+const { banners } = BUNDLED_WISHES
 // A character banner after 5.0 with one featured five-star, and a standard five-star character.
-const banner = BANNERS.find(
+const banner = banners.find(
   b => b.type === 301 && b.from > RADIANCE_FROM + 100 * 86_400_000 && b.up5.length === 1,
 )
 const standard = [10000016, 10000003, 10000041].find(isStandard)
 if (!banner || standard === undefined) throw new Error("the bundled data has no such banner")
 const featured = banner.up5[0] ?? 0
 // The character event's second banner of the same time, and its featured five-star.
-const otherBanner = BANNERS.find(
+const otherBanner = banners.find(
   b => b.type === 400 && b.from === banner.from && !b.up5.includes(featured),
 )
 const theirs = otherBanner?.up5[0]
@@ -446,9 +447,11 @@ describe("wish pools", () => {
 
   it("counts a five-star not featured at its time but not standard as won", () => {
     // Some exports fill old history in at one made-up time.
-    const elsewhere = BANNERS.flatMap(b => b.up5).find(
-      id => !isStandard(id) && !BANNERS.some(b => b.from === banner.from && b.up5.includes(id)),
-    )
+    const elsewhere = banners
+      .flatMap(b => b.up5)
+      .find(
+        id => !isStandard(id) && !banners.some(b => b.from === banner.from && b.up5.includes(id)),
+      )
     if (elsewhere === undefined) throw new Error("the bundled data has no such five-star")
     const tags = pullsByPool([...wishes(0, 5, elsewhere), ...wishes(0, 5, standard)]).character.map(
       p => p.tag,
@@ -519,7 +522,7 @@ describe("one item's pulls", () => {
 
   it("has no item for characters wishes do not give, and knows the last banner", () => {
     expect(itemIdOf("characters", "TravelerAnemo")).toBeUndefined()
-    const banner = BANNERS.findLast(b => b.type !== 500 && b.up5.length > 0)
+    const banner = banners.findLast(b => b.type !== 500 && b.up5.length > 0)
     expect(lastFeatured(banner?.up5[0] ?? 0)?.version).toBe(banner?.version)
     expect(lastFeatured(0)).toBeUndefined()
   })
@@ -541,10 +544,10 @@ describe("banner data", () => {
   })
 
   it("counts the chronicled wish's five-stars, not its four-stars", () => {
-    const chronicled = BANNERS.find(b => b.type === 500)
+    const chronicled = banners.find(b => b.type === 500)
     const five = chronicled?.up5.find(id => !isStandard(id))
     const four = chronicled?.up4.find(
-      id => !BANNERS.some(b => b.type !== 500 && b.up4.includes(id)),
+      id => !banners.some(b => b.type !== 500 && b.up4.includes(id)),
     )
     if (!chronicled || five === undefined)
       throw new Error("the bundled data has no chronicled wish")

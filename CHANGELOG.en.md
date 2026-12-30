@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The resin plan is now "Resin today": it shares the Original and Condensed Resin usable today among what your plan is short of, in order, with how many runs each takes and where the resin runs out; how to use weekly bosses, Condensed Resin and leftover resin is set on the card.
 - Resin today and the to-do moved from the overview to the home page, with what the overview's Daily card showed and with their reminders.
 - The home page shows the wishes running and what starts soon; the event timeline is a page of its own, opened from the Wishes card.
+- Wish banners are now updated online, so new ones show without updating Moongazer.
 - Commissions and the three challenges no longer remind you once ticked on the to-do.
 - On a wide window the home page has three columns, and the to-do lists its tasks in two.
 - The overview uses more of a wide window, and its trend chart, month table and recent snapshots stand side by side where they fit.

@@ -14,6 +14,7 @@ import { featuredHistory, itemOf } from "@/domain/wishes"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { useDragOrder } from "@/lib/useDragOrder"
+import { usePublicDataStore } from "@/stores/publicDataStore"
 import { ChanceBar } from "./calcParts"
 import { itemView } from "./items"
 
@@ -233,6 +234,8 @@ function Picker({
   // The last kind stays rendered while the dialog fades out.
   const [lastKind, setLastKind] = useState(kind)
   if (kind && kind !== lastKind) setLastKind(kind)
+  const wishes = usePublicDataStore(s => s.wishes)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: made anew for other wish data
   const items = useMemo(
     () =>
       featuredHistory()
@@ -243,7 +246,7 @@ function Picker({
           ...itemView(item.itemId),
         }))
         .sort((a, b) => b.last - a.last),
-    [lastKind],
+    [lastKind, wishes],
   )
   const q = query.trim().toLowerCase()
   const shown = items.filter(item => q === "" || item.name.toLowerCase().includes(q))
