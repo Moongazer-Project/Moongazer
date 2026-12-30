@@ -22,11 +22,11 @@
 //!
 //! A season's other numbers are not read: what they are is not known. Any other list of rising
 //! numbers is a list like the two above, and `starred_field` tells the acts' among them all:
-//! one shorter than the longest is passed over, one as long leaves the review unread, and a
-//! longer one is read as the acts. Where every list has one number, one in a difficulty
-//! without Arcana Challenges leaves the review unread beside the acts' list there, and is read
-//! as the acts without it. A season that holds any other message or list is not told, a
-//! challenge without its team for one.
+//! beside an acts' list of more numbers than one, one of a single number is passed over and
+//! one of more leaves the review unread; with no such acts' list, one of more is read as the
+//! acts. Where every list has one number, one in a difficulty without Arcana Challenges leaves
+//! the review unread beside the acts' list there, and is read as the acts without it. A season
+//! that holds any other message or list is not told, a challenge without its team for one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -346,8 +346,8 @@ fn run_fields(runs: &[&Numbers], tables: &Tables) -> Option<(u64, u64, Option<u6
 
 /// The field of the acts that won a Stella, of the seasons' lists; `told` has each season's
 /// difficulty and acts passed. Lunar Mode's list of one number is a list as well, and its
-/// number may be an act passed: the acts' field is the one with the longest list where a list
-/// has more than one number, and else the one with a list in a difficulty without Arcana
+/// number may be an act passed: the acts' field is the one with a list of more numbers than one
+/// where a season has such a list, and else the one with a list in a difficulty without Arcana
 /// Challenges. `Some(None)` when no season has a list. None when the lists tell two fields
 /// so or none, or when a list of the field names an act past the ones passed.
 fn starred_field(
@@ -369,7 +369,7 @@ fn starred_field(
     let acts: BTreeSet<u64> = lists()
         .filter(|(_, list, extras, _)| match most {
             1 => *extras == 0,
-            _ => list.len() == most,
+            _ => list.len() > 1,
         })
         .map(|(field, ..)| field)
         .collect();

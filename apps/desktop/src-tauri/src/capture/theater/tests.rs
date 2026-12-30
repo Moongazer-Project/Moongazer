@@ -398,10 +398,15 @@ fn the_starred_acts_are_told_from_lunar_mode_s_list_of_one_number() {
         Some(vec![(json!([1, 2, 3]), json!(3))])
     );
     assert_eq!(starred(&[both(&[4])]), None);
-    // Nor do two lists as long.
-    let mut two = lunar(&[2, 3], 7);
-    two.more.push((11, list(&[1, 2])));
-    assert_eq!(starred(&[two]), None);
+    // Nor do two lists of more numbers than one, whichever is the longer, in one season or two.
+    for other in [&[1, 2][..], &[1, 2, 3], &[4, 5, 6, 7]] {
+        let with = |mut season: Sent| {
+            season.more.push((11, list(other)));
+            season
+        };
+        assert_eq!(starred(&[with(lunar(&[2, 3, 4], 7))]), None);
+        assert_eq!(starred(&[with(lunar(&[], 7)), plain(&[2, 3, 4])]), None);
+    }
     // A starred act past the ones passed is not read as none.
     let past = Sent {
         acts: 4,
