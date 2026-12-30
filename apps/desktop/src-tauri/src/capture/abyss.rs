@@ -17,25 +17,10 @@
 
 use std::collections::BTreeMap;
 
-use serde::Serialize;
+use account::abyss::{CHAMBERS, Chambers, FLOORS, STARS};
 use teyvatme_protocol::{ABYSS_FLOOR_IDS, AbyssPeriod};
 
 use super::anecdotes::{Field, Value, parse};
-
-/// A period's floors, 9 to 12.
-const FLOORS: usize = 4;
-/// A floor's chambers.
-const CHAMBERS: usize = 3;
-/// A chamber's stars.
-const STARS: u64 = 3;
-
-/// The stars of the period that began at `start` (unix seconds, as upstream's export has it):
-/// a floor a row from floor 9 up, a chamber a number.
-#[derive(Debug, Serialize)]
-pub struct Chambers {
-    start: u32,
-    floors: [[u8; CHAMBERS]; FLOORS],
-}
 
 /// The chambers' stars in `payload`, the message upstream read `period` from. None unless they
 /// are told whole and add up to the stars upstream counted.
@@ -86,11 +71,11 @@ pub fn read(payload: &[u8], period: &AbyssPeriod) -> Option<Chambers> {
             *floors[floor].get_mut(at)? = u8::try_from(won).ok()?;
         }
     }
-    let sum: u32 = floors.iter().flatten().map(|stars| u32::from(*stars)).sum();
-    (sum == period.stars).then_some(Chambers {
+    let read = Chambers {
         start: period.start,
         floors,
-    })
+    };
+    (read.stars() == period.stars).then_some(read)
 }
 
 /// A floor's id and its chambers' stars, by the chamber's id.
@@ -152,7 +137,7 @@ fn star_map(entries: &[&Field]) -> Option<Vec<(u64, u64)>> {
         let chamber = *entry.get(&1)?;
         let won = entry.get(&2).copied();
         if entry.len() != 1 + usize::from(won.is_some())
-            || won.is_some_and(|won| won > STARS)
+            || won.is_some_and(|won| won > u64::from(STARS))
             || stars.iter().any(|(other, _)| *other == chamber)
         {
             return None;

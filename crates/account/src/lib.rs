@@ -4,7 +4,9 @@
 //! Account exports: Leyline files (GOOD plus `gi_*` keys), as Teyvat.me
 //! Capture and the app's auto sync write them.
 
+pub mod abyss;
 mod canonical;
+pub mod challenges;
 pub mod delta;
 mod good;
 mod good_file;

@@ -10,6 +10,7 @@ compile_error!("Moongazer's Unix support is Linux-only; macOS is not supported y
 
 mod background;
 mod capture;
+mod challenges;
 mod data_location;
 mod device;
 #[cfg(windows)]
@@ -38,7 +39,6 @@ mod startup;
 mod startup;
 mod tasks;
 mod text;
-mod theater;
 mod update;
 mod update_route;
 mod user_agent;
@@ -302,7 +302,7 @@ fn main() {
             materials::save_pinned_materials,
             materials::material_history,
             friendship::friendship_history,
-            theater::theater_history,
+            challenges::challenge_history,
             wishes::wish_records,
             wishes::waiting_wishes,
             wishes::wish_uids,

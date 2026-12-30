@@ -22,9 +22,9 @@ import { navigate, useRoute } from "@/lib/route"
 import { shownGroup, useAccountStore, useCurrentAccount } from "@/stores/accountStore"
 import { useSnapshotStore } from "@/stores/snapshotStore"
 import { AbyssView } from "./AbyssView"
+import { useChallengeHistory } from "./challengeHistory"
 import { StygianView } from "./StygianView"
 import { TheaterView } from "./TheaterView"
-import { useTheaterHistory } from "./theaterHistory"
 import { useEntryScroll } from "./useEntryScroll"
 
 const t = text.challengePage
@@ -57,9 +57,16 @@ export function ChallengesPage() {
   // kept of the exports that are gone still show, on the server of the UID it is listed under.
   const zone = serverZone(account ? account.player?.uid : owner)
   const takenAt = snapshot?.takenAt
+  // The kept exports are read only once the theater is looked at, or an Abyss that has periods.
+  const history = useChallengeHistory(
+    view === "theater" || (view === "abyss" && !!account?.endgame?.abyss?.length),
+  )
   const abyss = useMemo(
-    () => (account && takenAt !== undefined ? listedPeriods(account, takenAt, zone) : undefined),
-    [account, takenAt, zone],
+    () =>
+      account && takenAt !== undefined
+        ? listedPeriods(account, takenAt, zone, history.chambers)
+        : undefined,
+    [account, takenAt, zone, history],
   )
   const stygian = useMemo(
     () =>
@@ -68,8 +75,6 @@ export function ChallengesPage() {
         : undefined,
     [account, takenAt, zone],
   )
-  // The kept exports are read only once the theater is looked at.
-  const history = useTheaterHistory(view === "theater")
   const theater = useMemo(
     () =>
       takenAt !== undefined && history.sights
@@ -164,14 +169,14 @@ export function ChallengesPage() {
           // The theater needs only a snapshot: its seasons are read apart from the account.
           snapshot && (
             <>
+              {shown !== "stygian" && history.error !== undefined && (
+                <Notice tone="err" title={t.historyFailed} detail={history.error} />
+              )}
               {account && shown === "abyss" && abyss && (
                 <AbyssView key={owner} periods={abyss} account={account} zone={zone} />
               )}
               {shown === "stygian" && stygian && (
                 <StygianView key={owner} seasons={stygian} zone={zone} />
-              )}
-              {shown === "theater" && history.error !== undefined && (
-                <Notice tone="err" title={t.theater.failed} detail={history.error} />
               )}
               {shown === "theater" && theater && (
                 <TheaterView key={owner} seasons={theater} zone={zone} />

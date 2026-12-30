@@ -8,7 +8,7 @@ import { text } from "@/i18n"
 import { useRoute } from "@/lib/route"
 import { useCurrentAccount } from "@/stores/accountStore"
 import { ChallengesPage } from "./ChallengesPage"
-import { useTheaterHistory } from "./theaterHistory"
+import { useChallengeHistory } from "./challengeHistory"
 
 // The hash it reads as it loads is the browser's.
 vi.mock("@/lib/route", () => ({ navigate: () => {}, useRoute: vi.fn() }))
@@ -16,7 +16,7 @@ vi.mock("@/stores/accountStore", async importOriginal => ({
   ...(await importOriginal<object>()),
   useCurrentAccount: vi.fn(),
 }))
-vi.mock("./theaterHistory", () => ({ useTheaterHistory: vi.fn() }))
+vi.mock("./challengeHistory", () => ({ useChallengeHistory: vi.fn() }))
 
 const t = text.challengePage
 const DAY = 86_400_000
@@ -50,8 +50,8 @@ const selected = (html: string) =>
 describe("the challenges page's views", () => {
   beforeEach(async () => {
     // The hook itself, but for the one test that gives the page seasons read already.
-    const real = await vi.importActual<typeof import("./theaterHistory")>("./theaterHistory")
-    vi.mocked(useTheaterHistory).mockImplementation(real.useTheaterHistory)
+    const real = await vi.importActual<typeof import("./challengeHistory")>("./challengeHistory")
+    vi.mocked(useChallengeHistory).mockImplementation(real.useChallengeHistory)
     vi.mocked(useCurrentAccount).mockReturnValue({
       snapshot,
       selected: null,
@@ -119,7 +119,7 @@ describe("the challenges page's views", () => {
     const kept = {
       sights: [{ takenAt: DAY, theater: { season: 9_001, acts: 8, stars: 7, maxStars: 8 } }],
     }
-    vi.mocked(useTheaterHistory).mockReturnValue(kept)
+    vi.mocked(useChallengeHistory).mockReturnValue(kept)
     const html = page("theater")
     expect(html).toContain(text.snapshot.summaryOnly)
     expect(html).toContain(`>${t.theater.seasons}<`)
@@ -128,6 +128,30 @@ describe("the challenges page's views", () => {
     const abyss = page()
     expect(abyss).toContain(text.snapshot.summaryOnly)
     expect(abyss).not.toContain(t.emptyTitle)
+  })
+
+  it("reads the kept snapshots for an Abyss that has periods, and says when that failed", () => {
+    page()
+    expect(vi.mocked(useChallengeHistory)).toHaveBeenLastCalledWith(false)
+    const book = [{ season: 1, floor: 12, chamber: 3, stars: 36, picked: [], figures: {} }]
+    const booked = { ...account, endgame: { ...account.endgame, abyss: book } }
+    vi.mocked(useCurrentAccount).mockReturnValue({
+      snapshot,
+      selected: null,
+      list: [snapshot],
+      older: [],
+      entry: { status: "ready", account: booked },
+      account: booked,
+    } as unknown as ReturnType<typeof useCurrentAccount>)
+    vi.mocked(useChallengeHistory).mockReturnValue({ error: "made-up failure" })
+    const html = page()
+    expect(vi.mocked(useChallengeHistory)).toHaveBeenLastCalledWith(true)
+    // The record book shows all the same.
+    expect(html).toContain(t.historyFailed)
+    expect(html).toContain("made-up failure")
+    expect(html).toContain(t.summary(1))
+    expect(page("theater")).toContain(t.historyFailed)
+    expect(page("stygian")).not.toContain(t.historyFailed)
   })
 
   it("lists the seasons the game's Past Performances told, and says what updates them", () => {
@@ -145,7 +169,7 @@ describe("the challenges page's views", () => {
       account: told,
     } as unknown as ReturnType<typeof useCurrentAccount>)
     // No kept snapshot has a season.
-    vi.mocked(useTheaterHistory).mockReturnValue({ sights: [] })
+    vi.mocked(useChallengeHistory).mockReturnValue({ sights: [] })
     const html = page("theater")
     expect(html).toContain(t.onRecord(2))
     expect(html).toContain(t.theater.updatedBy)
@@ -154,7 +178,7 @@ describe("the challenges page's views", () => {
   })
 
   it("names the snapshots as the theater's source where the game's screen told nothing", () => {
-    vi.mocked(useTheaterHistory).mockReturnValue({
+    vi.mocked(useChallengeHistory).mockReturnValue({
       sights: [{ takenAt: DAY, theater: { season: 9_001, acts: 8, stars: 7, maxStars: 8 } }],
     })
     const html = page("theater")

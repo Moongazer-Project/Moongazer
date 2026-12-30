@@ -55,9 +55,9 @@ export const challengePage: Text["challengePage"] = {
   /** Where a figure stands among the periods. */
   best: "Best",
   rank: (rank, of) => `#${rank} of ${of}`,
-  /** The running period's stars, floor by floor and chamber by chamber. */
+  /** A period's stars, floor by floor and chamber by chamber. */
   chambers: "Stars by chamber",
-  chambersHint: "Only the current period tells its chambers",
+  chambersHint: "Only for periods synced while they ran",
   floor: (n: number) => `Floor ${n}`,
   /** A chamber, as "12-3", with its stars. */
   chamberStars: (chamber: string, stars: number, of: number) =>
@@ -72,6 +72,8 @@ export const challengePage: Text["challengePage"] = {
   /** Of the challenges whose periods are seasons. */
   onRecord: n => (n === 1 ? "1 season on record" : `${n} seasons on record`),
   unknownSeason: "Season not in Moongazer yet",
+  /** What the kept snapshots tell of the Theater and the Abyss could not be read. */
+  historyFailed: "Could not read the kept snapshots",
   /** The tabs that switch between the challenges. */
   viewLabel: "Challenge",
   /** The Stygian Onslaught's seasons, from the game's Battle Records Review. */
@@ -115,7 +117,6 @@ export const challengePage: Text["challengePage"] = {
     source: "From Moongazer's snapshots, the last one of each season",
     updatedBy: "Updated by the Imaginarium Theater's Past Performances in the game",
     reading: "Reading the kept snapshots",
-    failed: "Could not read the kept snapshots",
     emptyTitle: "No Imaginarium Theater seasons read",
     emptyBody:
       "With auto sync on, open the Imaginarium Theater's Past Performances in the game to read the seasons the game keeps, with their casts. From then on every season leaves a record in the snapshots as well.",

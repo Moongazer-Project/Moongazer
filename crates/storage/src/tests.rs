@@ -1032,6 +1032,26 @@ fn kept_seasons(db: &Db, uid: u64) -> Vec<(i64, i64)> {
         .collect()
 }
 
+/// A synthetic export of `uid` read at `n` in the Spiral Abyss period that began at `start`,
+/// with `stars` in its first chamber alone, and the theater season 9001.
+fn export_with_chambers(n: i64, uid: u64, start: u32, stars: u8) -> String {
+    let chambers = format!(
+        r#""mg_abyss": {{"start": {start}, "floors": [[{stars},0,0],[0,0,0],[0,0,0],[0,0,0]]}},
+        "gi_player""#
+    );
+    export_with_theater(n, uid, r#"{"season": 9001, "acts": 8}"#)
+        .replace(r#""gi_player""#, &chambers)
+}
+
+/// The Abyss periods kept for `uid`, each with its stars.
+fn kept_periods(db: &Db, uid: u64) -> Vec<(u32, u32)> {
+    db.kept_abyss(uid)
+        .unwrap()
+        .iter()
+        .map(|period| (period.start, period.stars()))
+        .collect()
+}
+
 /// How many of the snapshots still keep their export.
 fn exports_held(db: &Db) -> usize {
     db.list().unwrap().iter().filter(|s| s.has_raw).count()
@@ -1181,7 +1201,83 @@ fn an_export_that_tells_no_season_goes_without_stopping_the_cleanup() {
 }
 
 #[test]
-fn deleting_an_account_drops_its_kept_theater_seasons() {
+fn the_abyss_chambers_of_the_exports_that_go_are_kept_with_the_most_stars() {
+    const A: u64 = 111_111_111;
+    const B: u64 = 222_222_222;
+    let mut db = Db::open_in_memory().unwrap();
+    let full = i64::from(FULL_SNAPSHOTS);
+    // Three sights of a period, the best in the middle, then one of the next period.
+    for (n, start, stars) in [(1, 1000, 1), (2, 1000, 3), (3, 1000, 2), (4, 2000, 1)] {
+        saved(import(
+            &mut db,
+            &export_with_chambers(n, A, start, stars),
+            Check::Confirmed,
+        ));
+    }
+    saved(import(
+        &mut db,
+        &export_with_chambers(1, B, 1000, 2),
+        Check::Confirmed,
+    ));
+    for n in 5..=full {
+        saved(import(&mut db, &export_text(n, 1, A), Check::Confirmed));
+    }
+    // Every export is still held: nothing is kept apart from them.
+    assert!(kept_periods(&db, A).is_empty());
+    assert_eq!(db.setting(&abyss_key(A)).unwrap(), None);
+
+    let mut kept = Vec::new();
+    for n in full + 1..=full + 4 {
+        saved(import(&mut db, &export_text(n, 1, A), Check::Confirmed));
+        kept.push(kept_periods(&db, A));
+    }
+    assert_eq!(
+        kept,
+        [
+            vec![(1000, 1)],
+            vec![(1000, 3)],
+            vec![(1000, 3)],
+            vec![(1000, 3), (2000, 1)],
+        ]
+    );
+    // The theater's season of the same exports is kept beside them, each under its own key.
+    assert_eq!(kept_seasons(&db, A), [(9001, 4)]);
+    // The other account's export is held, and nothing of it is kept.
+    assert!(kept_periods(&db, B).is_empty());
+}
+
+#[test]
+fn kept_abyss_chambers_that_do_not_read_are_gathered_again() {
+    const A: u64 = 111_111_111;
+    let full = i64::from(FULL_SNAPSHOTS);
+    // A blob, text that is not UTF-8, and text that is no list of periods.
+    for broken in ["x'0102'", "CAST(x'FFFE' AS TEXT)", "'not json'"] {
+        let mut db = Db::open_in_memory().unwrap();
+        db.conn
+            .execute(
+                &format!("INSERT INTO settings (key, value) VALUES (?1, {broken})"),
+                [abyss_key(A)],
+            )
+            .unwrap();
+        assert!(db.kept_abyss(A).unwrap().is_empty());
+        // The exports are saved and trimmed all the same, one whose chambers do not read too.
+        let odd = export_with_chambers(1, A, 1000, 9);
+        saved(import(&mut db, &odd, Check::Confirmed));
+        for n in 2..=full + 2 {
+            saved(import(
+                &mut db,
+                &export_with_chambers(n, A, 1000, 2),
+                Check::Confirmed,
+            ));
+        }
+        assert_eq!(exports_held(&db), usize::try_from(FULL_SNAPSHOTS).unwrap());
+        assert_eq!(kept_periods(&db, A), [(1000, 2)]);
+        assert_eq!(kept_seasons(&db, A), [(9001, 2)]);
+    }
+}
+
+#[test]
+fn deleting_an_account_drops_its_kept_theater_seasons_and_abyss_chambers() {
     const A: u64 = 111_111_111;
     const B: u64 = 222_222_222;
     let mut db = Db::open_in_memory().unwrap();
@@ -1189,21 +1285,24 @@ fn deleting_an_account_drops_its_kept_theater_seasons() {
         for n in 1..=i64::from(FULL_SNAPSHOTS) + 1 {
             saved(import(
                 &mut db,
-                &export_with_theater(n, uid, r#"{"season": 9001, "acts": 8}"#),
+                &export_with_chambers(n, uid, 1000, 2),
                 Check::Confirmed,
             ));
         }
     }
     assert_eq!(kept_seasons(&db, A), [(9001, 1)]);
+    assert_eq!(kept_periods(&db, A), [(1000, 2)]);
     db.delete_account(Some(A), &[], &[]).unwrap();
-    assert!(kept_seasons(&db, A).is_empty());
     assert_eq!(db.setting(&theater_key(A)).unwrap(), None);
+    assert_eq!(db.setting(&abyss_key(A)).unwrap(), None);
     assert_eq!(kept_seasons(&db, B), [(9001, 1)]);
+    assert_eq!(kept_periods(&db, B), [(1000, 2)]);
 
-    // A snapshot deleted alone leaves the kept seasons as they are.
+    // A snapshot deleted alone leaves what was kept as it is.
     let oldest = db.list().unwrap().last().unwrap().id;
     db.delete(oldest).unwrap();
     assert_eq!(kept_seasons(&db, B), [(9001, 1)]);
+    assert_eq!(kept_periods(&db, B), [(1000, 2)]);
 }
 
 #[test]

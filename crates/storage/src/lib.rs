@@ -8,8 +8,9 @@
 //! summary, and the original export compressed. The newest
 //! [`FULL_SNAPSHOTS`] of each account keep the export; older rows keep their
 //! summary for good, so the Mora and Primogem history never runs out, and
-//! what their exports said of the Imaginarium Theater's seasons stays in a
-//! setting of the account ([`theater_key`]).
+//! what their exports said of the Imaginarium Theater's seasons and of the
+//! Spiral Abyss's chambers stays in two settings of the account
+//! ([`theater_key`], [`abyss_key`]).
 //!
 //! Auto sync also keeps, for good, what changed during a login, in batches
 //! (see `account::delta`). A login is a session, named by the id of its
@@ -48,6 +49,12 @@ pub const FULL_SNAPSHOTS: u32 = 100;
 /// that told them are gone: a setting, `account::theater`'s text.
 pub fn theater_key(uid: u64) -> String {
     format!("theater:{uid}")
+}
+
+/// Likewise its Spiral Abyss periods' stars by chamber, `account::abyss`'s
+/// text.
+pub fn abyss_key(uid: u64) -> String {
+    format!("abyss-chambers:{uid}")
 }
 
 type Migration = fn(&Transaction<'_>) -> Result<()>;
@@ -512,7 +519,7 @@ impl Db {
             tx.execute("UPDATE snapshots SET session = id WHERE id = ?1", [id])?;
         }
         if let Some(uid) = uid {
-            keep_theater(&tx, uid)?;
+            keep_challenges(&tx, uid)?;
         }
         // Free pages are reused by later inserts, so the file stops growing
         // once it holds the newest exports. Only this account gained a row;
@@ -739,8 +746,16 @@ impl Db {
     /// What the exports of `uid` that are gone said of the Imaginarium
     /// Theater: a sight a season, the oldest season first.
     pub fn kept_theater(&self, uid: u64) -> Result<Vec<account::theater::Sight>> {
-        Ok(kept_theater_text(&self.conn, uid)?
+        Ok(kept_text(&self.conn, &theater_key(uid))?
             .map(|text| account::theater::kept(&text))
+            .unwrap_or_default())
+    }
+
+    /// Likewise the stars by chamber of the Spiral Abyss's periods, one entry
+    /// a period.
+    pub fn kept_abyss(&self, uid: u64) -> Result<Vec<account::abyss::Chambers>> {
+        Ok(kept_text(&self.conn, &abyss_key(uid))?
+            .map(|text| account::abyss::kept(&text))
             .unwrap_or_default())
     }
 
@@ -779,8 +794,8 @@ impl Db {
     /// Deletes an account: every snapshot of `uid` (of no account when
     /// `None`), and `snapshots`, those without a UID the list shows under it;
     /// the batches of their sessions, the wishes, challenge records, kept
-    /// theater seasons and world of `uid`, and the settings `settings` names.
-    /// How many snapshots went.
+    /// theater seasons and Abyss chambers and world of `uid`, and the settings
+    /// `settings` names. How many snapshots went.
     pub fn delete_account(
         &mut self,
         uid: Option<u64>,
@@ -805,7 +820,9 @@ impl Db {
             params![uid],
         )?;
         if let Some(uid) = uid {
-            tx.execute("DELETE FROM settings WHERE key = ?1", [theater_key(uid)])?;
+            for key in [theater_key(uid), abyss_key(uid)] {
+                tx.execute("DELETE FROM settings WHERE key = ?1", [key])?;
+            }
         }
         world::delete_world(&tx, uid)?;
         for key in settings {
@@ -852,26 +869,28 @@ impl Db {
     }
 }
 
-/// The text kept under [`theater_key`] for `uid`. A value that is not text
-/// reads as none, as text that does not parse does: the seasons are gathered
-/// again, where an error would stop every later import of the account.
-fn kept_theater_text(conn: &Connection, uid: u64) -> Result<Option<String>> {
+/// The text kept under [`theater_key`] or [`abyss_key`]. A value that is not
+/// text reads as none, as text that does not parse does: only what the
+/// exports still held say is gathered again, but an error would stop every
+/// later import of the account.
+fn kept_text(conn: &Connection, key: &str) -> Result<Option<String>> {
     Ok(conn
-        .query_row(
-            "SELECT value FROM settings WHERE key = ?1",
-            [theater_key(uid)],
-            |row| Ok(row.get_ref(0)?.as_str().ok().map(str::to_owned)),
-        )
+        .query_row("SELECT value FROM settings WHERE key = ?1", [key], |row| {
+            Ok(row.get_ref(0)?.as_str().ok().map(str::to_owned))
+        })
         .optional()?
         .flatten())
 }
 
 /// Before the exports of `uid` beyond the newest [`FULL_SNAPSHOTS`] go: what
-/// they say of the Imaginarium Theater joins the account's kept seasons. An
-/// export that does not inflate or parse, or tells no season, just goes.
-fn keep_theater(tx: &Transaction<'_>, uid: u64) -> Result<()> {
-    let stored = kept_theater_text(tx, uid)?;
-    let mut kept = stored.clone();
+/// they say of the Imaginarium Theater and of the Spiral Abyss's chambers
+/// joins what the account has kept. An export that does not inflate or parse,
+/// or tells neither, just goes.
+fn keep_challenges(tx: &Transaction<'_>, uid: u64) -> Result<()> {
+    let (theater_key, abyss_key) = (theater_key(uid), abyss_key(uid));
+    let theater_stored = kept_text(tx, &theater_key)?;
+    let abyss_stored = kept_text(tx, &abyss_key)?;
+    let (mut theater, mut abyss) = (theater_stored.clone(), abyss_stored.clone());
     let mut going = tx.prepare(
         "SELECT taken_at, raw FROM snapshots WHERE raw IS NOT NULL AND uid IS ?2 AND id NOT IN
              (SELECT id FROM snapshots WHERE uid IS ?2 ORDER BY taken_at DESC, id DESC
@@ -883,25 +902,34 @@ fn keep_theater(tx: &Transaction<'_>, uid: u64) -> Result<()> {
     })?;
     for export in exports {
         let (taken_at, deflated) = export?;
-        let Some(theater) = decompress(&deflated)
-            .ok()
-            .and_then(|raw| account::theater::state(&raw))
-        else {
+        let Ok(raw) = decompress(&deflated) else {
             continue;
         };
-        let sight = account::theater::Sight { taken_at, theater };
-        if let Some(next) = account::theater::keep(kept.as_deref(), sight) {
-            kept = Some(next);
+        let told = account::challenges::told(&raw);
+        if let Some(state) = told.theater {
+            let sight = account::theater::Sight {
+                taken_at,
+                theater: state,
+            };
+            theater = account::theater::keep(theater.as_deref(), sight).or(theater);
+        }
+        if let Some(chambers) = told.abyss {
+            abyss = account::abyss::keep(abyss.as_deref(), chambers).or(abyss);
         }
     }
-    if kept != stored
-        && let Some(value) = kept
-    {
-        tx.execute(
-            "INSERT INTO settings (key, value) VALUES (?1, ?2)
-             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-            [theater_key(uid), value],
-        )?;
+    for (key, stored, kept) in [
+        (theater_key, theater_stored, theater),
+        (abyss_key, abyss_stored, abyss),
+    ] {
+        if kept != stored
+            && let Some(value) = kept
+        {
+            tx.execute(
+                "INSERT INTO settings (key, value) VALUES (?1, ?2)
+                 ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                [key, value],
+            )?;
+        }
     }
     Ok(())
 }

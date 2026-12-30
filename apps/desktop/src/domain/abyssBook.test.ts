@@ -129,7 +129,7 @@ describe("the periods the Challenges page lists", () => {
     const chambers = (start: number) => ({ abyssChambers: { start, floors } })
     const rows = (book: AbyssPeriod[], stars: number, start = opened(11)) =>
       listedPeriods({ ...account(book, stars), ...chambers(start) }, NOVEMBER, CHINA)
-    // Whether the book has the period or not, and never an earlier period.
+    // Whether the book has the period or not, and no other period.
     expect(rows([period(124)], 30).map(row => row.floors)).toEqual([floors, undefined])
     expect(rows([period(124), period(125, 27)], 30)[0]?.floors).toBe(floors)
     // The book knows of more stars than the chambers tell.
@@ -137,6 +137,54 @@ describe("the periods the Challenges page lists", () => {
     // Another period's chambers.
     expect(rows([period(124)], 30, opened(10))[0]?.floors).toBeUndefined()
     expect(listedPeriods(account([period(124)], 30), NOVEMBER, CHINA)[0]?.floors).toBeUndefined()
+  })
+
+  it("gives a past one the stars by chamber another snapshot told, when they add up", () => {
+    const floors = (last: number) => [
+      [3, 3, 3],
+      [3, 3, 3],
+      [3, 3, 3],
+      [3, 3, last],
+    ]
+    const seen = [
+      { start: opened(9), floors: floors(1) },
+      { start: opened(10), floors: floors(3) },
+      { start: opened(11), floors: floors(2) },
+    ]
+    const rows = (own: object = {}) =>
+      listedPeriods(
+        { ...account([period(123, 34), period(124, 36)], 35), ...own },
+        NOVEMBER,
+        CHINA,
+        seen,
+      ).map(row => row.floors?.flat().at(-1))
+    expect(rows()).toEqual([2, 3, 1])
+    // The snapshot's own come first, and where they do not add up the other's are taken.
+    const own = [[3, 3, 2], ...floors(3).slice(1)]
+    expect(rows({ abyssChambers: { start: opened(11), floors: own } })).toEqual([3, 3, 1])
+    expect(rows({ abyssChambers: { start: opened(11), floors: floors(0) } })).toEqual([2, 3, 1])
+    // More stars were won after the last snapshot of the period.
+    const later = listedPeriods(account([period(123, 35)]), NOVEMBER, CHINA, seen)
+    expect(later[0]?.floors).toBeUndefined()
+    // A server that keeps another clock opens the period at another moment.
+    const america = -5
+    expect(
+      listedPeriods(account([period(124)]), NOVEMBER, america, seen)[0]?.floors,
+    ).toBeUndefined()
+  })
+
+  it("matches the chambers of a season the table lacks", () => {
+    let last = 1
+    while (abyssStart(last + 1, CHINA) !== undefined) last++
+    const { year, month } = serverDate(abyssStart(last, CHINA) ?? 0, CHINA)
+    // The period after the table's last: the 16th of the month after, 04:00 in China.
+    const start = Date.UTC(year, month, 16, 4 - 8)
+    const floors = Array.from({ length: 4 }, () => [3, 3, 3])
+    const [row] = listedPeriods(account([period(last + 1)]), start + 40 * DAY, CHINA, [
+      { start, floors },
+    ])
+    expect(row?.start).toBeUndefined()
+    expect(row?.floors).toBe(floors)
   })
 
   it("shows the running one where the book has no other", () => {

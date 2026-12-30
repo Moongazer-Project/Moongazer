@@ -10,6 +10,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
+use account::abyss::Chambers;
 use anyhow::Result;
 use serde::Deserialize;
 use storage::{LiveWish, WorldNews};
@@ -86,7 +87,7 @@ struct Export<'a> {
     furnishings: Option<BTreeMap<u32, u32>>,
     /// The running Spiral Abyss period's stars by chamber, where upstream has their sum.
     #[serde(rename = "mg_abyss", skip_serializing_if = "Option::is_none")]
-    abyss: Option<&'a abyss::Chambers>,
+    abyss: Option<&'a Chambers>,
     /// The Imaginarium Theater's past seasons with their casts, where upstream has the running
     /// season's result.
     #[serde(rename = "mg_theater", skip_serializing_if = "Option::is_none")]
@@ -116,7 +117,7 @@ pub struct Decoder {
     /// The login's events, which a one-event update is merged into.
     events: events::Events,
     /// The stars of the Abyss period the login is in, by chamber.
-    abyss: Option<abyss::Chambers>,
+    abyss: Option<Chambers>,
     /// What the Imaginarium Theater's past seasons are read against.
     theater: theater::Tables,
     /// The past seasons, once the game sent them to this login.

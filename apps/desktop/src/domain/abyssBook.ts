@@ -3,7 +3,7 @@
 
 /** The Spiral Abyss record book: the periods of the game's Challenge Summary. */
 
-import type { AbyssPeriod, Account } from "@/domain/account"
+import type { AbyssChambers, AbyssPeriod, Account } from "@/domain/account"
 import type { Zone } from "@/domain/gameTime"
 import {
   type AbyssBlessing,
@@ -61,27 +61,31 @@ export type ListedPeriod = {
   record?: AbyssPeriod
   /** The period the snapshot was taken in, whose stars may not be the last word. */
   current: boolean
-  /** That period's stars by chamber, a floor a row from the first, where the snapshot has them. */
+  /** The stars by chamber, a floor a row from the first, where a snapshot told them. */
   floors?: number[][]
 }
 
 /**
- * The stars by chamber of the period that began at `start`, when they are that period's and add
- * up to `stars`: the record book may know of more stars than the snapshot's own period does.
- */
-function floorsOf({ abyssChambers }: Source, start: number | undefined, stars: number) {
-  if (!abyssChambers || abyssChambers.start !== start) return undefined
-  const sum = abyssChambers.floors.flat().reduce((total, won) => total + won, 0)
-  return sum === stars ? abyssChambers.floors : undefined
-}
-
-/**
  * The periods to list, the newest first: those in the record book and the one the snapshot was
- * taken in. Empty without a record book.
+ * taken in. Empty without a record book. `seen` is what the account's other snapshots told of
+ * the chambers. A period has its stars by chamber where they add up to the stars it is listed
+ * with: some may have been won after the last snapshot taken in it.
  */
-export function listedPeriods(account: Source, takenAt: number, zone: Zone): ListedPeriod[] {
+export function listedPeriods(
+  account: Source,
+  takenAt: number,
+  zone: Zone,
+  seen: readonly AbyssChambers[] = [],
+): ListedPeriod[] {
   const book = account.endgame?.abyss ?? []
   if (book.length === 0) return []
+  const told = [account.abyssChambers ?? [], seen].flat().map(({ start, floors }) => ({
+    id: abyssSeasonOf(start, zone) ?? start,
+    stars: floors.flat().reduce((total, won) => total + won, 0),
+    floors,
+  }))
+  const floorsOf = (id: number, stars: number) =>
+    told.find(period => period.id === id && period.stars === stars)?.floors
   const running = account.tasks?.abyss
   const held = heldPeriod(account, takenAt, zone)
   const rows = book.map((record): ListedPeriod => {
@@ -99,7 +103,7 @@ export function listedPeriods(account: Source, takenAt: number, zone: Zone): Lis
       stars,
       record,
       current,
-      floors: current ? floorsOf(account, running?.start, stars) : undefined,
+      floors: floorsOf(record.season, stars),
     }
   })
   if (running && !held) {
@@ -107,8 +111,7 @@ export function listedPeriods(account: Source, takenAt: number, zone: Zone): Lis
     const blessing = abyssBlessing(start, zone)
     // By its season, so that it is the same row once the book has the period.
     const id = abyssSeasonOf(start, zone) ?? start
-    const floors = floorsOf(account, start, stars)
-    rows.push({ id, start, end, blessing, stars, current: true, floors })
+    rows.push({ id, start, end, blessing, stars, current: true, floors: floorsOf(id, stars) })
   }
   return rows.toSorted((a, b) => Number(b.current) - Number(a.current) || b.id - a.id)
 }

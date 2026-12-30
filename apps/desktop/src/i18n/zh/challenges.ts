@@ -47,9 +47,9 @@ export const challengePage = {
   /** Where a figure stands among the periods. */
   best: "最高",
   rank: (rank: number, of: number) => `第 ${rank} / ${of}`,
-  /** The running period's stars, floor by floor and chamber by chamber. */
+  /** A period's stars, floor by floor and chamber by chamber. */
   chambers: "各间星数",
-  chambersHint: "仅本期可读取各间星数",
+  chambersHint: "仅在该期内同步过才可读取",
   floor: (n: number) => `第 ${n} 层`,
   /** A chamber, as "12-3", with its stars. */
   chamberStars: (chamber: string, stars: number, of: number) => `${chamber} · ${stars} / ${of} 星`,
@@ -61,6 +61,8 @@ export const challengePage = {
   /** Of the challenges whose periods are seasons. */
   onRecord: (n: number) => `${n} 期有记录`,
   unknownSeason: "未收录的一期",
+  /** What the kept snapshots tell of the Theater and the Abyss could not be read. */
+  historyFailed: "读取保存的快照失败",
   /** The tabs that switch between the challenges. */
   viewLabel: "挑战类型",
   /** The Stygian Onslaught's seasons, from the game's Battle Records Review. */
@@ -99,7 +101,6 @@ export const challengePage = {
     source: "取自望月保存的快照，每期取最后一份",
     updatedBy: "在游戏中打开幻想真境剧诗的「演出回顾」后更新",
     reading: "正在读取保存的快照",
-    failed: "读取保存的快照失败",
     emptyTitle: "未读取到剧诗记录",
     emptyBody:
       "开启自动同步后，在游戏中打开幻想真境剧诗的「演出回顾」，即可读取游戏保留的各期记录和出演阵容；此后每一期也会随快照留下记录。",

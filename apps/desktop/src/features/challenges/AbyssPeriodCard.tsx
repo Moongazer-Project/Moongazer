@@ -41,8 +41,8 @@ type Props = {
 }
 
 /**
- * One period: its stars, deepest chamber and Abyssal Moon, the stars by chamber where the snapshot
- * has them, who was picked and the figures.
+ * One period: its stars, deepest chamber and Abyssal Moon, the stars by chamber where a snapshot
+ * told them, who was picked and the figures.
  */
 export function AbyssPeriodCard({ period, book, roster, zone }: Props) {
   const running = isRunning(period, useNow())

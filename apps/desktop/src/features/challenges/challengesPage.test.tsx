@@ -129,7 +129,7 @@ describe("a period's details", () => {
     expect(running).toContain(">4 / 9<")
     // The running period still lacks what the record book tells.
     expect(running).toContain(t.runningNote)
-    // Not for a period the snapshot was not taken in, nor without them.
+    // Not for a period no snapshot told them of.
     expect(card(rows[1] ?? first(rows), rows)).not.toContain(`>${t.chambers}<`)
     const without = listed([period(124)], 30)
     expect(card(first(without), without)).not.toContain(`>${t.chambers}<`)

@@ -32,24 +32,6 @@ impl Sight {
     }
 }
 
-/// Only the theater's state is read; serde skips the rest of the export.
-#[derive(Deserialize)]
-struct Extras {
-    gi_endgame: Option<Endgame>,
-}
-
-#[derive(Deserialize)]
-struct Endgame {
-    theater: Option<Value>,
-}
-
-/// The theater's state in the export `raw`; `None` when it does not parse
-/// or has none.
-pub fn state(raw: &[u8]) -> Option<Value> {
-    let extras: Extras = serde_json::from_slice(raw).ok()?;
-    extras.gi_endgame?.theater.filter(Value::is_object)
-}
-
 /// The kept sights in `text`, by season; none when it does not parse. One
 /// that names no season is left out: the page would refuse the whole list for
 /// it, and no later sight could take its place.
@@ -102,26 +84,6 @@ mod tests {
             .iter()
             .map(|sight| (sight.season().expect("has a season"), sight.taken_at))
             .collect()
-    }
-
-    #[test]
-    fn reads_the_theater_state_and_nothing_else() {
-        let raw = br#"{"format":"FAKE","characters":[],"gi_endgame":{
-            "theater":{"season":9001,"acts":8,"stars":7,"maxStars":8},
-            "stygian":{"records":[]}
-        }}"#;
-        let found = state(raw).expect("has a theater state");
-        assert_eq!(found["season"], 9001);
-        assert_eq!(found["stars"], 7);
-        assert_eq!(found.as_object().map(serde_json::Map::len), Some(4));
-    }
-
-    #[test]
-    fn an_export_without_a_theater_state_has_none() {
-        assert!(state(br#"{"characters":[]}"#).is_none());
-        assert!(state(br#"{"gi_endgame":{"stygian":{"records":[]}}}"#).is_none());
-        assert!(state(br#"{"gi_endgame":{"theater":7}}"#).is_none());
-        assert!(state(b"not json").is_none());
     }
 
     #[test]

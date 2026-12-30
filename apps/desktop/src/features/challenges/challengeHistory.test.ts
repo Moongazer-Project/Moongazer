@@ -3,8 +3,8 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { Snapshot } from "@/lib/backend"
-import { getTheaterHistory } from "@/lib/backend/theater"
-import { askedOf, standingRead, useTheaterHistory } from "./theaterHistory"
+import { getChallengeHistory } from "@/lib/backend/challenges"
+import { askedOf, standingRead, useChallengeHistory } from "./challengeHistory"
 
 /**
  * Just enough of React to run the hook with no DOM: one state kept across renders, and an effect
@@ -44,13 +44,15 @@ vi.mock("@/stores/accountStore", () => ({
   useAccountStore: () => shown.uid,
   shownGroup: () => undefined,
 }))
-vi.mock("@/lib/backend/theater", () => ({ getTheaterHistory: vi.fn(async () => []) }))
+vi.mock("@/lib/backend/challenges", () => ({
+  getChallengeHistory: vi.fn(async () => ({ theater: [], abyss: [] })),
+}))
 
-const rows = [{ takenAt: 1, theater: { season: 30 } }]
+const rows = { theater: [{ takenAt: 1, theater: { season: 30 } }], abyss: [] }
 /** A made-up snapshot row: only what the hook asks of one. */
 const row = (id: number, hasRaw: boolean) => ({ id, hasRaw }) as Snapshot
 
-describe("what stands of the theater's last read", () => {
+describe("what stands of the last read", () => {
   it("keeps an account's rows while its new exports are read", () => {
     const read = { account: 1, ids: "4,5", rows }
     expect(standingRead(read, 1, "4,5")).toBe(read)
@@ -63,7 +65,7 @@ describe("what stands of the theater's last read", () => {
     expect(standingRead(undefined, 1, "4,5")).toBeUndefined()
   })
 
-  it("does not take the seasons kept for one account without exports for another's", () => {
+  it("does not take what was kept for one account without exports for another's", () => {
     const read = { account: 1, ids: "", rows }
     expect(standingRead(read, 1, "")).toBe(read)
     expect(standingRead(read, 2, "")).toBeUndefined()
@@ -94,15 +96,15 @@ describe("what is asked of an account's snapshots", () => {
   })
 })
 
-/** Stands in for the page with the theater shown. */
+/** Stands in for the page with the theater or the Abyss shown. */
 function Page() {
-  return useTheaterHistory(true)
+  return useChallengeHistory(true)
 }
 
-describe("when the theater's history is read", () => {
-  const asked = vi.mocked(getTheaterHistory)
+describe("when the challenges' history is read", () => {
+  const asked = vi.mocked(getChallengeHistory)
 
-  /** The page shows the theater of the account 1 with the snapshots `list`. */
+  /** The page shows the account 1 with the snapshots `list`. */
   async function show(list: Snapshot[], mounted: "mounted" | "anew" = "mounted") {
     if (mounted === "anew") {
       react.held = false
@@ -127,7 +129,7 @@ describe("when the theater's history is read", () => {
     await show(held, "anew")
     expect(asked).toHaveBeenCalledTimes(1)
 
-    // An old file is saved late: its export goes at once, its season to the kept ones.
+    // An old file is saved late: its export goes at once, what it told to what is kept.
     const late = [...held, row(9, false)]
     await show(late)
     expect(asked).toHaveBeenCalledTimes(2)
@@ -136,9 +138,21 @@ describe("when the theater's history is read", () => {
     expect(asked).toHaveBeenCalledTimes(2)
   })
 
-  it("asks for the kept seasons of an account none of whose exports are left", async () => {
+  it("asks for what was kept of an account none of whose exports are left", async () => {
+    const floors = Array.from({ length: 4 }, () => [3, 3, 3])
+    asked.mockResolvedValueOnce({
+      theater: [{ takenAt: 1, theater: { season: 30 } }],
+      // One with a floor missing says nothing.
+      abyss: [
+        { start: 1_000, floors },
+        { start: 2_000, floors: floors.slice(1) },
+      ],
+    })
     await show([row(12, false)], "anew")
     expect(asked).toHaveBeenCalledTimes(1)
     expect(asked).toHaveBeenLastCalledWith(1, [])
+    const { sights, chambers } = Page()
+    expect(sights?.map(sight => sight.theater.season)).toEqual([30])
+    expect(chambers).toEqual([{ start: 1_000_000, floors }])
   })
 })

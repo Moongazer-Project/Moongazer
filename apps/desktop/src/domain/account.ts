@@ -525,13 +525,13 @@ export function parseAccount(value: unknown): Account {
     characterInfo: info,
     traveler: num(raw.mg_traveler),
     furnishings: record(raw.mg_furnishings) && idMap(raw.mg_furnishings),
-    abyssChambers: abyssChambers(raw.mg_abyss),
+    abyssChambers: abyssChambersOf(raw.mg_abyss),
     theaterPast: list(record(raw.mg_theater)?.seasons)?.flatMap(run => theaterOf(run) ?? []),
   }
 }
 
 /** Four floors of three chambers, each with its stars, or none: a part of them says nothing. */
-function abyssChambers(value: unknown): AbyssChambers | undefined {
+export function abyssChambersOf(value: unknown): AbyssChambers | undefined {
   const raw = record(value)
   const start = ms(raw?.start)
   const floors = list(raw?.floors)?.map(floor =>

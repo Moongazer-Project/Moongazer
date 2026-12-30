@@ -2,16 +2,20 @@
 // Copyright (c) 2026 Capybara_sea
 
 import { useEffect, useMemo, useState } from "react"
+import { type AbyssChambers, abyssChambersOf } from "@/domain/account"
 import { type TheaterSight, theaterSights } from "@/domain/theaterBook"
 import { isHead, type Snapshot, toBackendError } from "@/lib/backend"
-import { getTheaterHistory, type TheaterRow } from "@/lib/backend/theater"
+import { type ChallengeRows, getChallengeHistory } from "@/lib/backend/challenges"
 import { shownGroup, useAccountStore, useCurrentAccount } from "@/stores/accountStore"
 
-/** What the account's exports say of the theater: none of both while they are read. */
-type TheaterHistory = { sights?: TheaterSight[]; error?: string }
+/**
+ * What the account's exports say of the theater (`sights`) and of the Spiral Abyss's stars by
+ * chamber: nothing while they are read.
+ */
+type ChallengeHistory = { sights?: TheaterSight[]; chambers?: AbyssChambers[]; error?: string }
 
 /** What was read of the kept exports `ids` of the account with the UID `account`. */
-type Read = { account: number | null; ids: string } & ({ rows: TheaterRow[] } | { error: string })
+type Read = { account: number | null; ids: string } & ({ rows: ChallengeRows } | { error: string })
 
 /**
  * What of `read` is for the account `account` with the kept exports `ids`. The rows of the
@@ -27,7 +31,7 @@ export function standingRead(read: Read | undefined, account: number | null, ids
 
 /**
  * What is asked of an account's snapshots `list`: the exports it still keeps (`ids`), and the
- * newest snapshot it saved. Each one saved may move an export's seasons to the kept ones, also
+ * newest snapshot it saved. Each one saved may move what an export told to what is kept, also
  * where the exports stay the same: an old file saved late keeps no export of its own.
  */
 export function askedOf(list: readonly Snapshot[]) {
@@ -42,7 +46,7 @@ export function askedOf(list: readonly Snapshot[]) {
 }
 
 /** The last read: the page opened again shows at once. A snapshot saved changes what is asked. */
-let last: { account: number | null; ids: string; newest: number; rows: TheaterRow[] } | undefined
+let last: { account: number | null; ids: string; newest: number; rows: ChallengeRows } | undefined
 
 function lastRows(account: number | null, ids: string, newest: number) {
   return last?.account === account && last.ids === ids && last.newest === newest
@@ -51,12 +55,13 @@ function lastRows(account: number | null, ids: string, newest: number) {
 }
 
 /**
- * What every export the shown account still keeps says of the Imaginarium Theater, what was kept
- * of the exports that are gone, and what the shown snapshot says. Read once `wanted`, and again
- * when the account saves a snapshot, which is when an export goes: what was read before stays
- * until then, so that the page does not start over at each new snapshot.
+ * What every export the shown account still keeps says of the Imaginarium Theater and the Spiral
+ * Abyss's chambers, and what was kept of the exports that are gone; of the theater also what the
+ * shown snapshot says. Read once `wanted`, and again when the account saves a snapshot, which is
+ * when an export goes: what was read before stays until then, so that the page does not start
+ * over at each new snapshot.
  */
-export function useTheaterHistory(wanted: boolean): TheaterHistory {
+export function useChallengeHistory(wanted: boolean): ChallengeHistory {
   const { snapshot, list, account } = useCurrentAccount()
   const { ids, newest } = askedOf(list)
   // The account's UID, not the snapshot's, which is missing where the export had none.
@@ -69,14 +74,15 @@ export function useTheaterHistory(wanted: boolean): TheaterHistory {
   useEffect(() => {
     if (!wanted) return
     // Nothing is kept of the snapshots of no account, so without an export there is none to ask.
-    const rows = lastRows(shown, ids, newest) ?? (ids === "" && shown === null ? [] : undefined)
+    const none = ids === "" && shown === null ? { theater: [], abyss: [] } : undefined
+    const rows = lastRows(shown, ids, newest) ?? none
     if (rows) {
       setRead({ account: shown, ids, rows })
       return
     }
     let active = true
-    // An account whose exports are all gone still has the seasons kept of them.
-    void getTheaterHistory(shown, ids === "" ? [] : ids.split(",").map(Number)).then(
+    // An account whose exports are all gone still has what was kept of them.
+    void getChallengeHistory(shown, ids === "" ? [] : ids.split(",").map(Number)).then(
       rows => {
         last = { account: shown, ids, newest, rows }
         if (active) setRead({ account: shown, ids, rows })
@@ -92,15 +98,14 @@ export function useTheaterHistory(wanted: boolean): TheaterHistory {
 
   const own = account?.endgame?.theater
   const takenAt = snapshot?.takenAt
-  return useMemo((): TheaterHistory => {
+  return useMemo((): ChallengeHistory => {
     const standing = standingRead(read, shown, ids)
     if (!standing) return {}
     if ("error" in standing) return { error: standing.error }
+    const { theater, abyss } = standing.rows
     return {
-      sights: theaterSights(
-        standing.rows,
-        takenAt === undefined ? undefined : { takenAt, theater: own },
-      ),
+      sights: theaterSights(theater, takenAt === undefined ? undefined : { takenAt, theater: own }),
+      chambers: abyss.flatMap(period => abyssChambersOf(period) ?? []),
     }
   }, [read, shown, ids, own, takenAt])
 }
