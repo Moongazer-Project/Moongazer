@@ -43,7 +43,7 @@ export function RadianceBadge({ value }: { value: Radiance | undefined }) {
       <Popover.Content
         placement="bottom end"
         offset={6}
-        className="pop w-[304px] max-w-[calc(100vw-24px)]"
+        className="pop w-[304px] max-w-[calc(100vw-24px)] overflow-y-auto"
       >
         <Popover.Dialog aria-label={title} className="pop-pad text-[13px] outline-none">
           <div className="flex items-center justify-between">
