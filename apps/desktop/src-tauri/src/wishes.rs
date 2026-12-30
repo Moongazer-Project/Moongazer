@@ -149,9 +149,10 @@ fn stored_wishes(storage: &Storage, uid: u64) -> Result<Vec<Wish>, SnapshotError
 /// Miliastra Wonderland's, oldest first, each `[id, op_gacha_type, item_id,
 /// time, rank, item_name]` (rank 0 when not known); the wishes seen made that
 /// have no record yet, oldest first, each `[gacha_type, item_id, time, place,
-/// radiance]`; the ids of the records whose wish the game said had Capturing
-/// Radiance, of those the user said had it, and of those the user said had
-/// not; and when the history was last read from the game (Unix ms).
+/// radiance]`, radiance null when the game said nothing; the ids of the records
+/// whose wish the game said had Capturing Radiance, of those the user said had
+/// it, of those the user said had not, and of those the game said had not; and
+/// when the history was last read from the game (Unix ms).
 #[tauri::command]
 pub async fn wish_records(storage: State<'_, Storage>, uid: u64) -> Result<String, SnapshotError> {
     let wishes = stored_wishes(&storage, uid)?;
@@ -197,6 +198,7 @@ pub async fn wish_records(storage: State<'_, Storage>, uid: u64) -> Result<Strin
         "radiance": ids(RadianceMark::Game),
         "marked": ids(RadianceMark::Marked),
         "unmarked": ids(RadianceMark::Unmarked),
+        "notRadiance": ids(RadianceMark::GameNot),
         "readAt": read_at
     })
     .to_string())

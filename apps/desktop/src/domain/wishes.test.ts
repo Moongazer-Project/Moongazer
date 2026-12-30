@@ -215,6 +215,31 @@ describe("wish pools", () => {
     expect(counter(unmarked)).toEqual([7, 1])
   })
 
+  it("takes the game's word that a 50/50 was not Capturing Radiance, and keeps it", () => {
+    // One the counter would leave open at 8.
+    const open = [...toEight, ...win()]
+    const said = open.map((r, i) =>
+      i === open.length - 1 ? { ...r, radiance: "gameNot" as const } : r,
+    )
+    const last = pullsByPool(said).character.at(-1)
+    expect([last?.tag, last?.maybe]).toEqual(["won", undefined])
+    expect(counter(said)).toEqual([6, 1])
+    if (!last) throw new Error("no pull")
+    expect([radianceEdit(last), radianceLock(last)]).toEqual([undefined, "gameNot"])
+    // Seen as it was made it says the same, not that it has no record yet.
+    const live = wishes(0, 5, featured).map(r => ({
+      ...r,
+      live: true as const,
+      radiance: "gameNot" as const,
+    }))
+    const made = pullsByPool(live).character.at(-1)
+    expect(made && radianceLock(made)).toBe("gameNot")
+    // A guarantee is the reason said first.
+    const after = [...wishes(0, 5, standard), ...live]
+    const guaranteed = pullsByPool(after).character.at(-1)
+    expect(guaranteed && radianceLock(guaranteed)).toBe("guaranteed")
+  })
+
   it("lets the user change Capturing Radiance on a character five-star since 5.0, and take it back", () => {
     const records = [
       ...wishes(0, 5, featured),

@@ -33,9 +33,10 @@ export type WishRecord = {
   live?: true
   /**
    * Who said whether it was won by Capturing Radiance, over the counter: the
-   * game, of its wish (one or ten items), or the user, that it was or was not.
+   * game, of its wish (one or ten items), that it was (`game`) or was not
+   * (`gameNot`), or the user, that it was or was not.
    */
-  radiance?: "game" | "marked" | "unmarked"
+  radiance?: "game" | "gameNot" | "marked" | "unmarked"
 }
 
 const DAY = 86_400_000
@@ -161,7 +162,7 @@ function seenOf(pull: Pull): Seen | undefined {
   if (pull.tag === undefined || pull.tag === "guaranteed") return undefined
   if (pull.tag === "lost") return "lost"
   if (pull.radiance === "game" || pull.radiance === "marked") return "radiant"
-  return pull.radiance === "unmarked" ? "plain" : "up"
+  return pull.radiance === "unmarked" || pull.radiance === "gameNot" ? "plain" : "up"
 }
 
 export type Banner = {
@@ -364,19 +365,20 @@ export type RadianceEdit = "mark" | "unmark" | "restore" | "confirm"
 export function radianceEdit(pull: Pull): RadianceEdit | undefined {
   if (pull.live || pull.pool !== "character" || pull.time < RADIANCE_FROM) return undefined
   if (pull.radiance === "marked" || pull.radiance === "unmarked") return "restore"
-  if (pull.radiance === "game") return undefined
+  if (pull.radiance === "game" || pull.radiance === "gameNot") return undefined
   if (pull.maybe !== undefined) return "confirm"
   if (pull.tag === "won") return "mark"
   if (pull.tag === "radiance") return "unmark"
   return undefined
 }
 
-export type RadianceLock = "early" | "guaranteed" | "live"
+export type RadianceLock = "early" | "guaranteed" | "gameNot" | "live"
 
 /**
  * Why a character event UP five-star's Capturing Radiance cannot be changed:
- * before 5.0, a guarantee (never Radiance), or no official record yet. None
- * when it can, for the game's own mark (its tip says so) and for other pools.
+ * before 5.0, a guarantee (never Radiance), the game having said it was not, or
+ * no official record yet. None when it can, for the game's own mark (its tip
+ * says so) and for other pools.
  */
 export function radianceLock(pull: Pull): RadianceLock | undefined {
   const up = pull.tag !== undefined && pull.tag !== "lost"
@@ -385,6 +387,7 @@ export function radianceLock(pull: Pull): RadianceLock | undefined {
   }
   if (pull.time < RADIANCE_FROM) return "early"
   if (pull.tag === "guaranteed") return "guaranteed"
+  if (pull.radiance === "gameNot") return "gameNot"
   return pull.live ? "live" : undefined
 }
 

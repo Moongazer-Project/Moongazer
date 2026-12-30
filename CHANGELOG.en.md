@@ -57,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With "Only quests whose characters you have" on, a series on the Quests page counts only the quests listed.
 - "Hidden achievements" on the Achievements page is now "Show hidden".
 - Capturing Radiance follows a newer counter model: the counter runs from 0 to 9, the higher it is the likelier Capturing Radiance is, and at 9 it always comes; its counter, the marks on your records and the wish forecast change with it.
-- Capturing Radiance on the Character Event Wish card now shows its chance at the next 50/50, and opens the counter; a 5-star the records cannot tell apart is marked "UP?" and can be confirmed by hand.
+- Capturing Radiance on the Character Event Wish card now shows its chance at the next 50/50, and opens the counter. A 5-star the records cannot tell apart is marked "UP?" and can be confirmed by hand. Wishes made after this update with auto sync on go by what the game said.
 - Cards, dialogs and menus have softer, smoother corners.
 - The Characters and Weapons pages open faster, with their lists loading as you scroll.
 

@@ -503,7 +503,7 @@ fn opening_the_history_reads_by_itself_only_while_a_wish_waits_for_its_record() 
             time: 1,
             gacha_type: 301,
             items: vec![11_301],
-            radiance: false,
+            radiance: None,
         };
         storage
             .with_db(|db| db.add_live_wish(u64::from(uid), &wish))

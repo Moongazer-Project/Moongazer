@@ -349,6 +349,7 @@ export const wishes = {
     locks: {
       early: "5.0 以前没有捕获明光",
       guaranteed: "大保底，不能标为捕获明光",
+      gameNot: "望月记录为未触发捕获明光，不可更改",
       live: "暂无官方记录，读取后可修改",
     },
   },

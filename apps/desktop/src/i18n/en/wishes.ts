@@ -361,6 +361,7 @@ export const wishes: Text["wishes"] = {
     locks: {
       early: "Capturing Radiance began with 5.0",
       guaranteed: "Guaranteed, so it cannot be Radiance",
+      gameNot: "Recorded by Moongazer as not Capturing Radiance, cannot be changed",
       live: "No official record yet; it can be changed once read",
     },
   },

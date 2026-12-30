@@ -1018,7 +1018,7 @@ fn live_wish(player_data: &PlayerData, wish: &GachaWish) -> Option<LiveWish> {
         time: read.time * 1000,
         gacha_type: read.gacha_type,
         items: read.items,
-        radiance: read.radiance == Some(true),
+        radiance: read.radiance,
     })
 }
 
@@ -1236,13 +1236,19 @@ pub(super) mod tests {
             time: 1_797_392_365_000,
             gacha_type: 301,
             items: vec![11_301, 10_000_089],
-            radiance: false,
+            radiance: None,
         };
         // Which field is Capturing Radiance depends on the client's version.
         assert_eq!(live_wish(&player_data, &wish), Some(expected.clone()));
         player_data.note_client_version("CNRELWin7.3.0_R1_S2_D3");
-        expected.radiance = true;
-        assert_eq!(live_wish(&player_data, &wish), Some(expected));
+        expected.radiance = Some(true);
+        assert_eq!(live_wish(&player_data, &wish), Some(expected.clone()));
+        let without_the_flag = GachaWish {
+            flags: Vec::new(),
+            ..wish.clone()
+        };
+        expected.radiance = Some(false);
+        assert_eq!(live_wish(&player_data, &without_the_flag), Some(expected));
         let unknown_banner = GachaWish {
             gacha_type: None,
             ..wish
