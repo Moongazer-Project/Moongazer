@@ -69,12 +69,8 @@ export function ChallengeFrame(props: FrameProps) {
           {name}
         </Tip>
         {sub && (
-          // It gives way before the name does.
-          <Tip
-            whenCut
-            content={sub}
-            className="min-w-0 shrink-[999] truncate text-[11px] text-muted"
-          >
+          // Only the room the name leaves: shrinking both, even a hair, cuts the name's last letters.
+          <Tip whenCut content={sub} className="min-w-0 flex-1 truncate text-[11px] text-muted">
             {sub}
           </Tip>
         )}

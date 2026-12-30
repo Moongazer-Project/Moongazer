@@ -21,7 +21,7 @@ export const challengePage = {
   inPeriods: (n: number) => `上榜 ${n} 期`,
   records: "最高纪录",
   lineups: "阵容变迁",
-  lineupsHint: "各期出战最多的角色，颜色越深次数越多",
+  lineupsHint: "各期出战最多的角色，颜色越鲜明次数越多",
   moreCharacters: (n: number) => `另有 ${n} 名角色上榜`,
   current: "本期",
   unknownDates: "日期未知",

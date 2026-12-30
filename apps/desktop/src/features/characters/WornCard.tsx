@@ -12,7 +12,7 @@ import { formatStat, mainStatValue } from "@/domain/builds"
 import type { Artifact, SlotKey, Substat } from "@/domain/good"
 import { artifactIcon, lookup, statName, statShort } from "@/domain/names"
 import { rollHistory } from "@/domain/rolls"
-import { text } from "@/i18n"
+import { lang, text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { DetailCard } from "./DetailCard"
 import { EffectiveRolls } from "./EffectiveRolls"
@@ -20,6 +20,21 @@ import { rollRows } from "./rolls"
 import { SwapTag } from "./SwapTag"
 
 const t = text.characterDetail
+
+/**
+ * A row's columns, and its score with the change beside it once there is room. English main stats
+ * ("Dendro 46.6%") need a wider column, so there the change stays above the score for longer.
+ */
+const [COLUMNS, SCORE] =
+  lang === "en"
+    ? [
+        "grid-cols-[40px_90px_minmax(0,1fr)_auto] min-[1400px]:grid-cols-[44px_90px_minmax(0,1fr)_auto]",
+        "@min-[540px]:w-auto @min-[540px]:min-w-[150px] @min-[540px]:flex-nowrap",
+      ]
+    : [
+        "grid-cols-[40px_74px_minmax(0,1fr)_auto] min-[1200px]:grid-cols-[40px_70px_minmax(0,1fr)_auto] min-[1400px]:grid-cols-[44px_84px_minmax(0,1fr)_auto]",
+        "@min-[440px]:w-auto @min-[440px]:min-w-[132px] @min-[440px]:flex-nowrap @min-[500px]:min-w-[150px]",
+      ]
 
 type Props = {
   characterKey: string
@@ -77,7 +92,12 @@ function Row({ artifact, equipped, mark, canSwap, by }: RowProps) {
   const history = rollHistory(artifact)
   const isOff = mark?.mainFits === false
   return (
-    <li className="@container grid min-h-[46px] flex-1 grid-cols-[40px_74px_minmax(0,1fr)_auto] items-center gap-x-2.5 border-(--separator) border-t px-0.5 py-0.5 first:border-t-0 min-[1200px]:grid-cols-[40px_70px_minmax(0,1fr)_auto] min-[1400px]:grid-cols-[44px_84px_minmax(0,1fr)_auto] min-[1400px]:gap-x-3.5">
+    <li
+      className={cn(
+        "@container grid min-h-[46px] flex-1 items-center gap-x-2.5 border-(--separator) border-t px-0.5 py-0.5 first:border-t-0 min-[1400px]:gap-x-3.5",
+        COLUMNS,
+      )}
+    >
       <SetEffectTooltip
         setKey={setKey}
         equipped={equipped}
@@ -117,7 +137,7 @@ function Row({ artifact, equipped, mark, canSwap, by }: RowProps) {
           <SubstatItem key={`pending-${substat.key}`} substat={substat} pending />
         ))}
       </ul>
-      <span className="flex w-20 flex-wrap items-center justify-end gap-x-2 gap-y-px @min-[440px]:w-auto @min-[440px]:min-w-[132px] @min-[440px]:flex-nowrap @min-[500px]:min-w-[150px]">
+      <span className={cn("flex w-20 flex-wrap items-center justify-end gap-x-2 gap-y-px", SCORE)}>
         {canSwap && <SwapTag by={by} />}
         {mark && <GradedScore score={mark.score} grade={mark.grade} />}
       </span>

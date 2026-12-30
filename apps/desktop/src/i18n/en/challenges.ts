@@ -29,7 +29,7 @@ export const challengePage: Text["challengePage"] = {
   inPeriods: n => `In ${n} ${n === 1 ? "period" : "periods"}`,
   records: "Records",
   lineups: "Line-ups over time",
-  lineupsHint: "Darker means picked more",
+  lineupsHint: "Stronger color means picked more",
   moreCharacters: n => `${n} more ${n === 1 ? "character" : "characters"} listed`,
   current: "Current",
   unknownDates: "Dates unknown",
