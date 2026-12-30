@@ -290,6 +290,10 @@ export const wishes: Text["wishes"] = {
     heldCounter: "the counter stays",
     openNote: (values: readonly { count: number; share: number }[]) =>
       `The counter may be ${values.map(value => `${value.count} (${about(value.share)})`).join(", ")}. The records cannot tell whether Capturing Radiance won the 5-stars below. Did it? Once answered, the counter is known.`,
+    startNote:
+      "The records start after 5.0, so the counter's start is unknown and estimated from its long-run spread. Later 50/50s settle it.",
+    openNoteStart:
+      "The records cannot tell whether Capturing Radiance won the 5-stars below. Did it? Your answers go into the estimate.",
     estimateNote:
       "Estimated from the available records with a model built on players' statistics, not official figures; below 6 the counter is taken as never triggering.",
     emptyInventory: "This archive has no wishes for this item type.",

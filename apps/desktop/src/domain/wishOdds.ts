@@ -64,12 +64,17 @@ export function featuredRate(count: number) {
 export const radianceAfterWin = (count: number) => Math.max(0, count - 2)
 export const radianceAfterLoss = (count: number) => Math.min(RADIANCE_MAX, count + 3)
 
-/** The share of 50/50s lost once the counter has settled into its long-run spread. */
-function lostOverTime() {
+/**
+ * The counter's long-run spread over its values at a 50/50, the share of 50/50s
+ * lost then, and by the value a loss leaves it at.
+ */
+function overTime() {
   let spread: number[] = RADIANCE_RATES.map((_, count) => (count === RADIANCE_START ? 1 : 0))
   let lost = 0
+  let held: number[] = []
   for (let round = 0; round < 500; round++) {
     const next = spread.map(() => 0)
+    held = spread.map(() => 0)
     lost = 0
     for (const [count, share] of spread.entries()) {
       const rate = radianceRate(count)
@@ -77,15 +82,24 @@ function lostOverTime() {
       next[RADIANCE_START] = (next[RADIANCE_START] ?? 0) + share * rate
       next[radianceAfterWin(count)] = (next[radianceAfterWin(count)] ?? 0) + half
       next[radianceAfterLoss(count)] = (next[radianceAfterLoss(count)] ?? 0) + half
+      held[radianceAfterLoss(count)] = (held[radianceAfterLoss(count)] ?? 0) + half
       lost += half
     }
     spread = next
   }
-  return lost
+  return { spread, lost, held }
 }
 
+const SETTLED = overTime()
+/** How often the counter stands at each value at a 50/50, in the long run. */
+export const LONG_RUN: readonly number[] = SETTLED.spread
+/**
+ * Beside each share of `LONG_RUN`, how often a guarantee is held with the
+ * counter at each value: the next five-star is then no 50/50 and leaves it.
+ */
+export const LONG_RUN_HELD: readonly number[] = SETTLED.held
 /** The 50/50s lost over time, and with them the share of five-stars that are standard ones. */
-export const LOST_OVER_TIME = lostOverTime()
+export const LOST_OVER_TIME = SETTLED.lost
 const STANDARD_SHARE = LOST_OVER_TIME / (1 + LOST_OVER_TIME)
 
 /** What is left of the chance once its tail is this small. */

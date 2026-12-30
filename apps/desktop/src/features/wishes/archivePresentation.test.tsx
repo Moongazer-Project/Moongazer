@@ -3,7 +3,7 @@
 
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { pullsByPool, summarize, type WishRecord } from "@/domain/wishes"
+import { pullsByPool, RADIANCE_FROM, summarize, type WishRecord } from "@/domain/wishes"
 import { characterArrivals } from "@/domain/wishOdds"
 import { en } from "@/i18n/en"
 import { zh } from "@/i18n/zh"
@@ -29,6 +29,8 @@ const record = (n: number, rank: number, itemId: number, gachaType = 301): WishR
   itemId,
   name: "",
 })
+/** A three-star from before 5.0: records going back that far start the counter at 3. */
+const before5 = { ...record(99, 3, 11301), time: RADIANCE_FROM - 1 }
 
 describe("the pool cards' presentation", () => {
   it("cuts a pool into runs ending in the top rank, the current run first", () => {
@@ -116,7 +118,8 @@ describe("the pool cards' presentation", () => {
     // The 50/50s in order, won or lost; a lost one is followed by its guarantee.
     const reach = (won: boolean[]) => {
       const items = won.flatMap(one => (one ? [10000002] : [10000003, 10000002]))
-      const pulls = pullsByPool(items.map((itemId, n) => record(n, 5, itemId))).character
+      const rows = items.map((itemId, n) => record(n, 5, itemId))
+      const pulls = pullsByPool([before5, ...rows]).character
       return readRadiance(summarize("character", pulls).radianceOdds)
     }
     const between = (share: number) => share > 0 && share < 1
@@ -142,8 +145,8 @@ describe("the pool cards' presentation", () => {
     const { tagNotes, full } = zh.wishes
     const tips = [false, true].map(live => {
       const seen = rows.map((row, n) => (live && n === 5 ? { ...row, live } : row))
-      const pulls = pullsByPool(seen).character
-      const last = poolCard(summarize("character", pulls), pulls).pulls[5]
+      const pulls = pullsByPool([before5, ...seen]).character
+      const last = poolCard(summarize("character", pulls), pulls).pulls.at(-1)
       return last && [markText(last), last.maybe !== undefined]
     })
     const open = tagNotes.maybe(0.05 / 0.525)

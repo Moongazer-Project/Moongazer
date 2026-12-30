@@ -70,6 +70,7 @@ function Counter({ value }: { value: Radiance }) {
   return (
     <>
       <RadianceMeter value={value} />
+      {value.startOpen && <p className="text-muted text-xs">{t.startNote}</p>}
       <Next value={value} />
       {value.values.length > 1 && value.open.length > 0 && <Open value={value} />}
       <p className="text-muted text-xs">{t.estimateNote}</p>
@@ -129,7 +130,9 @@ function Open({ value }: { value: Radiance }) {
   }
   return (
     <div className="flex flex-col gap-1.5 border-(--separator) border-t pt-2">
-      <p className="text-muted text-xs">{t.openNote(value.values)}</p>
+      <p className="text-muted text-xs">
+        {value.startOpen ? t.openNoteStart : t.openNote(value.values)}
+      </p>
       {value.open.map(pull => (
         <div key={pull.id} className="flex items-center gap-1.5">
           <GameIcon

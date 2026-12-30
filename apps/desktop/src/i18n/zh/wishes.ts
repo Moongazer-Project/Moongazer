@@ -280,6 +280,9 @@ export const wishes = {
     heldCounter: "明光计数不变",
     openNote: (values: readonly { count: number; share: number }[]) =>
       `计数可能为 ${values.map(value => `${value.count}（${about(value.share)}）`).join("、")}。以下五星是否由捕获明光触发，仅凭记录无法判断；确认后计数即可确定。`,
+    startNote:
+      "记录从 5.0 之后才开始，明光计数的起点未知，按长期分布估算；之后的小保底结果会逐步定下计数。",
+    openNoteStart: "以下五星是否由捕获明光触发，仅凭记录无法判断；确认结果会用于推算计数。",
     estimateNote: "根据已有记录，按玩家统计的概率模型估算，非官方数据；计数不足 6 时按不触发计算。",
     emptyInventory: "此祈愿记录中无此类物品。",
     inProgress: "当前进度",

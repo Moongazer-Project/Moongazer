@@ -10,6 +10,8 @@
 
 import { wishes as data, names } from "@/domain/gameData"
 import {
+  LONG_RUN,
+  LONG_RUN_HELD,
   RADIANCE_MAX,
   RADIANCE_START,
   radianceAfterLoss,
@@ -110,23 +112,48 @@ const shares = (list: number[]) => {
 }
 
 /**
- * Follows Capturing Radiance's counter through the 50/50s since 5.0, oldest
- * first. The records do not hold the counter, and a 50/50 won with it at 6
- * to 8 was won by Capturing Radiance or was not, which leave it at different
- * values: so every value is followed with its chance. Gives each value's
- * chance after the last 50/50, and for each one seen as "up" the chance it
- * was won by Capturing Radiance, the 50/50s after it counted in (a path that
- * runs into a record it cannot give is out). A record or a word the counter
- * rules out altogether stands, and moves the counter as it would. `since`
- * is the 50/50 the counter was last known before: what is open before it no
- * longer moves the counter; past the last one when the counter is known now.
+ * What is known before a character event's first record: the chance of each
+ * counter value with a 50/50 next (`fifty`), and beside it with a guarantee
+ * already held (`held`).
  */
-function followRadiance(seen: readonly Seen[]) {
-  let odds: number[] = COUNTS.map(count => (count === RADIANCE_START ? 1 : 0))
-  const steps = seen.map(kind => {
+type Start = { fifty: readonly number[]; held: readonly number[] }
+
+/**
+ * A guarantee held at the start, met by a featured five-star: the counter stays.
+ * Weighed against a 50/50 from the same value.
+ */
+const heldMoves = ({ fifty, held }: Start): Move[] =>
+  COUNTS.flatMap(count => {
+    const share = held[count] ?? 0
+    if (share === 0) return []
+    return [{ from: count, to: count, weight: share / (fifty[count] ?? 0), radiant: false }]
+  })
+
+/**
+ * Follows Capturing Radiance's counter through the 50/50s since 5.0, oldest
+ * first, from `start`; a featured first five-star may have come of a guarantee
+ * held then, and been no 50/50. The records do not hold the counter, and a
+ * 50/50 won with it at 6 to 8 was won by Capturing Radiance or was not, which
+ * leave it at different values: so every value is followed with its chance.
+ * Gives each value's chance after the last 50/50, and for each one seen as "up"
+ * the chance it was won by Capturing Radiance, the 50/50s after it counted in
+ * (a path that runs into a record it cannot give is out). A record or a word
+ * the counter rules out altogether stands, and moves the counter as it would.
+ * `since` is the 50/50 the counter was last known before: what is open before
+ * it no longer moves the counter; past the last one when the counter is known
+ * now, and the first when it never was (`startOpen`).
+ */
+function followRadiance(seen: readonly Seen[], start: Start) {
+  // With no five-star yet, the counter may stand under a guarantee or without one.
+  let odds: readonly number[] =
+    seen.length > 0
+      ? start.fifty
+      : shares(COUNTS.map(count => (start.fifty[count] ?? 0) + (start.held[count] ?? 0)))
+  const steps = seen.map((kind, index) => {
     const before = odds
     const at = (count: number) => before[count] ?? 0
     let moves = movesOf(kind)
+    if (index === 0 && (kind === "up" || kind === "plain")) moves = [...moves, ...heldMoves(start)]
     if (!moves.some(move => at(move.from) * move.weight > 0)) {
       moves = moves.map(move => ({ ...move, weight: 1 }))
     }
@@ -152,8 +179,21 @@ function followRadiance(seen: readonly Seen[]) {
     fit = shares(back)
   }
   const known = (list: readonly number[]) => list.filter(share => share > 0).length === 1
-  const since = known(odds) ? seen.length : steps.findLastIndex(step => known(step.before))
-  return { odds, chances, since }
+  const last = known(odds) ? seen.length : steps.findLastIndex(step => known(step.before))
+  return { odds, chances, since: Math.max(0, last), startOpen: last < 0 }
+}
+
+/**
+ * Where a character event's records start: the counter at 3 and no guarantee
+ * where they reach back before 5.0, or there are none; else unknown, so each as
+ * often as in the long run.
+ */
+function startOf(first: WishRecord | undefined): Start {
+  if (first && first.time >= RADIANCE_FROM) return { fifty: LONG_RUN, held: LONG_RUN_HELD }
+  return {
+    fifty: COUNTS.map(count => Number(count === RADIANCE_START)),
+    held: COUNTS.map(() => 0),
+  }
 }
 
 /** How a five-star counts for Capturing Radiance's counter; not at all off the character banner, before 5.0, or guaranteed. */
@@ -275,6 +315,11 @@ export type PoolSummary = {
   /** Capturing Radiance's counter (character event only): its likeliest value, and the chance of each, 0 to 9. */
   radiance: number
   radianceOdds: readonly number[]
+  /**
+   * The counter is open for not knowing where it started: its records begin
+   * after 5.0 and nothing in them has pinned it since.
+   */
+  radianceStartOpen: boolean
   /** The five-stars the counter hangs on while it is open: those with `maybe` since it was last known, newest first. */
   radianceOpen: Pull[]
   /** Newest first. */
@@ -344,10 +389,17 @@ export function pullsByPool(records: readonly WishRecord[]): Record<PoolKey, Pul
     const seen = seenOf(pull)
     return seen ? [{ pull, seen }] : []
   })
-  const { chances } = followRadiance(counted.map(one => one.seen))
+  const start = startOf(pulls.character[0])
+  const { chances } = followRadiance(
+    counted.map(one => one.seen),
+    start,
+  )
   for (const [index, { pull, seen }] of counted.entries()) {
     const chance = chances[index] ?? 0
     if (seen !== "up") continue
+    // With the start unknown, the first one may have come of a guarantee and been
+    // no 50/50: the counter weighs that in, and it is not asked about.
+    if (index === 0 && start.held.some(share => share > 0)) continue
     if (chance >= 0.5) pull.tag = "radiance"
     if (chance > 0 && chance < 1) pull.maybe = chance
   }
@@ -404,7 +456,10 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
   const lastUp = pulls.findLastIndex(pull => pull.rank === 5 && pull.tag !== "lost")
   const last5 = fives.at(-1)
   const counted = fives.filter(pull => seenOf(pull))
-  const { odds, since } = followRadiance(counted.flatMap(pull => seenOf(pull) ?? []))
+  const { odds, since, startOpen } = followRadiance(
+    counted.flatMap(pull => seenOf(pull) ?? []),
+    startOf(key === "character" ? pulls[0] : undefined),
+  )
   return {
     key,
     total: pulls.length,
@@ -415,6 +470,7 @@ export function summarize(key: PoolKey, pulls: readonly Pull[]): PoolSummary {
     guaranteed: last5?.tag === "lost",
     radiance: odds.indexOf(Math.max(...odds)),
     radianceOdds: odds,
+    radianceStartOpen: startOpen,
     radianceOpen: counted
       .slice(since)
       .filter(pull => pull.maybe !== undefined)

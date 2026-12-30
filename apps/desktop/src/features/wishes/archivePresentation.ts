@@ -82,6 +82,7 @@ export function presentRadiance(pool: PoolSummary) {
   return {
     ...readRadiance(pool.radianceOdds),
     guaranteed: pool.guaranteed,
+    startOpen: pool.radianceStartOpen,
     open: pool.radianceOpen.map(pull => ({
       ...itemView(pull.itemId, pull.name),
       id: pull.id,

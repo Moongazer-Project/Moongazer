@@ -6,6 +6,7 @@ import {
   chanceWithin,
   characterArrivals,
   featuredRate,
+  LONG_RUN,
   LOST_OVER_TIME,
   meanWishes,
   RADIANCE_START,
@@ -45,6 +46,10 @@ describe("wish odds", () => {
     // Over time: the 50/50s won, and the featured ones among all five-stars.
     expect((1 - LOST_OVER_TIME).toFixed(4)).toBe("0.5527")
     expect((1 / (1 + LOST_OVER_TIME)).toFixed(4)).toBe("0.6909")
+    // Where the counter stands at a 50/50, in percent.
+    expect(LONG_RUN.map(share => (share * 100).toFixed(1)).join()).toBe(
+      "16.3,10.7,5.6,21.4,11.1,5.4,11.7,5.6,2.7,9.5",
+    )
     // C6 from nothing: the wishes 95% and 99% of players get it within.
     const within = (share: number) => from.cdf[6]?.findIndex(chance => chance >= share)
     expect([within(0.95), within(0.99)]).toEqual([798, 855])

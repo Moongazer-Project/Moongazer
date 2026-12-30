@@ -23,6 +23,7 @@ import {
   summarizeAll,
   type WishRecord,
 } from "./wishes"
+import { LONG_RUN, LOST_OVER_TIME, radianceRate } from "./wishOdds"
 
 // A character banner after 5.0 with one featured five-star, and a standard five-star character.
 const banner = BANNERS.find(
@@ -37,6 +38,17 @@ const otherBanner = BANNERS.find(
 )
 const theirs = otherBanner?.up5[0]
 if (!otherBanner || theirs === undefined) throw new Error("the bundled data has no such banner")
+
+/** A three-star from before 5.0: records going back that far start the counter at 3. */
+const before5: WishRecord = {
+  id: "0",
+  gachaType: 301,
+  itemId: 11301,
+  rank: 3,
+  time: RADIANCE_FROM - 1,
+  name: "",
+}
+const since3 = (records: WishRecord[]) => [before5, ...records]
 
 let nextId = 1
 /** `filler` three-stars and then one of `rank`, on `gachaType` within the banner. */
@@ -62,11 +74,57 @@ const lose = () => [...wishes(0, 5, standard), ...wishes(0, 5, featured)]
 /** The 50/50s that take the counter from 3 to 8, none of them won at 6 or above. */
 const toEight = [...win(), ...lose(), ...win(), ...lose(), ...lose()]
 const tagsOf = (records: WishRecord[]) =>
-  pullsByPool(records).character.flatMap(pull => (pull.tag ? [pull.tag] : []))
+  pullsByPool(since3(records)).character.flatMap(pull => (pull.tag ? [pull.tag] : []))
 /** The counter's likeliest value after the records, and its chance. */
 function counter(records: WishRecord[]) {
-  const summary = summarize("character", pullsByPool(records).character)
+  const summary = summarize("character", pullsByPool(since3(records)).character)
   return [summary.radiance, Number(summary.radianceOdds[summary.radiance]?.toFixed(4))]
+}
+
+/**
+ * What `fives` five-stars in a row can show (U featured, L standard) from
+ * anywhere in the long run, by going through every way the hidden counter and
+ * guarantee can go: for each showing, where the counter ends and, per five-star,
+ * the chance it was won by Capturing Radiance.
+ */
+function everyWay(fives: number) {
+  type Way = { share: number; count: number; held: boolean; seen: string; radiant: boolean[] }
+  let ways: Way[] = LONG_RUN.flatMap((share, count) => {
+    const way = { seen: "", radiant: [] }
+    const lost = (share * (1 - radianceRate(count))) / 2
+    return [
+      { ...way, share, count, held: false },
+      { ...way, share: lost, count: Math.min(9, count + 3), held: true },
+    ]
+  })
+  for (let five = 0; five < fives; five++) {
+    ways = ways.flatMap(({ share, count, held, seen, radiant }) => {
+      const then = (part: number, to: number, shown: "U" | "L", by: boolean) => ({
+        share: share * part,
+        count: to,
+        held: shown === "L",
+        seen: seen + shown,
+        radiant: [...radiant, by],
+      })
+      if (held) return [then(1, count, "U", false)]
+      const rate = radianceRate(count)
+      return [
+        then(rate, 3, "U", true),
+        then((1 - rate) / 2, Math.max(0, count - 2), "U", false),
+        then((1 - rate) / 2, Math.min(9, count + 3), "L", false),
+      ].filter(way => way.share > 0)
+    })
+  }
+  const shown = new Map<string, Way[]>()
+  for (const way of ways) shown.set(way.seen, [...(shown.get(way.seen) ?? []), way])
+  return [...shown].map(([seen, all]) => {
+    const sum = (list: Way[]) => list.reduce((total, way) => total + way.share, 0)
+    return {
+      seen,
+      odds: LONG_RUN.map((_, count) => sum(all.filter(way => way.count === count)) / sum(all)),
+      radiant: [...seen].map((_, five) => sum(all.filter(way => way.radiant[five])) / sum(all)),
+    }
+  })
 }
 
 describe("item ranks", () => {
@@ -103,6 +161,70 @@ describe("wish pools", () => {
     expect(summary.averageUp).toBe(92)
   })
 
+  it("counts from anywhere in the long run, a guarantee held or not, as every way does", () => {
+    // Half of them or so begin with a featured one that was no 50/50.
+    const held = LOST_OVER_TIME.toFixed(3)
+    expect(held).toBe("0.447")
+    for (let fives = 0; fives <= 6; fives++) {
+      for (const { seen, odds, radiant } of everyWay(fives)) {
+        const records = [...seen].flatMap(shown =>
+          wishes(0, 5, shown === "U" ? featured : standard),
+        )
+        const pulls = pullsByPool(records.length ? records : wishes(2, 4, 11401)).character
+        const counted = summarize("character", pulls).radianceOdds
+        for (const [count, share] of odds.entries()) {
+          expect(counted[count], `${seen} at ${count}`).toBeCloseTo(share, 9)
+        }
+        for (const [five, pull] of pulls.filter(pull => pull.rank === 5).entries()) {
+          if (pull.tag === "lost" || pull.tag === "guaranteed") continue
+          const chance = radiant[five] ?? 0
+          const told = pull.maybe ?? (pull.tag === "radiance" ? 1 : 0)
+          // The first one is left unasked, whatever its chance.
+          expect(told, `${seen}, five-star ${five}`).toBeCloseTo(five === 0 ? 0 : chance, 9)
+        }
+      }
+    }
+  })
+
+  it("leaves the counter's start open for records from after 5.0, as spread in the long run", () => {
+    // No five-star yet: the counter as it stands, with a guarantee held or not.
+    const none = summarize("character", pullsByPool(wishes(3, 4, 11401)).character)
+    expect([none.radianceStartOpen, none.radiance]).toEqual([true, 3])
+    expect(none.radianceOdds[9]?.toFixed(4)).toBe("0.1308")
+    expect(none.radianceOdds.reduce((a, b) => a + b, 0)).toBeCloseTo(1)
+    // A first featured one may have come of a guarantee: it is not asked about.
+    const one = pullsByPool(win()).character
+    expect([one[0]?.tag, one[0]?.maybe, one[0] && radianceEdit(one[0])]).toEqual([
+      "won",
+      undefined,
+      "mark",
+    ])
+    const after = summarize("character", one)
+    const next = after.radianceOdds.reduce((sum, share, n) => sum + share * radianceRate(n), 0)
+    expect([after.radianceOpen.length, next.toFixed(4)]).toEqual([0, "0.1054"])
+    // A second is a 50/50 for certain, and listed while nothing pins the counter.
+    const won = pullsByPool([...win(), ...win()]).character
+    expect(won.map(pull => pull.maybe?.toFixed(4))).toEqual([undefined, "0.1907"])
+    const open = summarize("character", won)
+    expect([open.radianceStartOpen, open.radianceOpen.map(pull => pull.id)]).toEqual([
+      true,
+      [won[1]?.id],
+    ])
+    // Three lost in a row leave it at 9 wherever it was; Radiance the game saw, at 3.
+    const lost = pullsByPool([...lose(), ...lose(), ...lose()]).character
+    const nine = summarize("character", lost)
+    expect([nine.radiance, nine.radianceOdds[9], nine.radianceStartOpen]).toEqual([9, 1, false])
+    const seen = pullsByPool(win().map(r => ({ ...r, radiance: "game" as const }))).character
+    const three = summarize("character", seen)
+    expect([three.radiance, three.radianceOdds[3], three.radianceStartOpen]).toEqual([3, 1, false])
+    // Without records, or with one from before 5.0, it starts at 3.
+    for (const records of [[], since3([])]) {
+      const known = summarize("character", pullsByPool(records).character)
+      expect([known.radiance, known.radianceStartOpen]).toEqual([3, false])
+      expect(known.radianceOdds[3]).toBe(1)
+    }
+  })
+
   it("starts the counter at 3 with 5.0: 2 off for a 50/50 won, not below 0, 3 on for one lost", () => {
     expect(counter([])).toEqual([3, 1])
     expect(counter(win())).toEqual([1, 1])
@@ -116,45 +238,47 @@ describe("wish pools", () => {
   it("wins the 50/50 by Capturing Radiance at 9, and goes back to 3", () => {
     const records = [...lose(), ...lose(), ...wishes(10, 5, featured)]
     expect(tagsOf(records)).toEqual(["lost", "guaranteed", "lost", "guaranteed", "radiance"])
-    expect(pullsByPool(records).character.at(-1)?.maybe).toBeUndefined()
+    expect(pullsByPool(since3(records)).character.at(-1)?.maybe).toBeUndefined()
     expect(counter(records)).toEqual([3, 1])
   })
 
   it("leaves a 50/50 won at 6 to 8 open: Radiance or not, each with its chance", () => {
     // At 6: 1% outright, against 49.5% won without.
     const six = [...lose(), ...win()]
-    const last = pullsByPool(six).character.at(-1)
+    const last = pullsByPool(since3(six)).character.at(-1)
     expect([last?.tag, last?.maybe?.toFixed(4)]).toEqual(["won", "0.0198"])
-    const summary = summarize("character", pullsByPool(six).character)
+    const summary = summarize("character", pullsByPool(since3(six)).character)
     expect(summary.radiance).toBe(4)
     expect(summary.radianceOdds.map(odds => odds.toFixed(4))).toEqual(
       [0, 0, 0, 0.0198, 0.9802, 0, 0, 0, 0, 0].map(odds => odds.toFixed(4)),
     )
     // At 8: 25% against 37.5%.
-    const open = pullsByPool([...toEight, ...win()]).character.at(-1)
+    const open = pullsByPool(since3([...toEight, ...win()])).character.at(-1)
     expect([open?.tag, open?.maybe?.toFixed(2)]).toEqual(["won", "0.40"])
     expect(counter([...toEight, ...win()])).toEqual([6, 0.6])
     // Below 6 there is nothing to leave open.
-    expect(pullsByPool(toEight).character.some(pull => pull.maybe !== undefined)).toBe(false)
+    expect(pullsByPool(since3(toEight)).character.some(pull => pull.maybe !== undefined)).toBe(
+      false,
+    )
     expect(counter(toEight)).toEqual([8, 1])
   })
 
   it("settles an open 50/50 by the records after it", () => {
     // Won at 8 without Radiance, the counter is at 6, then 9, where a 50/50 is not lost: it was Radiance.
     const records = [...toEight, ...win(), ...lose(), ...lose()]
-    const settled = pullsByPool(records).character.filter(pull => pull.rank === 5)[8]
+    const settled = pullsByPool(since3(records)).character.filter(pull => pull.rank === 5)[8]
     expect([settled?.tag, settled?.maybe]).toEqual(["radiance", undefined])
     expect(counter(records)).toEqual([9, 1])
     // Radiance the game saw next comes only above 5: the one before was won without it.
     const seen = [...toEight, ...win(), ...win().map(r => ({ ...r, radiance: "game" as const }))]
-    const before = pullsByPool(seen).character.at(-2)
+    const before = pullsByPool(since3(seen)).character.at(-2)
     expect([before?.tag, before?.maybe]).toEqual(["won", undefined])
     expect(counter(seen)).toEqual([3, 1])
   })
 
   it("lists the open five-stars the counter still hangs on, newest first", () => {
     const read = (records: WishRecord[]) => {
-      const pulls = pullsByPool(records).character
+      const pulls = pullsByPool(since3(records)).character
       return {
         open: pulls.filter(pull => pull.maybe !== undefined).map(pull => pull.id),
         hung: summarize("character", pulls).radianceOpen.map(pull => pull.id),
@@ -179,12 +303,13 @@ describe("wish pools", () => {
     for (const by of ["game", "marked"] as const) {
       const radiant = wishes(0, 5, featured).map(r => ({ ...r, radiance: by }))
       for (const before of [[], wishes(0, 5, standard)]) {
-        const pulls = pullsByPool([...before, ...radiant]).character
+        const pulls = pullsByPool(since3([...before, ...radiant])).character
         expect(pulls.at(-1)?.tag).toBe("radiance")
         const summary = summarize("character", pulls)
         expect([summary.radiance, summary.guaranteed]).toEqual([3, false])
         expect(
-          pullsByPool([...before, ...radiant, ...wishes(0, 5, standard)]).character.at(-1)?.tag,
+          pullsByPool(since3([...before, ...radiant, ...wishes(0, 5, standard)])).character.at(-1)
+            ?.tag,
         ).toBe("lost")
       }
     }
@@ -194,7 +319,7 @@ describe("wish pools", () => {
       ["unmarked", "won", 6],
     ] as const) {
       const said = [...toEight, ...win().map(r => ({ ...r, radiance }))]
-      const last = pullsByPool(said).character.at(-1)
+      const last = pullsByPool(since3(said)).character.at(-1)
       expect([last?.tag, last?.maybe]).toEqual([tag, undefined])
       expect(counter(said)).toEqual([count, 1])
     }
@@ -207,11 +332,11 @@ describe("wish pools", () => {
     expect(counter(lost)).toEqual([9, 1])
     // One at 9 the user says was won without Capturing Radiance.
     const records = [...lose(), ...lose(), ...win()]
-    const counted = pullsByPool(records).character.at(-1)
+    const counted = pullsByPool(since3(records)).character.at(-1)
     if (!counted) throw new Error("no pull")
     expect([counted.tag, radianceEdit(counted)]).toEqual(["radiance", "unmark"])
     const unmarked = records.map((r, i) => (i === 4 ? { ...r, radiance: "unmarked" as const } : r))
-    expect(pullsByPool(unmarked).character.at(-1)?.tag).toBe("won")
+    expect(pullsByPool(since3(unmarked)).character.at(-1)?.tag).toBe("won")
     expect(counter(unmarked)).toEqual([7, 1])
   })
 
@@ -221,7 +346,7 @@ describe("wish pools", () => {
     const said = open.map((r, i) =>
       i === open.length - 1 ? { ...r, radiance: "gameNot" as const } : r,
     )
-    const last = pullsByPool(said).character.at(-1)
+    const last = pullsByPool(since3(said)).character.at(-1)
     expect([last?.tag, last?.maybe]).toEqual(["won", undefined])
     expect(counter(said)).toEqual([6, 1])
     if (!last) throw new Error("no pull")
@@ -232,11 +357,11 @@ describe("wish pools", () => {
       live: true as const,
       radiance: "gameNot" as const,
     }))
-    const made = pullsByPool(live).character.at(-1)
+    const made = pullsByPool(since3(live)).character.at(-1)
     expect(made && radianceLock(made)).toBe("gameNot")
     // A guarantee is the reason said first.
     const after = [...wishes(0, 5, standard), ...live]
-    const guaranteed = pullsByPool(after).character.at(-1)
+    const guaranteed = pullsByPool(since3(after)).character.at(-1)
     expect(guaranteed && radianceLock(guaranteed)).toBe("guaranteed")
   })
 
@@ -248,7 +373,7 @@ describe("wish pools", () => {
       ...wishes(0, 5, featured, 302),
     ]
     const edits = (list: WishRecord[]) => {
-      const pulls = pullsByPool(list)
+      const pulls = pullsByPool(since3(list))
       return [...pulls.character, ...pulls.weapon]
         .filter(p => p.rank === 5)
         .map(p => [p.tag, radianceEdit(p)])
@@ -289,7 +414,7 @@ describe("wish pools", () => {
     const old = wishes(0, 5, featured).map(r => ({ ...r, time: RADIANCE_FROM - 1 }))
     const live = wishes(0, 5, featured).map(r => ({ ...r, live: true as const }))
     const locks = (list: WishRecord[]) => {
-      const pulls = pullsByPool(list)
+      const pulls = pullsByPool(since3(list))
       return [...pulls.character, ...pulls.weapon].filter(p => p.rank === 5).map(radianceLock)
     }
     expect(locks(records)).toEqual([undefined, "guaranteed", undefined, undefined])
