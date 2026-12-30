@@ -92,13 +92,14 @@ export function WishCalc({ pools, account, fate }: Props) {
   const weaponCopies = Math.max(5, mode === "multi" ? copies.weapons : 0)
   const c = state.character
   const w = state.weapon
+  const start = useMemo(
+    () => ({ pity: c.pity, guaranteed: c.guaranteed, radiance: c.radiance }),
+    [c.pity, c.guaranteed, c.radiance],
+  )
+  const settled = useSettled(start)
   const characters = useMemo(
-    () =>
-      characterArrivals(
-        { pity: c.pity, guaranteed: c.guaranteed, radiance: c.radiance },
-        characterCopies,
-      ),
-    [c.pity, c.guaranteed, c.radiance, characterCopies],
+    () => characterArrivals(settled, characterCopies),
+    [settled, characterCopies],
   )
   const weapons = useMemo(
     () => weaponArrivals({ pity: w.pity, guaranteed: w.guaranteed, fate: w.fate }, weaponCopies),
@@ -338,6 +339,23 @@ export function WishCalc({ pools, account, fate }: Props) {
       <p className="text-[11px] text-muted leading-[1.6]">{t.model}</p>
     </>
   )
+}
+
+/**
+ * How long the character's pity, guarantee and counter hold still before the
+ * sums follow them: a drag of the counter passes every step, and with many
+ * targets the sums take seconds.
+ */
+const SETTLE_MS = 200
+
+/** `value` once it has held still for a moment; at once the first time. */
+function useSettled<T>(value: T) {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [value])
+  return settled
 }
 
 /** The latest monthly reset on the server `zone`, moving on once the next one passes. */

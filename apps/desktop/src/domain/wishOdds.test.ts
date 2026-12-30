@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import {
+  type Arrivals,
   chanceWithin,
   characterArrivals,
   featuredRate,
@@ -21,7 +22,42 @@ const fresh = { pity: 0, guaranteed: false, radiance: RADIANCE_START }
 const sure = characterArrivals({ pity: 0, guaranteed: true, radiance: RADIANCE_START }, 1)
 const five = sure.mean[0] ?? 0
 
+/** A fingerprint of every number of the arrivals, bit for bit. */
+function fingerprint(arrivals: Arrivals) {
+  let hash = 0x811c9dc5
+  const view = new DataView(new ArrayBuffer(8))
+  const feed = (value: number) => {
+    view.setFloat64(0, value)
+    for (let i = 0; i < 8; i++) hash = Math.imul(hash ^ view.getUint8(i), 0x01000193) >>> 0
+  }
+  for (const list of [...arrivals.pmf, ...arrivals.cdf, Float64Array.from(arrivals.mean)]) {
+    feed(list.length)
+    list.forEach(feed)
+  }
+  return hash.toString(16)
+}
+
 describe("wish odds", () => {
+  it("keeps every number as it is, bit for bit, however the sums are laid out", () => {
+    const open = [0.1, 0, 0, 0.3, 0, 0, 0.25, 0.05, 0.2, 0.1]
+    const all = [
+      characterArrivals({ pity: 0, guaranteed: false, radiance: 3 }, 7),
+      characterArrivals({ pity: 62, guaranteed: true, radiance: open }, 3),
+      characterArrivals({ pity: 89, guaranteed: false, radiance: 9 }, 2),
+      weaponArrivals({ pity: 0, guaranteed: false, fate: 0 }, 5),
+      weaponArrivals({ pity: 40, guaranteed: true, fate: 1 }, 3),
+      weaponArrivals({ pity: 70, guaranteed: true, fate: 0 }, 2),
+    ]
+    expect(all.map(fingerprint)).toEqual([
+      "9a453c0a",
+      "8fb339bf",
+      "77913113",
+      "a9dbb489",
+      "d75a1786",
+      "9d03ed53",
+    ])
+  })
+
   it("wins a 50/50 by Capturing Radiance by the counter's chance, always at 9", () => {
     const counts = Array.from({ length: 10 }, (_, count) => count)
     expect(counts.map(radianceRate)).toEqual([0, 0, 0, 0, 0, 0, 0.01, 0.05, 0.25, 1])

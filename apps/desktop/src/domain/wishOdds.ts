@@ -114,53 +114,96 @@ function weaponRate(wish: number) {
 }
 
 /**
- * Steps a distribution over states wish by wish. `states` is the state
- * count and `start` each starting state's mass; `step` moves the mass at one
- * state through one wish, calling `stay` for mass that stays without a copy
- * and `arrive` for mass with one more.
+ * What a wish does from one of a banner's states. A miss moves on to `miss`;
+ * a five-star, by its `split`:
+ * - "copy": it is a copy, on to `to`.
+ * - "fifty": a character's 50/50. Capturing Radiance's share (`radiant`) is a
+ *   copy, on to `to`; half the rest one too, on to `to2`; the other half is
+ *   lost, to `kept`.
+ * - "either": a weapon guaranteed to be featured: half the chosen one, on to
+ *   `to`; half the other, to `kept`.
+ * - "open": any other weapon: 3/8 the chosen one, on to `to`; 3/8 the other
+ *   featured one, to `kept`; 1/4 a standard one, to `kept2`.
+ *
+ * Each state's is worked out once: the sums pass it thousands of times.
  */
+type Step = {
+  /** The chance of a five-star. */
+  rate: number
+  split: "copy" | "fifty" | "either" | "open"
+  radiant: number
+  /** The states after a copy, with one more. */
+  to: number
+  to2: number
+  /** The states without one. */
+  miss: number
+  kept: number
+  kept2: number
+}
+
+/** Follows a distribution over a banner's states wish by wish, from `start`'s mass on each. */
 function arrivals(
   copies: number,
-  states: number,
+  steps: readonly Step[],
   start: readonly (readonly [state: number, mass: number])[],
-  step: (
-    state: number,
-    mass: number,
-    stay: (state: number, mass: number) => void,
-    arrive: (state: number, mass: number) => void,
-  ) => void,
 ): Arrivals {
+  const states = steps.length
   const pmf: number[][] = Array.from({ length: copies }, () => [0])
   if (copies > 0) {
-    // Mass by copy count, then by state.
+    // Mass by copy count, then by state; the two arrays change places each wish.
     let now = new Float64Array(states * copies)
+    let next = new Float64Array(states * copies)
     for (const [state, mass] of start) now[state] = mass
     let left = 1
+    const add = (at: number, mass: number) => {
+      next[at] = (next[at] ?? 0) + mass
+    }
     for (let wish = 1; left > DONE; wish++) {
-      const next = new Float64Array(states * copies)
-      for (let got = 0; got < copies; got++) {
+      next.fill(0)
+      // No state holds more copies than the wishes made before this one.
+      for (let got = 0; got < Math.min(copies, wish); got++) {
+        const base = got * states
+        const last = got + 1 === copies
+        let arrived = 0
         for (let state = 0; state < states; state++) {
-          const mass = now[got * states + state] ?? 0
-          if (mass === 0) continue
-          step(
-            state,
-            mass,
-            (to, m) => {
-              next[got * states + to] = (next[got * states + to] ?? 0) + m
-            },
-            (to, m) => {
-              const list = pmf[got]
-              if (list) list[wish] = (list[wish] ?? 0) + m
-              if (got + 1 < copies) {
-                next[(got + 1) * states + to] = (next[(got + 1) * states + to] ?? 0) + m
-              } else {
-                left -= m
-              }
-            },
-          )
+          const mass = now[base + state] ?? 0
+          const step = steps[state]
+          if (mass === 0 || !step) continue
+          const { rate, split } = step
+          if (rate < 1) add(base + step.miss, mass * (1 - rate))
+          const hit = mass * rate
+          // What arrives at `to` and at `to2`, a copy more.
+          let first = hit
+          let second = 0
+          if (split === "fifty") {
+            first = hit * step.radiant
+            second = (hit - first) / 2
+            if (second > 0) add(base + step.kept, second)
+          } else if (split === "either") {
+            first = hit / 2
+            add(base + step.kept, first)
+          } else if (split === "open") {
+            first = hit * 0.375
+            add(base + step.kept, first)
+            add(base + step.kept2, hit * 0.25)
+          }
+          if (first > 0) {
+            arrived += first
+            if (!last) add(base + states + step.to, first)
+            else left -= first
+          }
+          if (second > 0) {
+            arrived += second
+            if (!last) add(base + states + step.to2, second)
+            else left -= second
+          }
         }
+        const list = pmf[got]
+        if (list && arrived > 0) list[wish] = arrived
       }
+      const spent = now
       now = next
+      next = spent
     }
   }
   const dense = pmf.map(list => Float64Array.from(list, value => value ?? 0))
@@ -197,24 +240,23 @@ export function characterArrivals(state: CharacterState, copies: number): Arriva
   const start = odds.map(
     ([count, chance]) => [index(pity, state.guaranteed ? 1 : 0, count), chance] as const,
   )
-  return arrivals(copies, CHARACTER_PITY * 2 * counts, start, (s, m, stay, arrive) => {
+  const steps = Array.from({ length: CHARACTER_PITY * 2 * counts }, (_, s): Step => {
     const count = s % counts
     const guaranteed = Math.floor(s / counts) % 2
     const pity = Math.floor(s / (2 * counts))
     const rate = characterRate(pity + 1)
-    if (rate < 1) stay(index(pity + 1, guaranteed, count), m * (1 - rate))
-    const hit = m * rate
-    if (guaranteed) arrive(index(0, 0, count), hit)
-    else {
-      const radiant = hit * radianceRate(count)
-      const half = (hit - radiant) / 2
-      if (radiant > 0) arrive(index(0, 0, RADIANCE_START), radiant)
-      if (half > 0) {
-        arrive(index(0, 0, radianceAfterWin(count)), half)
-        stay(index(0, 1, radianceAfterLoss(count)), half)
-      }
+    return {
+      rate,
+      split: guaranteed ? "copy" : "fifty",
+      radiant: radianceRate(count),
+      to: index(0, 0, guaranteed ? count : RADIANCE_START),
+      to2: index(0, 0, radianceAfterWin(count)),
+      miss: rate < 1 ? index(pity + 1, guaranteed, count) : 0,
+      kept: index(0, 1, radianceAfterLoss(count)),
+      kept2: 0,
     }
   })
+  return arrivals(copies, steps, start)
 }
 
 /** When each of `copies` of the weapon on the Epitomized Path arrives, from `state`. */
@@ -227,23 +269,23 @@ export function weaponArrivals(state: WeaponState, copies: number): Arrivals {
     state.guaranteed ? 1 : 0,
     state.fate > 0 ? 1 : 0,
   )
-  return arrivals(copies, WEAPON_PITY * 4, [[start, 1]], (s, m, stay, arrive) => {
+  const steps = Array.from({ length: WEAPON_PITY * 4 }, (_, s): Step => {
     const fate = s % 2
     const guaranteed = Math.floor(s / 2) % 2
     const pity = Math.floor(s / 4)
     const rate = weaponRate(pity + 1)
-    if (rate < 1) stay(index(pity + 1, guaranteed, fate), m * (1 - rate))
-    const hit = m * rate
-    if (fate) arrive(index(0, 0, 0), hit)
-    else if (guaranteed) {
-      arrive(index(0, 0, 0), hit / 2)
-      stay(index(0, 0, 1), hit / 2)
-    } else {
-      arrive(index(0, 0, 0), hit * 0.375)
-      stay(index(0, 0, 1), hit * 0.375)
-      stay(index(0, 1, 1), hit * 0.25)
+    return {
+      rate,
+      split: fate ? "copy" : guaranteed ? "either" : "open",
+      radiant: 0,
+      to: index(0, 0, 0),
+      to2: 0,
+      miss: rate < 1 ? index(pity + 1, guaranteed, fate) : 0,
+      kept: index(0, 0, 1),
+      kept2: index(0, 1, 1),
     }
   })
+  return arrivals(copies, steps, [[start, 1]])
 }
 
 const at = (list: Float64Array | undefined, t: number) =>
