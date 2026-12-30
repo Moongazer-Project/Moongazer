@@ -10,77 +10,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The Party tab of the Optimizer (beta) recommends parties you can form from your characters, with stand-ins for those you lack; use one to gear it.
-- The pinned items on the Inventory page can be reordered by dragging, or with the arrow keys.
-- The One character tab of the Optimizer (beta) charts how much of the damage each stat makes up, and which stats a change of artifacts gains or loses it by.
-- Play time on the home page has a heat map of how long you played each day.
-- A new Challenges page in the sidebar shows the past periods of the Spiral Abyss, the Imaginarium Theater and the Stygian Onslaught: how each went, the characters fielded most, the highest figures and every period's details, with the stars of each chamber in the Spiral Abyss periods synced from this version on, the cast and Arcana Challenge teams of each Imaginarium Theater season and the medal earned in each Stygian Onslaught season.
-- The Potential tab of the Optimizer (beta) can enhance the artifacts you tick in the game, stopping each one when its chance falls below the threshold.
-- When adding several characters or weapons to the planner, all those the filters leave can be selected at once, and cleared again.
-- Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
-- The account list can copy an account's UID, and the furnishing set list a set's name.
-- A build in the Optimizer (beta) can have extra CRIT Rate, so that what Cryo Resonance or teammates give counts towards the damage and the CRIT Rate maximum.
-- Character details show what the Witch's Homework and Witch's Revelation quests change in talents and constellations, and list the passive talent they unlock.
-- The Settings page lists its groups in a column at the left, which jumps to the group you pick.
+- A new Challenges page shows the past periods of the Spiral Abyss, the Imaginarium Theater and the Stygian Onslaught.
+- Play time on the home page has a heat map, and the Settings page lists its groups at the left.
+- The Optimizer (beta) has recommended parties, a chart of what the damage is made up of, and enhancing artifacts in the game.
+- Pinned items in the Inventory can be reordered by dragging, and characters and weapons can all be selected at once when adding them to the planner.
 - While auto sync runs, the chests, oculi and other collectibles you see and collect, and the places you go, are recorded on this computer for a later map feature.
-- When online data cannot be read, a message at the bottom right says what may be out of date and lets you retry.
+- Moongazer now sends a device ID and error reports to its own server by default, to count the devices online and to find problems; it can be turned off under Settings › Data.
 
 ### Changed
 
-- The Weapons page has its filters in one bar, with rarity and refinement added and a count on every option; the cards show base ATK and the substat.
-- The Characters page has the same bar, with weapon type, level, friendship and constellation added and the set filter removed; the cards show levels and talents as bars.
-- The Artifacts page has the same bar, with main stat and substats added; the cards are smaller, and equipped artifacts show their score.
-- The card of a character at Friendship Lv. 10 has the character's namecard behind it, and the character details show the namecard beside the friendship.
-- Character details have a new look with the character's splash art, and a Progression tab with the materials still short for Lv. 90 and talents Lv. 10; in large windows the details are drawn larger.
-- The Overview tab of a character's details shows what the Optimizer would gain, whether the Energy Recharge is enough and the artifacts worth leveling, marks the artifacts to swap, and leads to the character's parties, plan and wishes.
-- The Artifacts tab of a character's details shows which stats the damage comes from, each artifact's effective rolls and what swapping it would gain, and counts rolls with bars.
-- The to-do card also lists commissions, the Welkin Moon, expeditions, the Parametric Transformer, Realm Currency and the three challenges, the soonest to end first and a clock on those not due yet, and scrolls inside.
-- The resin plan is now "Resin today": it shares the Original and Condensed Resin usable today among what your plan is short of, in order, with how many runs each takes and where the resin runs out; how to use weekly bosses, Condensed Resin and leftover resin is set on the card.
-- Resin today and the to-do moved from the overview to the home page, with what the overview's Daily card showed and with their reminders.
-- The home page shows the wishes running and what starts soon; the event timeline is a page of its own, opened from the Wishes card.
+- The home, Overview, Characters, Weapons and Artifacts pages have a new look; the to-do moved to the home page, and the resin plan is now "Resin today" there.
+- Character details have a new look.
 - Wish banners are now updated online, so new ones show without updating Moongazer.
-- Commissions and the three challenges no longer remind you once ticked on the to-do.
-- On a wide window the home page has three columns, and the to-do lists its tasks in two.
-- The overview uses more of a wide window, and its trend chart, month table and recent snapshots stand side by side where they fit.
-- The overview's account card is now a head on your namecard, with your Primogems, Mora, Intertwined Fates and Acquaint Fates at its right; changes since the previous snapshot are no longer shown.
-- The overview counts characters, weapons and artifacts on three cards, each by rarity, by level or enhancement, and by element, weapon type or slot; the change since the last snapshot is no longer shown for them.
-- The overview's challenges are three cards: the Spiral Abyss with the stars of recent periods, the Imaginarium Theater with each act's Stella and the season's cast, and the Stygian Onslaught with each fight's enemy, team and time.
-- The overview's exploration shows a card for each region; open one to see its Statue of The Seven, Reputation and offering levels and each area's exploration.
-- The overview's collection shows a tile for each part with its progress, which opens that page; Travelers' Tales is one of them, and the recipe, furnishing blueprint and hangout ending counts are on the collection pages.
-- The Collection page and the overview's collection now use things from the game as icons.
-- The "Progression" group in the sidebar is now called "Tools".
-- In the planner, hovering over a world or weekly boss material names the boss that drops it.
-- In the Optimizer (beta), a stat range added to a build can be removed.
-- In the priority of the Optimizer (beta), the elements in a tier now take turns instead of one element going first as a whole; suggestions may change if you ranked characters.
-- The Optimizer (beta) marks an artifact picked with a main stat the build does not ask for, and says why.
-- The Optimizer (beta) option to count artifacts as at max level now counts weapons at max level too.
-- On the Potential tab of the Optimizer, the suggested artifact is tagged "Suggested" instead of "Current".
-- The dialogs shown before the in-game actions are shorter, with only what you need to check and do.
-- With "Only quests whose characters you have" on, a series on the Quests page counts only the quests listed.
-- "Hidden achievements" on the Achievements page is now "Show hidden".
-- Capturing Radiance follows a newer counter model (0 to 9, always at 9), and the marks on your records and the wish forecast change with it. When your records start after 5.0, the counter shows as an estimate.
-- Capturing Radiance on the Character Event Wish card now shows its chance at the next 50/50, and opens the counter. A 5-star the records cannot tell apart is marked "UP?" and can be confirmed by hand. Wishes made after this update with auto sync on go by what the game said.
-- Cards, dialogs and menus have softer, smoother corners.
-- The Characters and Weapons pages open faster, with their lists loading as you scroll.
+- Capturing Radiance follows a newer counter model and shows its chance at the next 50/50.
+- The Characters and Weapons pages open faster.
+- In the priority of the Optimizer (beta), the elements now take turns; suggestions may change.
 
 ### Fixed
 
-- Fixed the window going blank when the interface fails: it now shows a message and a Reload button.
-- Fixed the window buttons in the title bar disappearing when the language is changed after closing to the tray.
-- Fixed the pinned cards on the Inventory page jumping and overlapping when an item is pinned or unpinned.
-- Fixed locking, starring or finding an artifact in the game possibly changing the lock or star of another artifact when the game's hint is slow to close.
-- Fixed Skirk's The Seven-Shifting Serpent, Sandrone's Stellar Linchpin and a few others turning into "Vision" on hover.
-- Fixed the Visions of Aino, Jahoda and Illuga being called "Moon Wheel".
+- Fixed locking, starring or finding an artifact in the game possibly changing the lock or star of another artifact.
 - Fixed the to-dos of some events completing before their rewards were claimed.
-- Fixed some events not showing their reward progress since game version 7.3.
-- Fixed the Traveler's stats and builds leaving out the bonuses for resonating with each element after Song of the Welkin Moon: Act VIII.
-- Added the missing drop sources of Fragile, Sturdy and Fossilized Bone Shards, and removed the repeated "Icewind Suite" from those of some materials.
-- Fixed wrong or missing Reputation levels on some accounts; your next login to the game corrects them.
-- Fixed finished quests with some of their parts still shown as incomplete.
-- Fixed character icons covering the text beside them in the details on the Optimizer's Tidy up tab.
-- Fixed the wrong icon and rarity of Delicious Golden Crab in the Inventory.
-- The confirmation for deleting an account now also names the past challenge records, builds and parties, and other things deleted with it.
-- Fixed the animations of some buttons and dialogs not playing.
+- Fixed wrong Reputation levels on some accounts; your next login to the game corrects them.
+- Fixed the window going blank when the interface fails.
+- Fixed a number of display and animation problems.
 
 ## [0.8.4] - 2026-12-24
 
