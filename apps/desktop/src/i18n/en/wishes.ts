@@ -295,7 +295,7 @@ export const wishes: Text["wishes"] = {
     openNoteStart:
       "The records cannot tell whether Capturing Radiance won the 5-stars below. Did it? Your answers go into the estimate.",
     estimateNote:
-      "Estimated from the available records with a model built on players' statistics, not official figures; below 6 the counter is taken as never triggering.",
+      "Estimated from the available records with a model built on players' statistics, not official figures; below 6 the counter is taken as never triggering, and 9 as certain (unconfirmed when reached by losing and winning in turns).",
     emptyInventory: "This archive has no wishes for this item type.",
     inProgress: "Current progress",
     archiveEdge: "Archive start",
