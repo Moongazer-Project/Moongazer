@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### 新增
 
 - 新增“挑战”页，查看深境螺旋、幻想真境剧诗和幽境危战的往期记录。
@@ -739,7 +741,8 @@
 - 设置页、明暗主题、界面动效；游戏图标在第一次显示时下载。
 - 关于页：帮助与反馈、致谢和第三方许可。
 
-[unreleased]: https://github.com/Moongazer-Project/Moongazer/compare/v0.8.4...HEAD
+[unreleased]: https://github.com/Moongazer-Project/Moongazer/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Moongazer-Project/Moongazer/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/Moongazer-Project/Moongazer/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/Moongazer-Project/Moongazer/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/Moongazer-Project/Moongazer/compare/v0.8.1...v0.8.2
