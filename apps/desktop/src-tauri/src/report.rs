@@ -25,8 +25,10 @@ use crate::user_agent::version;
 mod collect;
 mod scrub;
 
+#[cfg(windows)]
+pub use collect::panic_told;
 use collect::{command_told, ui_told};
-pub use collect::{layer, panic_told, panicked};
+pub use collect::{layer, panicked};
 
 /// On until the player turns it off.
 const SETTING: &str = "report.enabled";

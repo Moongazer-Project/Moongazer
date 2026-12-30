@@ -19,7 +19,9 @@ use teyvatme_core::decode::{
 };
 use teyvatme_core::delta::Keyed;
 use teyvatme_core::good::Good;
-use teyvatme_core::player_data::{ExportReport, ExportSettings, LoginParts, LoneList, PlayerData};
+#[cfg(any(windows, test))]
+use teyvatme_core::player_data::ExportReport;
+use teyvatme_core::player_data::{ExportSettings, LoginParts, LoneList, PlayerData};
 use teyvatme_core::wish::hub::{WishEvent, take_wish_events};
 use teyvatme_protocol::r#gen::protos::{AvatarInfo, Item};
 use teyvatme_protocol::{
