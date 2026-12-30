@@ -20,6 +20,7 @@ import { IngameDialog } from "@/features/ingame/IngameDialog"
 import { LauncherEvents } from "@/features/launcher/LauncherEvents"
 import { MaterialsPage } from "@/features/materials/MaterialsPage"
 import { BackgroundEvents } from "@/features/messages/BackgroundEvents"
+import { OnlineReadToast } from "@/features/messages/OnlineReadToast"
 import { OverviewPage } from "@/features/overview/OverviewPage"
 import { PlannerPage } from "@/features/planner/PlannerPage"
 import { ReminderTimer } from "@/features/reminders/ReminderTimer"
@@ -61,6 +62,7 @@ export function App() {
       <ToastProvider placement="bottom end" width={360} gap={8} maxVisibleToasts={3} isExpanded />
       <UpdateToasts />
       <NewerStateToast />
+      <OnlineReadToast />
       <RestartDialog />
       <AutoStartDialog />
       <WhatsNewDialog />

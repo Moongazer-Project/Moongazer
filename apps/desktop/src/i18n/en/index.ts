@@ -1940,6 +1940,20 @@ export const en: Text = {
     retry: "Retry",
     later: "Later",
   },
+  onlineData: {
+    title: "Some online data could not be read",
+    body: (names: string[]) =>
+      `The ${new Intl.ListFormat("en").format(names)} cannot be updated for now. What is shown may be out of date; Moongazer will try again later.`,
+    retry: "Retry",
+    names: {
+      notices: "in-game notices",
+      wishes: "wish banners",
+      gear: "default builds",
+      teams: "recommended parties",
+      spincrystals: "Spincrystal locations",
+      characters: "character guides",
+    },
+  },
   messages: {
     title: "Messages",
     bell: "Message center",

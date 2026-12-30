@@ -15,9 +15,9 @@ import {
   publicIndex,
 } from "@/lib/backend/publicData"
 import { reportUiError } from "@/lib/backend/uiErrors"
+import { RETRY, retryAfter } from "@/lib/retry"
 import { useVisible } from "@/lib/useVisible"
 
-const RETRY = 5 * 60 * 1000
 type State = {
   check: number
   markers: Locations
@@ -30,7 +30,11 @@ type State = {
   wishes: string
   reading: Record<Dataset, boolean>
   failed: Record<Dataset, boolean>
+  /** How many reads in a row failed. `failed` alone also means that no check can be listened for. */
+  misses: Record<Dataset, number>
   load: (kind: Dataset, check?: number) => Promise<void>
+  /** Reads it now, however lately that failed. */
+  retry: (kind: Dataset) => Promise<void>
 }
 
 const lastCheck = { spincrystals: -1, characters: -1, gear: -1, teams: -1, wishes: -1 }
@@ -84,9 +88,11 @@ export const usePublicDataStore = create<State>((set, get) => ({
   wishes: BUNDLED_WISHES.version,
   reading: NONE,
   failed: NONE,
+  misses: { spincrystals: 0, characters: 0, gear: 0, teams: 0, wishes: 0 },
   load: async (kind, check = get().check) => {
     if (typeof document !== "undefined" && document.hidden) return
-    if (get().reading[kind] || (lastCheck[kind] === check && Date.now() < nextRead[kind])) return
+    const isDue = Date.now() >= nextRead[kind]
+    if (get().reading[kind] || (lastCheck[kind] === check && !isDue)) return
     set(s => ({ reading: { ...s.reading, [kind]: true } }))
     lastCheck[kind] = check
     try {
@@ -100,13 +106,25 @@ export const usePublicDataStore = create<State>((set, get) => ({
       }
       const index = await publicIndex(kind, true)
       if (index) set(taken(index))
-      set(s => ({ failed: { ...s.failed, [kind]: false } }))
+      set(s => ({
+        failed: { ...s.failed, [kind]: false },
+        misses: { ...s.misses, [kind]: 0 },
+      }))
     } catch {
-      set(s => ({ failed: { ...s.failed, [kind]: true } }))
+      // A new check can have it read again right after it failed, which is no second try yet.
+      const isSame = get().misses[kind] === 1 && !isDue
+      set(s => ({
+        failed: { ...s.failed, [kind]: true },
+        misses: { ...s.misses, [kind]: s.misses[kind] + (isSame ? 0 : 1) },
+      }))
     } finally {
-      nextRead[kind] = Date.now() + RETRY
+      nextRead[kind] = Date.now() + retryAfter(get().misses[kind])
       set(s => ({ reading: { ...s.reading, [kind]: false } }))
     }
+  },
+  retry: kind => {
+    nextRead[kind] = 0
+    return get().load(kind)
   },
 }))
 

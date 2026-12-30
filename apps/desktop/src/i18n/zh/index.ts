@@ -1838,6 +1838,20 @@ export const zh = {
     retry: "重试",
     later: "稍后",
   },
+  onlineData: {
+    title: "部分在线数据读取失败",
+    body: (names: string[]) =>
+      `${names.join("、")}暂时无法更新，显示的可能不是最新内容，稍后将自动重试。`,
+    retry: "重试",
+    names: {
+      notices: "游戏公告",
+      wishes: "卡池信息",
+      gear: "默认配装方案",
+      teams: "推荐队伍",
+      spincrystals: "旋曜玉帛点位",
+      characters: "角色攻略",
+    },
+  },
   messages: {
     title: "消息",
     bell: "消息中心",
