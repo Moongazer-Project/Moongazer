@@ -13,8 +13,10 @@ import { cookingView, SPECIAL_DISHES } from "@/domain/cooking"
 import { fishingView } from "@/domain/fishing"
 import { COMPANION_PRIMOGEMS, FURNISHING_SETS, furnishingView } from "@/domain/furnishing"
 import { BLUEPRINT_TOTAL, codexView } from "@/domain/furnishingCodex"
+import { offeringView } from "@/domain/offerings"
 import { QUEST_KINDS, questView } from "@/domain/quests"
 import { SPINCRYSTALS, spincrystalView } from "@/domain/spincrystals"
+import { statueView } from "@/domain/statues"
 import { text } from "@/i18n"
 import { cn } from "@/lib/cn"
 import { formatNumber } from "@/lib/format"
@@ -23,7 +25,9 @@ import { useCurrentAccount } from "@/stores/accountStore"
 import { useCookingListStore } from "@/stores/cookingListStore"
 import { useRealmListStore } from "@/stores/realmListStore"
 import { TAB_PARTS } from "./FurnishingPage"
+import { OfferingPanel } from "./OfferingPanel"
 import { AccountNotices, PARTS, PageHead } from "./parts"
+import { StatuePanel } from "./StatuePanel"
 
 const t = text.collection
 
@@ -51,6 +55,8 @@ export function CollectionHome() {
   const fishing = useMemo(() => (account ? fishingView(account) : undefined), [account])
   const arcana = useMemo(() => (account ? arcanaView(account) : undefined), [account])
   const quests = useMemo(() => (account ? questView(account) : undefined), [account])
+  const offerings = useMemo(() => offeringView(account?.exploration?.offerings), [account])
+  const statues = useMemo(() => statueView(account?.exploration?.statues), [account])
   const questKinds = QUEST_KINDS.flatMap(kind => {
     const of = quests?.kinds[kind]
     return of ? [{ kind, ...of }] : []
@@ -176,6 +182,8 @@ export function CollectionHome() {
           />
         </div>
       )}
+      {account && <StatuePanel view={statues} />}
+      {account && <OfferingPanel view={offerings} />}
     </div>
   )
 }

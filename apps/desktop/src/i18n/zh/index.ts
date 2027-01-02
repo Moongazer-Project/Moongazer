@@ -17,8 +17,10 @@ import {
   fishingPage,
   furnishingCodexPage,
   furnishingPage,
+  offeringPanel,
   questPage,
   spincrystalPage,
+  statuePanel,
 } from "./collection"
 import { faq } from "./faq"
 import { ingame } from "./ingame"
@@ -455,6 +457,8 @@ export const zh = {
   },
   challengePage,
   collection,
+  offeringPanel,
+  statuePanel,
   achievementPage,
   arcanaPage,
   anecdotePage,
