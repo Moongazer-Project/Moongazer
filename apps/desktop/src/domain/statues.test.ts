@@ -17,7 +17,7 @@ describe("statueView", () => {
         [2, 0],
       ]),
     )
-    expect(view.cards.map(card => card.name)).toEqual(["蒙德", "稻妻"])
+    expect(view.cards.map(card => card.id)).toEqual([1, 3])
     expect(view.count).toBe(2)
   })
 
@@ -29,11 +29,11 @@ describe("statueView", () => {
     expect(card?.levels[0]?.level).toBe(2)
     expect(amounts(card?.remaining ?? [])).toEqual({
       primogem: 90,
-      stamina: 70,
       anemoSigil: 90,
       adventureExp: 2160,
     })
     expect(view.primogems).toBe(90)
+    expect(view.stamina).toBe(140)
   })
 
   it("uses the different primogem rate for later nations", () => {
@@ -47,6 +47,32 @@ describe("statueView", () => {
     const inazuma = view.cards[0]
     expect(amounts(inazuma?.remaining ?? [])).toMatchObject({ electroSigil: 80 })
     expect(inazuma?.remaining.some(entry => entry.key === "stamina")).toBe(false)
+    expect(view.stamina).toBe(64)
+  })
+
+  it("tracks stamina as one account-wide allowance", () => {
+    const fresh = statueView(
+      new Map([
+        [1, 1],
+        [3, 1],
+      ]),
+    )
+    expect(fresh.stamina).toBe(140)
+    expect(fresh.cards.every(card => !card.remaining.some(entry => entry.key === "stamina"))).toBe(
+      true,
+    )
+
+    const partial = statueView(new Map([[1, 5]]))
+    expect(partial.stamina).toBe(110)
+
+    const capped = statueView(
+      new Map([
+        [1, 9],
+        [2, 10],
+        [3, 10],
+      ]),
+    )
+    expect(capped.stamina).toBe(0)
   })
 
   it("treats Snezhnaya as capped at level 9", () => {

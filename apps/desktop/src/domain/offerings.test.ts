@@ -16,7 +16,7 @@ describe("offeringView", () => {
         [10, 5],
       ]),
     )
-    expect(view.groups.map(group => group.cityName)).toEqual(["蒙德", "稻妻", "挪德卡莱"])
+    expect(view.groups.map(group => group.cityId)).toEqual([1, 3, 7])
     expect(view.count).toBe(3)
     expect(view.groups[0]?.offerings[0]?.maxed).toBe(true)
   })
@@ -50,7 +50,7 @@ describe("offeringView", () => {
       ]),
     )
     expect(view.primogems).toBe(350)
-    const natlan = view.groups.find(group => group.cityName === "纳塔")?.offerings[0]
+    const natlan = view.groups.find(group => group.cityId === 6)?.offerings[0]
     expect(amounts(natlan?.remaining ?? [])).toMatchObject({
       primogem: 50,
       sanctifyingOil: 5,
@@ -75,6 +75,7 @@ describe("offeringView", () => {
     expect(card?.maxLevel).toBeUndefined()
     expect(card?.remainingLevels).toBe(0)
     expect(card?.remaining).toEqual([])
+    expect(view.count).toBe(1)
   })
 })
 

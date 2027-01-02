@@ -648,11 +648,12 @@ export const offeringPanel = {
 
 export const statuePanel = {
   title: "七天神像",
-  hint: "等级来自当前账号快照；剩余奖励按当前等级累计到神像上限。",
+  hint: "等级来自当前账号快照；剩余奖励累计到神像上限，体力按账号共享上限计算。",
   summary: (count: number, maxed: number, levels: number) =>
     `${n(count)} 座神像 · 已满级 ${n(maxed)} 座 · 剩余 ${n(levels)} 级`,
   summaryWithPrimogems: (count: number, maxed: number, levels: number, primogems: number) =>
     `${n(count)} 座神像 · 已满级 ${n(maxed)} 座 · 剩余 ${n(levels)} 级 · 剩余原石 ×${n(primogems)}`,
+  staminaLeft: (stamina: number) => `剩余体力 +${n(stamina)}`,
   level: (level: number, max: number) => `Lv.${level} / ${max}`,
   remainingLevels: (levels: number) => `还剩 ${n(levels)} 级`,
   maxed: "已满级，无剩余奖励",

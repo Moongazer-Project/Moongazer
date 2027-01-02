@@ -25,6 +25,8 @@ export function StatuePanel({ view }: { view: StatueView }) {
     view.primogems > 0
       ? t.summaryWithPrimogems(view.count, view.maxed, view.remainingLevels, view.primogems)
       : t.summary(view.count, view.maxed, view.remainingLevels)
+  const summaryWithStamina =
+    view.stamina > 0 ? `${summary} · ${t.staminaLeft(view.stamina)}` : summary
   return (
     <Panel className="gap-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -40,7 +42,7 @@ export function StatuePanel({ view }: { view: StatueView }) {
             <span className="text-[12px] text-muted">{t.hint}</span>
           </div>
         </div>
-        <span className="text-[13px] text-muted tabular">{summary}</span>
+        <span className="text-[13px] text-muted tabular">{summaryWithStamina}</span>
       </header>
       {view.cards.length === 0 ? (
         <p className="text-[13px] text-muted">{t.empty}</p>

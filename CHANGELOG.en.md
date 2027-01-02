@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A Regional Offerings panel now sits at the bottom of the Collection page, grouping opened offerings by region with their current levels and remaining reward totals; expanding one shows the reward for each upcoming level. The overview's region exploration card is unchanged.
+- A Regional Offerings panel now sits at the bottom of the Collection page, grouping opened offerings by region with their current levels, remaining levels and reward totals; expanding one shows the reward for each upcoming level.
 - The Collection page now has a Statues of The Seven panel that summarizes each unlocked nation's statue level, progress and remaining rewards, with a per-level breakdown when expanded.
 
 ## [0.9.0] - 2026-12-31

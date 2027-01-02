@@ -410,6 +410,7 @@ export function offeringView(levels: ReadonlyMap<number, number>): OfferingView 
     for (const offering of city.offerings) {
       const level = levels.get(offering.id) ?? 0
       if (level <= 0) continue
+      count += 1
       const def = OFFERING_REWARDS[offering.id]
       if (!def) {
         cards.push({
@@ -432,7 +433,6 @@ export function offeringView(levels: ReadonlyMap<number, number>): OfferingView 
       const remaining = combineItems(next.flatMap(entry => entry.items))
       const rem = Math.max(0, maxLevel - level)
       const primogem = remaining.find(entry => entry.key === "primogem")?.count ?? 0
-      count += 1
       remainingLevels += rem
       primogems += primogem
       cards.push({
