@@ -13,8 +13,10 @@ import { formatNumber } from "@/lib/format"
 
 const t = text.statuePanel
 
+const isRewardKey = (key: string): key is keyof typeof t.items => key in t.items
+
 function rewardLabel(item: RewardItem) {
-  const label = t.items[item.key] ?? item.key
+  const label = isRewardKey(item.key) ? t.items[item.key] : item.key
   return item.count === 1 ? label : `${label} ${t.count(item.count)}`
 }
 
@@ -25,8 +27,10 @@ export function StatuePanel({ view }: { view: StatueView }) {
     view.primogems > 0
       ? t.summaryWithPrimogems(view.count, view.maxed, view.remainingLevels, view.primogems)
       : t.summary(view.count, view.maxed, view.remainingLevels)
+  const stamina = view.stamina
+  const known = stamina !== undefined
   const summaryWithStamina =
-    view.stamina > 0 ? `${summary} · ${t.staminaLeft(view.stamina)}` : summary
+    stamina !== undefined && stamina > 0 ? `${summary} · ${t.staminaLeft(stamina)}` : summary
   return (
     <Panel className="gap-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -42,10 +46,10 @@ export function StatuePanel({ view }: { view: StatueView }) {
             <span className="text-[12px] text-muted">{t.hint}</span>
           </div>
         </div>
-        <span className="text-[13px] text-muted tabular">{summaryWithStamina}</span>
+        {known && <span className="text-[13px] text-muted tabular">{summaryWithStamina}</span>}
       </header>
       {view.cards.length === 0 ? (
-        <p className="text-[13px] text-muted">{t.empty}</p>
+        <p className="text-[13px] text-muted">{known ? t.empty : text.snapshot.notRead}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {view.cards.map(card => (

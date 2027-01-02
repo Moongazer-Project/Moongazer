@@ -60,7 +60,7 @@ export function CollectionHome() {
     () => offeringView(account?.exploration?.offerings ?? NO_LEVELS),
     [account],
   )
-  const statues = useMemo(() => statueView(account?.exploration?.statues ?? NO_LEVELS), [account])
+  const statues = useMemo(() => statueView(account?.exploration?.statues), [account])
   const questKinds = QUEST_KINDS.flatMap(kind => {
     const of = quests?.kinds[kind]
     return of ? [{ kind, ...of }] : []

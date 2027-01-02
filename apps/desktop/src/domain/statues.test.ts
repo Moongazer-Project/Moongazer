@@ -75,6 +75,15 @@ describe("statueView", () => {
     expect(capped.stamina).toBe(0)
   })
 
+  it("keeps missing exploration data distinct from an empty map", () => {
+    const missing = statueView(undefined)
+    expect(missing.stamina).toBeUndefined()
+    expect(missing.cards).toEqual([])
+
+    const empty = statueView(new Map())
+    expect(empty.stamina).toBe(140)
+  })
+
   it("treats Snezhnaya as capped at level 9", () => {
     const view = statueView(new Map([[8, 8]]))
     const card = view.cards[0]

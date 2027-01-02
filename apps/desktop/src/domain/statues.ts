@@ -23,8 +23,8 @@ export type StatueView = {
   maxed: number
   remainingLevels: number
   primogems: number
-  /** Account-wide Stamina bonus still available below the 240 cap. */
-  stamina: number
+  /** Account-wide Stamina bonus still available below the 240 cap; unset when exploration data is missing. */
+  stamina: number | undefined
 }
 
 const SIGIL = [5, 5, 5, 10, 10, 10, 15, 15, 15]
@@ -89,7 +89,10 @@ function sumRewards(levels: readonly StatueLevelReward[], sigil: string): Reward
 }
 
 /** Unlocked Statues of The Seven, one card per nation in game order. */
-export function statueView(levels: ReadonlyMap<number, number>): StatueView {
+export function statueView(levels: ReadonlyMap<number, number> | undefined): StatueView {
+  if (!levels) {
+    return { cards: [], count: 0, maxed: 0, remainingLevels: 0, primogems: 0, stamina: undefined }
+  }
   const cards: StatueCard[] = []
   let maxed = 0
   let remainingLevels = 0

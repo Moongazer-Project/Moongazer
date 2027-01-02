@@ -643,7 +643,7 @@ export const offeringPanel = {
     silverTalisman: "谧林涓露的银符",
     oasisGrief: "绿洲花园的哀思",
     sunDream: "烈日威权的梦想",
-  } as Record<string, string>,
+  },
 }
 
 export const statuePanel = {
@@ -675,5 +675,5 @@ export const statuePanel = {
     pyroSigil: "火之印",
     moonSigil: "月之印",
     cryoSigil: "冰之印",
-  } as Record<string, string>,
+  },
 }

@@ -705,7 +705,7 @@ export const offeringPanel = {
     silverTalisman: "Silver Talisman of the Forest Dew",
     oasisGrief: "Oasis Garden's Mourning",
     sunDream: "Dream of Scorching Might",
-  } as Record<string, string>,
+  },
 }
 
 export const statuePanel = {
@@ -737,5 +737,5 @@ export const statuePanel = {
     pyroSigil: "Pyro Sigil",
     moonSigil: "Moon Sigil",
     cryoSigil: "Cryo Sigil",
-  } as Record<string, string>,
+  },
 }

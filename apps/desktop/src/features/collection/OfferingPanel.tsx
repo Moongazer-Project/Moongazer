@@ -17,8 +17,10 @@ import { formatNumber } from "@/lib/format"
 
 const t = text.offeringPanel
 
+const isRewardKey = (key: string): key is keyof typeof t.items => key in t.items
+
 function rewardLabel(item: RewardItem) {
-  const label = t.items[item.key] ?? item.key
+  const label = isRewardKey(item.key) ? t.items[item.key] : item.key
   return item.count === 1 ? label : `${label} ${t.count(item.count)}`
 }
 
