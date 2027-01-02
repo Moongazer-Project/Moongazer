@@ -30,7 +30,6 @@ import { AccountNotices, PARTS, PageHead } from "./parts"
 import { StatuePanel } from "./StatuePanel"
 
 const t = text.collection
-const NO_LEVELS: ReadonlyMap<number, number> = new Map()
 
 /** A card for each part of the collection, with how far the account is; a card opens its part. */
 export function CollectionHome() {
@@ -56,10 +55,7 @@ export function CollectionHome() {
   const fishing = useMemo(() => (account ? fishingView(account) : undefined), [account])
   const arcana = useMemo(() => (account ? arcanaView(account) : undefined), [account])
   const quests = useMemo(() => (account ? questView(account) : undefined), [account])
-  const offerings = useMemo(
-    () => offeringView(account?.exploration?.offerings ?? NO_LEVELS),
-    [account],
-  )
+  const offerings = useMemo(() => offeringView(account?.exploration?.offerings), [account])
   const statues = useMemo(() => statueView(account?.exploration?.statues), [account])
   const questKinds = QUEST_KINDS.flatMap(kind => {
     const of = quests?.kinds[kind]

@@ -30,6 +30,8 @@ export type OfferingView = {
   count: number
   remainingLevels: number
   primogems: number
+  /** False when the snapshot has no exploration data at all. */
+  known: boolean
 }
 
 type OfferingDef = { maxLevel: number; rewards: (level: number) => RewardItem[] }
@@ -400,7 +402,10 @@ export function headlineRewards(items: readonly RewardItem[], limit = 5) {
  * Offerings the snapshot has opened, grouped by city in game order. Level 0
  * systems stay hidden, as on the overview's region tiles.
  */
-export function offeringView(levels: ReadonlyMap<number, number>): OfferingView {
+export function offeringView(levels: ReadonlyMap<number, number> | undefined): OfferingView {
+  if (!levels) {
+    return { groups: [], count: 0, remainingLevels: 0, primogems: 0, known: false }
+  }
   const groups: OfferingGroup[] = []
   let count = 0
   let remainingLevels = 0
@@ -451,5 +456,5 @@ export function offeringView(levels: ReadonlyMap<number, number>): OfferingView 
       groups.push({ cityId: city.id, cityName: city.name, offerings: cards })
     }
   }
-  return { groups, count, remainingLevels, primogems }
+  return { groups, count, remainingLevels, primogems, known: true }
 }

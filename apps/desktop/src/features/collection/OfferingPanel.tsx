@@ -46,10 +46,10 @@ export function OfferingPanel({ view }: { view: OfferingView }) {
             <span className="text-[12px] text-muted">{t.hint}</span>
           </div>
         </div>
-        <span className="text-[13px] text-muted tabular">{summary}</span>
+        {view.known && <span className="text-[13px] text-muted tabular">{summary}</span>}
       </header>
       {view.groups.length === 0 ? (
-        <p className="text-[13px] text-muted">{t.empty}</p>
+        <p className="text-[13px] text-muted">{view.known ? t.empty : text.snapshot.notRead}</p>
       ) : (
         view.groups.map(group => (
           <section key={group.cityId} className="flex flex-col gap-2">

@@ -77,6 +77,16 @@ describe("offeringView", () => {
     expect(card?.remaining).toEqual([])
     expect(view.count).toBe(1)
   })
+
+  it("keeps missing exploration data distinct from an empty map", () => {
+    const missing = offeringView(undefined)
+    expect(missing.known).toBe(false)
+    expect(missing.groups).toEqual([])
+
+    const empty = offeringView(new Map())
+    expect(empty.known).toBe(true)
+    expect(empty.groups).toEqual([])
+  })
 })
 
 describe("reward helpers", () => {
